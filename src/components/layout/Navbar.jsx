@@ -14,7 +14,7 @@ import Button from '../common/Button';
 export default function Navbar({ activePage, onNavigate }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Menu publik saja — tanpa fitur member
+  // Menu publik saja, tanpa fitur member
   const navItems = [
     { id: 'home', label: 'Beranda', icon: <Home size={18} /> },
     { id: 'katalog-sampah', label: 'Katalog Sampah', icon: <Recycle size={18} /> },
@@ -36,7 +36,7 @@ export default function Navbar({ activePage, onNavigate }) {
         top: 0,
         zIndex: 1000,
         backgroundColor: '#ffffff',
-        borderBottom: '1px solid #e2e8f0',
+        borderBottom: '1px solid #E4EAE3',
         boxShadow: '0 2px 4px rgba(0, 0, 0, 0.03)',
       }}
     >
@@ -65,12 +65,12 @@ export default function Navbar({ activePage, onNavigate }) {
                 width: '42px',
                 height: '42px',
                 borderRadius: '12px',
-                backgroundColor: '#16a34a',
+                backgroundColor: '#2E7D32',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: '#ffffff',
-                boxShadow: '0 4px 10px rgba(22, 163, 74, 0.3)',
+                boxShadow: '0 4px 10px rgba(46, 125, 50, 0.3)',
               }}
             >
               <Recycle size={24} />
@@ -80,18 +80,18 @@ export default function Navbar({ activePage, onNavigate }) {
                 style={{
                   fontSize: '1.45rem',
                   fontWeight: '800',
-                  color: '#0f172a',
+                  color: '#17291A',
                   letterSpacing: '-0.5px',
                 }}
               >
-                Livora<span style={{ color: '#16a34a' }}>.</span>
+                Livora<span style={{ color: '#2E7D32' }}>.</span>
               </span>
               <span
                 style={{
                   display: 'block',
                   fontSize: '0.65rem',
                   fontWeight: '600',
-                  color: '#16a34a',
+                  color: '#2E7D32',
                   letterSpacing: '1px',
                   textTransform: 'uppercase',
                   marginTop: '-4px',
@@ -125,23 +125,23 @@ export default function Navbar({ activePage, onNavigate }) {
                     borderRadius: '10px',
                     fontSize: '0.92rem',
                     fontWeight: isActive ? '700' : '600',
-                    color: isActive ? '#15803d' : '#475569',
-                    backgroundColor: isActive ? '#f0fdf4' : 'transparent',
+                    color: isActive ? '#256E2B' : '#5C6B5F',
+                    backgroundColor: isActive ? '#F3F5F2' : 'transparent',
                     border: 'none',
-                    borderBottom: isActive ? '2px solid #16a34a' : '2px solid transparent',
+                    borderBottom: isActive ? '2px solid #2E7D32' : '2px solid transparent',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
                   }}
                   onMouseOver={(e) => {
                     if (!isActive) {
-                      e.currentTarget.style.backgroundColor = '#f8fafc';
-                      e.currentTarget.style.color = '#16a34a';
+                      e.currentTarget.style.backgroundColor = '#F3F5F2';
+                      e.currentTarget.style.color = '#2E7D32';
                     }
                   }}
                   onMouseOut={(e) => {
                     if (!isActive) {
                       e.currentTarget.style.backgroundColor = 'transparent';
-                      e.currentTarget.style.color = '#475569';
+                      e.currentTarget.style.color = '#5C6B5F';
                     }
                   }}
                 >
@@ -159,7 +159,14 @@ export default function Navbar({ activePage, onNavigate }) {
             <Button
               variant="primary"
               size="md"
-              onClick={() => window.open('https://drive.google.com/file/d/1LIVORA_APK_PLACEHOLDER/view?usp=sharing', '_blank', 'noopener,noreferrer')}
+              onClick={(e) => {
+                e.preventDefault();
+                const a = document.createElement('a');
+                a.href = 'https://drive.google.com/file/d/1FrLFW4ifPWK6S2_bcisQLk1Ro3HSZihV/view?usp=sharing';
+                                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+              }}
               leftIcon={<Coins size={16} />}
             >
               Unduh Aplikasi
@@ -172,8 +179,8 @@ export default function Navbar({ activePage, onNavigate }) {
                 display: 'none',
                 padding: '8px',
                 borderRadius: '8px',
-                backgroundColor: '#f8fafc',
-                border: '1px solid #e2e8f0',
+                backgroundColor: '#F3F5F2',
+                border: '1px solid #E4EAE3',
                 cursor: 'pointer',
               }}
               className="mobile-menu-btn"
@@ -189,7 +196,7 @@ export default function Navbar({ activePage, onNavigate }) {
           <div
             style={{
               padding: '16px 0 20px',
-              borderTop: '1px solid #f1f5f9',
+              borderTop: '1px solid #EFF2EE',
               display: 'flex',
               flexDirection: 'column',
               gap: '8px',
@@ -206,8 +213,8 @@ export default function Navbar({ activePage, onNavigate }) {
                   padding: '12px 16px',
                   borderRadius: '10px',
                   fontWeight: activePage === item.id ? '700' : '500',
-                  color: activePage === item.id ? '#15803d' : '#334155',
-                  backgroundColor: activePage === item.id ? '#f0fdf4' : 'transparent',
+                  color: activePage === item.id ? '#256E2B' : '#3C4A3E',
+                  backgroundColor: activePage === item.id ? '#F3F5F2' : 'transparent',
                   border: 'none',
                   textAlign: 'left',
                   cursor: 'pointer',
@@ -219,7 +226,7 @@ export default function Navbar({ activePage, onNavigate }) {
             ))}
 
             <a
-              href="https://drive.google.com/file/d/1LIVORA_APK_PLACEHOLDER/view?usp=sharing"
+              href="https://drive.google.com/file/d/1FrLFW4ifPWK6S2_bcisQLk1Ro3HSZihV/view?usp=sharing"
               target="_blank"
               rel="noopener noreferrer"
               style={{
@@ -229,9 +236,9 @@ export default function Navbar({ activePage, onNavigate }) {
                 padding: '12px 16px',
                 borderRadius: '10px',
                 fontWeight: '700',
-                color: '#15803d',
-                backgroundColor: '#f0fdf4',
-                border: '1px solid #bbf7d0',
+                color: '#256E2B',
+                backgroundColor: '#F3F5F2',
+                border: '1px solid #CFE3CF',
                 textAlign: 'left',
                 textDecoration: 'none',
               }}

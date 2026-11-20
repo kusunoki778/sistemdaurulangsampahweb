@@ -11,14 +11,14 @@ export default function AdminPageHeader({ badges = [], title, subtitle, actions 
         backgroundColor: '#ffffff',
         paddingTop: '32px',
         paddingBottom: '22px',
-        borderBottom: '1px solid #e2e8f0',
+        borderBottom: '1px solid #E4EAE3',
       }}
     >
       <div className="container">
         <div
           style={{
             display: 'flex',
-            alignItems: 'center',
+            alignItems: 'flex-start',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '16px',
@@ -46,7 +46,7 @@ export default function AdminPageHeader({ badges = [], title, subtitle, actions 
               style={{
                 fontSize: '1.9rem',
                 fontWeight: '800',
-                color: '#0f172a',
+                color: '#17291A',
                 letterSpacing: '-0.5px',
               }}
             >
@@ -56,7 +56,7 @@ export default function AdminPageHeader({ badges = [], title, subtitle, actions 
               <p
                 style={{
                   fontSize: '0.9rem',
-                  color: '#64748b',
+                  color: '#76877A',
                   marginTop: '6px',
                   maxWidth: '660px',
                   lineHeight: 1.6,
@@ -68,7 +68,19 @@ export default function AdminPageHeader({ badges = [], title, subtitle, actions 
           </div>
 
           {actions && (
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>{actions}</div>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                gap: '10px',
+                flexWrap: 'wrap',
+                marginLeft: 'auto',
+                paddingTop: '2px',
+              }}
+            >
+              {actions}
+            </div>
           )}
         </div>
       </div>

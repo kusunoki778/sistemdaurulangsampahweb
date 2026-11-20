@@ -13,6 +13,7 @@ import ChipFilter from '../components/common/ChipFilter';
 import EmptyState from '../components/common/EmptyState';
 import { getNilaiTukarApi, calculateWasteCoinsApi } from '../api/waste';
 import { formatCoins, getWasteTypeVisual } from '../utils/helpers';
+import { setHalamanMeta } from '../utils/pageMeta';
 
 /**
  * Katalog sampah publik + kalkulator koin manual (tombol Hitung).
@@ -23,6 +24,15 @@ import { formatCoins, getWasteTypeVisual } from '../utils/helpers';
 export default function WasteCatalog({ showToast }) {
   const [wasteTypes, setWasteTypes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+  const [muatUlang, setMuatUlang] = useState(0);
+
+  useEffect(() => {
+    setHalamanMeta(
+      'Katalog Sampah',
+      'Katalog jenis sampah Livora: kategori, satuan, nilai koin per satuan, dan cara menyiapkan sampah sebelum disetor.'
+    );
+  }, []);
 
   // Filter kategori & pencarian
   const [selectedKategori, setSelectedKategori] = useState('semua');
@@ -38,6 +48,7 @@ export default function WasteCatalog({ showToast }) {
     async function loadCatalog() {
       try {
         setLoading(true);
+        setLoadError(null);
         const data = await getNilaiTukarApi();
         setWasteTypes(data);
         if (data.length > 0) {
@@ -45,12 +56,15 @@ export default function WasteCatalog({ showToast }) {
         }
       } catch (err) {
         console.error('Failed to load waste types:', err);
+        setLoadError('Katalog sampah gagal dimuat dari server. Periksa koneksi internet lalu coba lagi.');
       } finally {
         setLoading(false);
       }
     }
     loadCatalog();
-  }, []);
+  }, [muatUlang]);
+
+  const cobaLagiKatalog = () => setMuatUlang((n) => n + 1);
 
   // Hitung estimasi koin hanya saat tombol "Hitung" ditekan.
   // Hasil lama dibersihkan langsung di handler ketika input berubah.
@@ -104,16 +118,16 @@ export default function WasteCatalog({ showToast }) {
   };
 
   return (
-    <div style={{ backgroundColor: '#f8fafc', minHeight: '85vh', paddingBottom: '80px' }}>
+    <div style={{ backgroundColor: '#F3F5F2', minHeight: '85vh', paddingBottom: '80px' }}>
       {/* Header standar + filter kategori & pencarian */}
       <PageHeader
         eyebrow="Transparansi Harga & Nilai Tukar"
         title={
           <>
-            Katalog Sampah & <span style={{ color: '#16a34a' }}>Nilai Tukar Koin</span>
+            Katalog Sampah & <span style={{ color: '#2E7D32' }}>Nilai Tukar Koin</span>
           </>
         }
-        subtitle="Daftar jenis sampah anorganik dan minyak jelantah yang diterima Livora, lengkap dengan nilai koin per satuannya. Setor dilakukan langsung di drop point — sampah ditimbang di tempat, koin masuk setelah verifikasi admin."
+        subtitle="Daftar jenis sampah anorganik dan minyak jelantah yang diterima Livora, lengkap dengan nilai koin per satuannya. Setor dilakukan langsung di drop point: sampah ditimbang di tempat, koin masuk setelah verifikasi admin."
       >
         <div
           style={{
@@ -165,18 +179,28 @@ export default function WasteCatalog({ showToast }) {
                 flexWrap: 'wrap',
               }}
             >
-              <h2 style={{ fontSize: '1.5rem', fontWeight: '800', color: '#0f172a' }}>
+              <h2 style={{ fontSize: '1.5rem', fontWeight: '800', color: '#17291A' }}>
                 Jenis Sampah Diterima
               </h2>
-              <span style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: '600' }}>
+              <span style={{ fontSize: '0.85rem', color: '#76877A', fontWeight: '600' }}>
                 {loading ? 'Memuat…' : `${filteredTypes.length} dari ${wasteTypes.length} jenis`}
               </span>
             </div>
 
             {loading ? (
-              <div style={{ textAlign: 'center', padding: '40px 0', color: '#64748b' }}>
+              <div style={{ textAlign: 'center', padding: '40px 0', color: '#76877A' }}>
                 Memuat katalog sampah dari server...
               </div>
+            ) : loadError ? (
+              <EmptyState
+                icon={<Search size={40} />}
+                title="Katalog gagal dimuat"
+                message={loadError}
+              >
+                <Button variant="secondary" onClick={cobaLagiKatalog}>
+                  Coba Lagi
+                </Button>
+              </EmptyState>
             ) : filteredTypes.length === 0 ? (
               <EmptyState
                 icon={<Search size={40} />}
@@ -230,7 +254,7 @@ export default function WasteCatalog({ showToast }) {
                             flexWrap: 'wrap',
                           }}
                         >
-                          <h3 style={{ fontSize: '1.2rem', fontWeight: '700', color: '#0f172a' }}>
+                          <h3 style={{ fontSize: '1.2rem', fontWeight: '700', color: '#17291A' }}>
                             {item.jenis_sampah}
                           </h3>
                           <Badge variant="blue" size="sm">
@@ -244,7 +268,7 @@ export default function WasteCatalog({ showToast }) {
                         <p
                           style={{
                             fontSize: '0.875rem',
-                            color: '#64748b',
+                            color: '#76877A',
                             lineHeight: 1.5,
                             marginBottom: '12px',
                           }}
@@ -266,11 +290,11 @@ export default function WasteCatalog({ showToast }) {
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '6px',
-                              backgroundColor: '#fef3c7',
-                              border: '1px solid #fde68a',
+                              backgroundColor: '#FFF2D2',
+                              border: '1px solid #F3DEA9',
                               padding: '6px 12px',
                               borderRadius: '10px',
-                              color: '#92400e',
+                              color: '#8A5B00',
                               fontWeight: '800',
                               fontSize: '0.95rem',
                             }}
@@ -310,8 +334,8 @@ export default function WasteCatalog({ showToast }) {
               style={{
                 backgroundColor: '#ffffff',
                 borderRadius: '20px',
-                border: '1.5px solid #bbf7d0',
-                boxShadow: '0 10px 25px -5px rgba(22, 163, 74, 0.08)',
+                border: '1.5px solid #CFE3CF',
+                boxShadow: '0 10px 25px -5px rgba(46, 125, 50, 0.08)',
                 padding: '28px',
               }}
             >
@@ -321,8 +345,8 @@ export default function WasteCatalog({ showToast }) {
                     width: '40px',
                     height: '40px',
                     borderRadius: '10px',
-                    backgroundColor: '#f0fdf4',
-                    color: '#16a34a',
+                    backgroundColor: '#F3F5F2',
+                    color: '#2E7D32',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -331,10 +355,10 @@ export default function WasteCatalog({ showToast }) {
                   <Calculator size={22} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#0f172a' }}>
+                  <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#17291A' }}>
                     Kalkulator Koin
                   </h3>
-                  <span style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                  <span style={{ fontSize: '0.78rem', color: '#76877A' }}>
                     Pilih sampah, isi jumlah, lalu tekan Hitung
                   </span>
                 </div>
@@ -374,8 +398,8 @@ export default function WasteCatalog({ showToast }) {
               {/* Result Preview Box */}
               <div
                 style={{
-                  backgroundColor: '#f0fdf4',
-                  border: '1.5px solid #bbf7d0',
+                  backgroundColor: '#F3F5F2',
+                  border: '1.5px solid #CFE3CF',
                   borderRadius: '16px',
                   padding: '20px',
                   textAlign: 'center',
@@ -386,7 +410,7 @@ export default function WasteCatalog({ showToast }) {
                   style={{
                     fontSize: '0.8rem',
                     fontWeight: '700',
-                    color: '#15803d',
+                    color: '#256E2B',
                     textTransform: 'uppercase',
                   }}
                 >
@@ -398,7 +422,7 @@ export default function WasteCatalog({ showToast }) {
                       style={{
                         fontSize: '2.5rem',
                         fontWeight: '800',
-                        color: '#16a34a',
+                        color: '#2E7D32',
                         lineHeight: 1.2,
                         margin: '6px 0',
                         display: 'flex',
@@ -408,10 +432,10 @@ export default function WasteCatalog({ showToast }) {
                         fontVariantNumeric: 'tabular-nums',
                       }}
                     >
-                      <Coins size={32} color="#f59e0b" />
+                      <Coins size={32} color="#F9A825" />
                       <span>{formatCoins(calcResult.estimasi_koin)}</span>
                     </div>
-                    <div style={{ fontSize: '0.85rem', color: '#475569' }}>
+                    <div style={{ fontSize: '0.85rem', color: '#5C6B5F' }}>
                       Untuk <strong>{calcResult.jumlah} {calcResult.satuan}</strong>{' '}
                       {calcResult.jenis_sampah}
                     </div>
@@ -422,7 +446,7 @@ export default function WasteCatalog({ showToast }) {
                       style={{
                         fontSize: '2.5rem',
                         fontWeight: '800',
-                        color: '#94a3b8',
+                        color: '#9AAB9D',
                         lineHeight: 1.2,
                         margin: '6px 0',
                         display: 'flex',
@@ -431,10 +455,10 @@ export default function WasteCatalog({ showToast }) {
                         gap: '8px',
                       }}
                     >
-                      <Coins size={32} color="#cbd5e1" />
-                      <span>—</span>
+                      <Coins size={32} color="#C2CEC5" />
+                      <span>-</span>
                     </div>
-                    <div style={{ fontSize: '0.85rem', color: '#64748b' }}>
+                    <div style={{ fontSize: '0.85rem', color: '#76877A' }}>
                       {calcLoading
                         ? 'Menghitung…'
                         : 'Masukkan jumlah sampah lalu tekan tombol Hitung.'}
@@ -456,7 +480,7 @@ export default function WasteCatalog({ showToast }) {
               <p
                 style={{
                   fontSize: '0.78rem',
-                  color: '#94a3b8',
+                  color: '#9AAB9D',
                   marginTop: '12px',
                   textAlign: 'center',
                 }}

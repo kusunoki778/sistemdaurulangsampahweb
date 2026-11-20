@@ -1,12 +1,25 @@
 import { apiClient } from './client';
 
 export async function loginApi(credentials) {
-  // credentials: { login: 'admin' | 'username' | 'email', password: '...' }
+  // credentials: { login, password, turnstile_token?, captcha_token?, captcha_jawaban? }
   const res = await apiClient('/auth/login', {
     method: 'POST',
     body: JSON.stringify(credentials),
   });
   return res;
+}
+
+/** Ambil captcha gambar baru. Hanya dipakai halaman login admin. */
+export async function getCaptchaApi() {
+  return await apiClient('/auth/captcha');
+}
+
+/**
+ * Cek apakah Turnstile aktif dan ambil site key publiknya.
+ * Hanya dipakai halaman login admin.
+ */
+export async function getVerifikasiKeamananApi() {
+  return await apiClient('/auth/verifikasi-keamanan');
 }
 
 export async function registerApi(data) {

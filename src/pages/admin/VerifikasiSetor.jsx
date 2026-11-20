@@ -9,11 +9,13 @@ import {
   CheckCircle2,
   XCircle,
   UserRound,
+  Inbox,
 } from 'lucide-react';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
 import Modal from '../../components/common/Modal';
+import DataTable from '../../components/admin/DataTable';
 import { formatCoins, formatNumber } from '../../utils/helpers';
 import {
   getAdminSetorSampahApi,
@@ -30,30 +32,8 @@ import AdminPageHeader from './AdminPageHeader';
 const CARD = {
   backgroundColor: '#ffffff',
   borderRadius: '16px',
-  border: '1px solid #e2e8f0',
+  border: '1px solid #E4EAE3',
   padding: '20px',
-};
-
-const TABLE_WRAPPER = {
-  backgroundColor: '#ffffff',
-  borderRadius: '16px',
-  border: '1px solid #e2e8f0',
-  overflowX: 'auto',
-};
-
-const TABLE = {
-  width: '100%',
-  borderCollapse: 'collapse',
-  textAlign: 'left',
-  fontSize: '0.9rem',
-};
-
-const HEAD_ROW = {
-  backgroundColor: '#f8fafc',
-  borderBottom: '1px solid #e2e8f0',
-  color: '#64748b',
-  fontSize: '0.8rem',
-  textTransform: 'uppercase',
 };
 
 const STATUS_VARIANT = {
@@ -64,7 +44,7 @@ const STATUS_VARIANT = {
 };
 
 const STATUS_LABEL = {
-  pending: 'Pending',
+  pending: 'Menunggu Verifikasi',
   menunggu_konfirmasi: 'Menunggu Konfirmasi',
   approved: 'Diterima',
   rejected: 'Ditolak',
@@ -72,6 +52,7 @@ const STATUS_LABEL = {
 
 const STATUS_OPTIONS = [
   { label: 'Semua status', value: '' },
+  { label: 'Menunggu Verifikasi', value: 'pending' },
   { label: 'Menunggu konfirmasi', value: 'menunggu_konfirmasi' },
   { label: 'Diterima', value: 'approved' },
   { label: 'Ditolak', value: 'rejected' },
@@ -80,16 +61,16 @@ const STATUS_OPTIONS = [
 const ITEM_BARU = { jenis_sampah_id: '', jumlah: '' };
 
 /**
- * Verifikasi Setor Sampah (offline direct drop-off) — /admin/verifikasi/setor
+ * Verifikasi Setor Sampah (offline direct drop-off), /admin/verifikasi/setor
  *
  * Alur:
  * 1. Admin cari member lalu input jenis & berat sampah di drop point.
- * 2. Admin menekan "Setujui & Tampilkan QR" — koin BELUM cair.
+ * 2. Admin menekan "Setujui & Tampilkan QR", koin BELUM cair.
  * 3. Member memindai QR dari aplikasi, melihat rincian, lalu menekan Konfirmasi.
  * 4. Koin cair otomatis. Bila member tidak bisa scan, admin boleh memakai
  *    "Selesaikan Tanpa Konfirmasi" (tercatat sebagai settlement_method admin).
  */
-export default function VerifikasiSetor({ showToast }) {
+export default function VerifikasiSetor({ showToast, showSuccess }) {
   const confirm = useConfirm();
 
   const [setorList, setSetorList] = useState([]);
@@ -210,7 +191,7 @@ export default function VerifikasiSetor({ showToast }) {
       image = await QRCode.toDataURL(qr.payload, {
         width: 320,
         margin: 1,
-        color: { dark: '#0f172a', light: '#ffffff' },
+        color: { dark: '#17291A', light: '#ffffff' },
       });
     } catch (err) {
       console.error(err);
@@ -276,8 +257,9 @@ export default function VerifikasiSetor({ showToast }) {
       loadSetorData();
       window.dispatchEvent(new Event('livora:stats-changed'));
 
-      if (showToast) {
-        showToast('Transaksi setor dibuat. Minta member memindai QR untuk konfirmasi.', 'success');
+      // QR konfirmasi baru diterbitkan untuk transaksi yang baru dibuat.
+      if (showSuccess) {
+        showSuccess('QR Diterbitkan', 'Transaksi setor dibuat. Minta member memindai QR untuk konfirmasi.');
       }
     } catch (err) {
       if (showToast) showToast(err.message || 'Gagal membuat transaksi setor.', 'error');
@@ -303,7 +285,7 @@ export default function VerifikasiSetor({ showToast }) {
       const res = await reissueSetorQrApi(qrState.transaksi.id);
       await openQr(res.data.transaksi, res.data.qr);
       loadSetorData();
-      if (showToast) showToast('QR baru diterbitkan. Token lama tidak berlaku lagi.', 'success');
+      if (showSuccess) showSuccess('QR Diterbitkan', 'Token lama otomatis tidak berlaku.');
     } catch (err) {
       if (showToast) showToast(err.message || 'Gagal menerbitkan QR baru.', 'error');
     }
@@ -313,7 +295,7 @@ export default function VerifikasiSetor({ showToast }) {
     const ok = await confirm({
       title: 'Selesaikan tanpa konfirmasi?',
       message:
-        'Koin akan langsung dicairkan ke wallet member tanpa scan QR. Tindakan ini tercatat sebagai penyelesaian oleh admin.',
+        'Koin akan langsung masuk ke saldo koin member tanpa scan QR. Tindakan ini tercatat sebagai penyelesaian oleh admin.',
       confirmText: 'Selesaikan',
     });
 
@@ -324,7 +306,7 @@ export default function VerifikasiSetor({ showToast }) {
       setQrState(null);
       loadSetorData();
       window.dispatchEvent(new Event('livora:stats-changed'));
-      if (showToast) showToast('Transaksi selesai. Koin sudah dicairkan.', 'success');
+      if (showSuccess) showSuccess('Setoran Selesai', 'Setoran selesai. Koin sudah masuk ke saldo koin member.');
     } catch (err) {
       if (showToast) showToast(err.message || 'Gagal menyelesaikan transaksi.', 'error');
     }
@@ -333,7 +315,7 @@ export default function VerifikasiSetor({ showToast }) {
   const handleBatalkan = async (transaksi) => {
     const alasan = await confirm({
       title: 'Batalkan transaksi setor?',
-      message: 'Koin tidak akan dicairkan. Alasan ini tersimpan pada transaksi.',
+      message: 'Koin tidak akan masuk ke saldo member. Alasan ini tersimpan pada transaksi.',
       withInput: true,
       inputLabel: 'Alasan pembatalan',
       inputPlaceholder: 'Tulis alasan yang jelas untuk member...',
@@ -348,7 +330,7 @@ export default function VerifikasiSetor({ showToast }) {
       await batalkanSetorApi(transaksi.id, alasan.trim());
       if (qrState && qrState.transaksi.id === transaksi.id) setQrState(null);
       loadSetorData();
-      if (showToast) showToast('Transaksi setor dibatalkan.', 'success');
+      if (showSuccess) showSuccess('Verifikasi Selesai', 'Keputusan telah dicatat dan member mendapat pemberitahuan.');
     } catch (err) {
       if (showToast) showToast(err.message || 'Gagal membatalkan transaksi.', 'error');
     }
@@ -368,7 +350,7 @@ export default function VerifikasiSetor({ showToast }) {
     const nama = jenis.nama_jenis || jenis.jenis_sampah || 'Sampah';
     const satuan = jenis.satuan || '';
 
-    return `${nama} — ${formatNumber(detail.jumlah)} ${satuan}`.trim();
+    return `${nama}, ${formatNumber(detail.jumlah)} ${satuan}`.trim();
   };
 
   const renderAksi = (item) => {
@@ -429,8 +411,8 @@ export default function VerifikasiSetor({ showToast }) {
     }
 
     return (
-      <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
-        {status === 'approved' ? 'Koin sudah dicairkan' : 'Tidak dicairkan'}
+      <span style={{ fontSize: '0.8rem', color: '#9AAB9D' }}>
+        {status === 'approved' ? 'Koin sudah masuk saldo' : 'Koin tidak masuk saldo'}
       </span>
     );
   };
@@ -439,12 +421,91 @@ export default function VerifikasiSetor({ showToast }) {
   const detik = qrState ? qrState.secondsLeft % 60 : 0;
   const sudahKedaluwarsa = qrState ? qrState.secondsLeft <= 0 : false;
 
+  // Kolom tabel riwayat transaksi setor.
+  const columns = [
+    {
+      key: 'member',
+      label: 'Member / Kode',
+      minWidth: '240px',
+      render: (item) => (
+        <div>
+          <div style={{ fontWeight: '700', color: '#17291A' }}>{item.user?.name || 'Member'}</div>
+          <div style={{ fontSize: '0.78rem', color: '#76877A' }}>@{item.user?.username}</div>
+          <div
+            style={{
+              fontSize: '0.72rem',
+              color: '#9AAB9D',
+              fontFamily: 'monospace',
+              marginTop: '4px',
+            }}
+          >
+            {item.kode_transaksi}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'rincian',
+      label: 'Rincian Sampah',
+      minWidth: '200px',
+      render: (item) =>
+        Array.isArray(item.details) && item.details.length > 0 ? (
+          item.details.map((detail) => (
+            <div key={detail.id} style={{ marginBottom: '4px' }}>
+              <div style={{ fontWeight: '600', color: '#3C4A3E' }}>{formatRincian(detail)}</div>
+              <div style={{ fontSize: '0.76rem', color: '#9AAB9D' }}>
+                {formatCoins(detail.koin_subtotal)} koin
+              </div>
+            </div>
+          ))
+        ) : (
+          <span style={{ color: '#9AAB9D' }}>
+            {item.jenis_sampah || item.nilai_tukar?.jenis_sampah || '-'}
+          </span>
+        ),
+    },
+    {
+      key: 'koin',
+      label: 'Total Koin',
+      numeric: true,
+      nowrap: true,
+      minWidth: '120px',
+      render: (item) => (
+        <span style={{ fontWeight: '700', color: '#B26A00' }}>+{formatCoins(item.total_koin)} koin</span>
+      ),
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      minWidth: '150px',
+      render: (item) => (
+        <div>
+          <Badge variant={STATUS_VARIANT[item.status_mentah] || 'gray'} size="sm">
+            {STATUS_LABEL[item.status_mentah] || item.status}
+          </Badge>
+          {item.settlement_method && (
+            <div style={{ fontSize: '0.72rem', color: '#9AAB9D', marginTop: '4px' }}>
+              {item.settlement_method === 'admin' ? 'Oleh admin' : 'Konfirmasi QR'}
+            </div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'aksi',
+      label: 'Aksi',
+      align: 'right',
+      nowrap: true,
+      render: (item) => renderAksi(item),
+    },
+  ];
+
   return (
-    <div style={{ backgroundColor: '#f0fdf4', minHeight: '85vh', paddingBottom: '80px' }}>
+    <div style={{ backgroundColor: '#F3F5F2', minHeight: '85vh', paddingBottom: '80px' }}>
       <AdminPageHeader
         badges={[{ text: 'Verifikasi Transaksi', variant: 'blue' }]}
         title="Verifikasi Setor Sampah"
-        subtitle="Admin menginput jenis dan berat sampah di drop point, lalu member memindai QR untuk mengonfirmasi nominal sebelum koin dicairkan."
+        subtitle="Petugas menginput jenis dan berat sampah di drop point, lalu member memindai QR untuk mengonfirmasi nominal sebelum koin masuk ke saldo."
         actions={
           <Button
             variant="secondary"
@@ -461,10 +522,10 @@ export default function VerifikasiSetor({ showToast }) {
         {/* Form transaksi baru */}
         <div style={{ ...CARD, marginBottom: '24px' }}>
           <div style={{ marginBottom: '18px' }}>
-            <h2 style={{ fontSize: '1.2rem', fontWeight: '800', color: '#0f172a' }}>
+            <h2 style={{ fontSize: '1.2rem', fontWeight: '800', color: '#17291A' }}>
               Buat Transaksi Setor
             </h2>
-            <p style={{ fontSize: '0.85rem', color: '#64748b', marginTop: '4px' }}>
+            <p style={{ fontSize: '0.85rem', color: '#76877A', marginTop: '4px' }}>
               Cari member, masukkan jenis dan berat sampah, lalu setujui untuk menampilkan QR
               konfirmasi.
             </p>
@@ -473,7 +534,7 @@ export default function VerifikasiSetor({ showToast }) {
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px' }}>
             {/* Pilih member */}
             <div style={{ flex: '1 1 320px', minWidth: '280px' }}>
-              <h3 style={{ fontSize: '0.95rem', fontWeight: '700', color: '#334155', marginBottom: '10px' }}>
+              <h3 style={{ fontSize: '0.95rem', fontWeight: '700', color: '#3C4A3E', marginBottom: '10px' }}>
                 1. Pilih Member
               </h3>
 
@@ -485,8 +546,8 @@ export default function VerifikasiSetor({ showToast }) {
                     gap: '12px',
                     padding: '12px 14px',
                     borderRadius: '12px',
-                    backgroundColor: '#f0fdf4',
-                    border: '1px solid #bbf7d0',
+                    backgroundColor: '#F3F5F2',
+                    border: '1px solid #CFE3CF',
                   }}
                 >
                   <div
@@ -494,7 +555,7 @@ export default function VerifikasiSetor({ showToast }) {
                       width: '38px',
                       height: '38px',
                       borderRadius: '9999px',
-                      backgroundColor: '#16a34a',
+                      backgroundColor: '#2E7D32',
                       color: '#ffffff',
                       display: 'flex',
                       alignItems: 'center',
@@ -506,8 +567,8 @@ export default function VerifikasiSetor({ showToast }) {
                     {selectedUser.name?.charAt(0)?.toUpperCase() || <UserRound size={18} />}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: '700', color: '#0f172a' }}>{selectedUser.name}</div>
-                    <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                    <div style={{ fontWeight: '700', color: '#17291A' }}>{selectedUser.name}</div>
+                    <div style={{ fontSize: '0.78rem', color: '#76877A' }}>
                       @{selectedUser.username}
                       {selectedUser.email ? ` · ${selectedUser.email}` : ''}
                     </div>
@@ -536,13 +597,13 @@ export default function VerifikasiSetor({ showToast }) {
 
                   <div style={{ marginTop: '-6px' }}>
                     {userLoading && (
-                      <div style={{ fontSize: '0.82rem', color: '#94a3b8', padding: '4px 0' }}>
+                      <div style={{ fontSize: '0.82rem', color: '#9AAB9D', padding: '4px 0' }}>
                         Mencari member...
                       </div>
                     )}
 
                     {!userLoading && userQuery.trim().length >= 2 && userResults.length === 0 && (
-                      <div style={{ fontSize: '0.82rem', color: '#94a3b8', padding: '4px 0' }}>
+                      <div style={{ fontSize: '0.82rem', color: '#9AAB9D', padding: '4px 0' }}>
                         Member tidak ditemukan.
                       </div>
                     )}
@@ -550,7 +611,7 @@ export default function VerifikasiSetor({ showToast }) {
                     {userResults.length > 0 && (
                       <div
                         style={{
-                          border: '1px solid #e2e8f0',
+                          border: '1px solid #E4EAE3',
                           borderRadius: '12px',
                           overflow: 'hidden',
                         }}
@@ -571,18 +632,18 @@ export default function VerifikasiSetor({ showToast }) {
                               width: '100%',
                               padding: '10px 12px',
                               border: 'none',
-                              borderBottom: '1px solid #f1f5f9',
+                              borderBottom: '1px solid #EFF2EE',
                               backgroundColor: '#ffffff',
                               textAlign: 'left',
                               cursor: 'pointer',
                             }}
                           >
-                            <UserRound size={16} color="#16a34a" />
+                            <UserRound size={16} color="#2E7D32" />
                             <span style={{ flex: 1 }}>
-                              <span style={{ display: 'block', fontWeight: '600', color: '#0f172a' }}>
+                              <span style={{ display: 'block', fontWeight: '600', color: '#17291A' }}>
                                 {user.name}
                               </span>
-                              <span style={{ display: 'block', fontSize: '0.78rem', color: '#64748b' }}>
+                              <span style={{ display: 'block', fontSize: '0.78rem', color: '#76877A' }}>
                                 @{user.username}
                               </span>
                             </span>
@@ -608,7 +669,7 @@ export default function VerifikasiSetor({ showToast }) {
 
             {/* Item sampah */}
             <div style={{ flex: '1 1 360px', minWidth: '280px' }}>
-              <h3 style={{ fontSize: '0.95rem', fontWeight: '700', color: '#334155', marginBottom: '10px' }}>
+              <h3 style={{ fontSize: '0.95rem', fontWeight: '700', color: '#3C4A3E', marginBottom: '10px' }}>
                 2. Jenis & Berat Sampah
               </h3>
 
@@ -634,7 +695,7 @@ export default function VerifikasiSetor({ showToast }) {
                       options={[
                         { label: 'Pilih jenis...', value: '' },
                         ...jenisList.map((j) => ({
-                          label: `${j.nama_jenis} (${j.satuan}) — ${formatCoins(j.koin_per_satuan)} koin/${j.satuan}`,
+                          label: `${j.nama_jenis} (${j.satuan}), ${formatCoins(j.koin_per_satuan)} koin/${j.satuan}`,
                           value: String(j.id),
                         })),
                       ]}
@@ -681,15 +742,15 @@ export default function VerifikasiSetor({ showToast }) {
                   marginTop: '18px',
                   padding: '14px 16px',
                   borderRadius: '12px',
-                  backgroundColor: '#fffbeb',
-                  border: '1px solid #fde68a',
+                  backgroundColor: '#FFF2D2',
+                  border: '1px solid #F3DEA9',
                 }}
               >
                 <div>
-                  <div style={{ fontSize: '0.78rem', color: '#92400e', fontWeight: '600' }}>
+                  <div style={{ fontSize: '0.78rem', color: '#8A5B00', fontWeight: '600' }}>
                     TOTAL KOIN
                   </div>
-                  <div style={{ fontSize: '1.6rem', fontWeight: '800', color: '#b45309' }}>
+                  <div style={{ fontSize: '1.6rem', fontWeight: '800', color: '#8A5B00' }}>
                     {formatCoins(totalKoin)} koin
                   </div>
                 </div>
@@ -705,7 +766,7 @@ export default function VerifikasiSetor({ showToast }) {
                 </Button>
               </div>
 
-              <p style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '10px' }}>
+              <p style={{ fontSize: '0.78rem', color: '#76877A', marginTop: '10px' }}>
                 Koin belum cair saat tombol ini ditekan. Member harus memindai QR dan menekan
                 Konfirmasi di aplikasi.
               </p>
@@ -715,10 +776,10 @@ export default function VerifikasiSetor({ showToast }) {
 
         {/* Daftar transaksi */}
         <div style={{ marginBottom: '16px' }}>
-          <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#0f172a' }}>
+          <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#17291A' }}>
             Riwayat Transaksi Setor
           </h3>
-          <p style={{ fontSize: '0.85rem', color: '#64748b' }}>
+          <p style={{ fontSize: '0.85rem', color: '#76877A' }}>
             Menampilkan {setorList.length} transaksi. Menampilkan QR akan menerbitkan token baru
             dan mematikan token sebelumnya.
           </p>
@@ -754,107 +815,28 @@ export default function VerifikasiSetor({ showToast }) {
           </div>
         </div>
 
-        {loading ? (
-          <div style={{ textAlign: 'center', padding: '40px 0', color: '#64748b' }}>
-            Memuat transaksi setor...
-          </div>
-        ) : setorList.length === 0 ? (
-          <div
-            style={{
-              textAlign: 'center',
-              padding: '40px',
-              backgroundColor: '#ffffff',
-              borderRadius: '16px',
-              border: '1px solid #e2e8f0',
-            }}
-          >
-            Belum ada transaksi setor.
-          </div>
-        ) : (
-          <div style={TABLE_WRAPPER}>
-            <table style={TABLE}>
-              <thead>
-                <tr style={HEAD_ROW}>
-                  <th style={{ padding: '14px 20px' }}>Member / Kode</th>
-                  <th style={{ padding: '14px 16px' }}>Rincian Sampah</th>
-                  <th style={{ padding: '14px 16px' }}>Total Koin</th>
-                  <th style={{ padding: '14px 16px' }}>Status</th>
-                  <th style={{ padding: '14px 20px', textAlign: 'right' }}>Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {setorList.map((item) => (
-                  <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '14px 20px', verticalAlign: 'top' }}>
-                      <div style={{ fontWeight: '700', color: '#0f172a' }}>
-                        {item.user?.name || 'Member'}
-                      </div>
-                      <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
-                        @{item.user?.username}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: '0.72rem',
-                          color: '#94a3b8',
-                          fontFamily: 'monospace',
-                          marginTop: '4px',
-                        }}
-                      >
-                        {item.kode_transaksi}
-                      </div>
-                    </td>
-
-                    <td style={{ padding: '14px 16px', verticalAlign: 'top' }}>
-                      {Array.isArray(item.details) && item.details.length > 0 ? (
-                        item.details.map((detail) => (
-                          <div key={detail.id} style={{ marginBottom: '4px' }}>
-                            <div style={{ fontWeight: '600', color: '#334155' }}>
-                              {formatRincian(detail)}
-                            </div>
-                            <div style={{ fontSize: '0.76rem', color: '#94a3b8' }}>
-                              {formatCoins(detail.koin_subtotal)} koin
-                            </div>
-                          </div>
-                        ))
-                      ) : (
-                        <span style={{ color: '#94a3b8' }}>
-                          {item.jenis_sampah || item.nilai_tukar?.jenis_sampah || '-'}
-                        </span>
-                      )}
-                    </td>
-
-                    <td
-                      style={{
-                        padding: '14px 16px',
-                        verticalAlign: 'top',
-                        fontWeight: '700',
-                        color: '#d97706',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      +{formatCoins(item.total_koin)} koin
-                    </td>
-
-                    <td style={{ padding: '14px 16px', verticalAlign: 'top' }}>
-                      <Badge variant={STATUS_VARIANT[item.status_mentah] || 'gray'} size="sm">
-                        {STATUS_LABEL[item.status_mentah] || item.status}
-                      </Badge>
-                      {item.settlement_method && (
-                        <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '4px' }}>
-                          {item.settlement_method === 'admin' ? 'Oleh admin' : 'Konfirmasi QR'}
-                        </div>
-                      )}
-                    </td>
-
-                    <td style={{ padding: '14px 20px', textAlign: 'right', verticalAlign: 'top' }}>
-                      {renderAksi(item)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <DataTable
+          columns={columns}
+          rows={setorList}
+          keyField="id"
+          loading={loading}
+          emptyIcon={<Inbox size={40} />}
+          emptyTitle="Belum ada transaksi setor"
+          emptyMessage="Transaksi setor yang dibuat admin akan tampil di sini."
+          maxHeight="560px"
+          foot={
+            <div
+              style={{
+                padding: '12px 16px',
+                borderTop: '1px solid #EFF2EE',
+                fontSize: '0.8rem',
+                color: '#76877A',
+              }}
+            >
+              Menampilkan {setorList.length} transaksi.
+            </div>
+          }
+        />
       </div>
 
       {/* Modal QR */}
@@ -894,7 +876,7 @@ export default function VerifikasiSetor({ showToast }) {
                   style={{
                     width: '220px',
                     height: '220px',
-                    border: '1px solid #e2e8f0',
+                    border: '1px solid #E4EAE3',
                     borderRadius: '12px',
                     padding: '8px',
                     backgroundColor: '#ffffff',
@@ -905,7 +887,7 @@ export default function VerifikasiSetor({ showToast }) {
                   style={{
                     padding: '16px',
                     borderRadius: '12px',
-                    backgroundColor: '#f8fafc',
+                    backgroundColor: '#F3F5F2',
                     fontFamily: 'monospace',
                     fontSize: '0.78rem',
                     wordBreak: 'break-all',
@@ -929,8 +911,8 @@ export default function VerifikasiSetor({ showToast }) {
                 marginTop: '18px',
                 padding: '14px 16px',
                 borderRadius: '12px',
-                backgroundColor: '#f8fafc',
-                border: '1px solid #e2e8f0',
+                backgroundColor: '#F3F5F2',
+                border: '1px solid #E4EAE3',
               }}
             >
               <div
@@ -941,8 +923,8 @@ export default function VerifikasiSetor({ showToast }) {
                   marginBottom: '6px',
                 }}
               >
-                <span style={{ color: '#64748b', fontSize: '0.85rem' }}>Kode</span>
-                <span style={{ fontFamily: 'monospace', fontSize: '0.85rem', color: '#0f172a' }}>
+                <span style={{ color: '#76877A', fontSize: '0.85rem' }}>Kode</span>
+                <span style={{ fontFamily: 'monospace', fontSize: '0.85rem', color: '#17291A' }}>
                   {qrState.transaksi.kode_transaksi}
                 </span>
               </div>
@@ -954,20 +936,20 @@ export default function VerifikasiSetor({ showToast }) {
                   marginBottom: '6px',
                 }}
               >
-                <span style={{ color: '#64748b', fontSize: '0.85rem' }}>Member</span>
-                <span style={{ fontWeight: '600', color: '#0f172a' }}>
+                <span style={{ color: '#76877A', fontSize: '0.85rem' }}>Member</span>
+                <span style={{ fontWeight: '600', color: '#17291A' }}>
                   {qrState.transaksi.user?.name || 'Member'}
                 </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
-                <span style={{ color: '#64748b', fontSize: '0.85rem' }}>Total koin</span>
-                <span style={{ fontWeight: '800', color: '#b45309' }}>
+                <span style={{ color: '#76877A', fontSize: '0.85rem' }}>Total koin</span>
+                <span style={{ fontWeight: '800', color: '#8A5B00' }}>
                   {formatCoins(qrState.transaksi.total_koin)} koin
                 </span>
               </div>
             </div>
 
-            <p style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '12px', lineHeight: 1.5 }}>
+            <p style={{ fontSize: '0.8rem', color: '#76877A', marginTop: '12px', lineHeight: 1.5 }}>
               Koin baru cair setelah member menekan Konfirmasi. Jika QR kedaluwarsa, tekan
               Terbitkan QR Baru agar member dapat memindai ulang.
             </p>

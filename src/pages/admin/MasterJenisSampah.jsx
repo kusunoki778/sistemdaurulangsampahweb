@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit3, Trash2, RefreshCw } from 'lucide-react';
+import { Plus, Edit3, Trash2, RefreshCw, Package } from 'lucide-react';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import ImageField from '../../components/common/ImageField';
 import Input from '../../components/common/Input';
 import Modal from '../../components/common/Modal';
+import DataTable from '../../components/admin/DataTable';
 import { formatCoins } from '../../utils/helpers';
 import {
   getAdminJenisApi,
@@ -16,26 +17,11 @@ import {
 import { useConfirm } from '../../hooks/useConfirm';
 import AdminPageHeader from './AdminPageHeader';
 
-const WRAPPER = {
-  backgroundColor: '#ffffff',
-  borderRadius: '16px',
-  border: '1px solid #e2e8f0',
-  overflowX: 'auto',
-};
-const TABLE = { width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' };
-const HEAD_ROW = {
-  backgroundColor: '#f8fafc',
-  borderBottom: '1px solid #e2e8f0',
-  color: '#64748b',
-  fontSize: '0.8rem',
-  textTransform: 'uppercase',
-};
-
 /**
- * Master Data: Jenis Sampah (CRUD) — /admin/master/jenis
- * Menentukan satuan (kg/liter/pcs) dan poin per satuan untuk kalkulasi koin setor.
+ * Master Data: Jenis Sampah (CRUD), /admin/master/jenis
+ * Menentukan satuan (kg/liter/pcs) dan koin per satuan untuk kalkulasi setoran.
  */
-export default function MasterJenisSampah({ showToast }) {
+export default function MasterJenisSampah({ showToast, showSuccess }) {
   const confirm = useConfirm();
   const [items, setItems] = useState([]);
   const [kategoriList, setKategoriList] = useState([]);
@@ -116,10 +102,10 @@ export default function MasterJenisSampah({ showToast }) {
     try {
       if (editingId) {
         await updateJenisApi(editingId, payload);
-        if (showToast) showToast('Jenis sampah berhasil diperbarui!', 'success');
+        if (showSuccess) showSuccess('Berhasil Diperbarui', 'Jenis sampah berhasil diperbarui!');
       } else {
         await createJenisApi(payload);
-        if (showToast) showToast('Jenis sampah baru berhasil dibuat!', 'success');
+        if (showSuccess) showSuccess('Berhasil Ditambahkan', 'Jenis sampah baru berhasil dibuat!');
       }
       setModalOpen(false);
       loadData();
@@ -140,7 +126,7 @@ export default function MasterJenisSampah({ showToast }) {
     ) {
       try {
         await deleteJenisApi(id);
-        if (showToast) showToast('Jenis sampah berhasil dihapus.', 'success');
+        if (showSuccess) showSuccess('Berhasil Dihapus', 'Data tertulis kini tidak lagi tersedia di sistem.');
         loadData();
       } catch (err) {
         if (showToast) showToast(err.message || 'Gagal menghapus jenis sampah', 'error');
@@ -148,14 +134,82 @@ export default function MasterJenisSampah({ showToast }) {
     }
   };
 
-  const kategoriName = (id) => kategoriList.find((k) => k.id === id)?.nama_kategori || '—';
+  const kategoriName = (id) => kategoriList.find((k) => k.id === id)?.nama_kategori || '-';
+
+  const columns = [
+    {
+      key: 'nama_jenis',
+      label: 'Jenis Sampah',
+      minWidth: '200px',
+      render: (item) => (
+        <div>
+          <div style={{ fontWeight: '700', color: '#17291A' }}>{item.nama_jenis}</div>
+          {item.deskripsi && (
+            <div style={{ fontSize: '0.78rem', color: '#9AAB9D' }}>{item.deskripsi}</div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'kategori',
+      label: 'Kategori',
+      minWidth: '150px',
+      render: (item) => (
+        <Badge variant="green" size="sm">
+          {item.kategori?.nama_kategori || kategoriName(item.kategori_id)}
+        </Badge>
+      ),
+    },
+    {
+      key: 'satuan',
+      label: 'Satuan',
+      width: '110px',
+      render: (item) => (
+        <span style={{ color: '#76877A', fontWeight: '600' }}>{item.satuan}</span>
+      ),
+    },
+    {
+      key: 'poin_per_satuan',
+      label: 'Koin per Satuan',
+      width: '150px',
+      align: 'right',
+      numeric: true,
+      nowrap: true,
+      render: (item) => (
+        <span style={{ fontWeight: '700', color: '#B26A00' }}>
+          {formatCoins(item.poin_per_satuan)} koin
+        </span>
+      ),
+    },
+    {
+      key: 'aksi',
+      label: 'Aksi',
+      width: '150px',
+      align: 'right',
+      render: (item) => (
+        <div style={{ display: 'inline-flex', gap: '8px' }}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => handleOpenEdit(item)}
+            leftIcon={<Edit3 size={14} />}
+          >
+            Edit
+          </Button>
+          <Button size="sm" variant="danger" onClick={() => handleDelete(item.id)}>
+            <Trash2 size={14} />
+          </Button>
+        </div>
+      ),
+    },
+  ];
 
   return (
-    <div style={{ backgroundColor: '#f0fdf4', minHeight: '85vh', paddingBottom: '80px' }}>
+    <div style={{ backgroundColor: '#F3F5F2', minHeight: '85vh', paddingBottom: '80px' }}>
       <AdminPageHeader
         badges={[{ text: 'Master Data', variant: 'blue' }]}
         title="Jenis Sampah"
-        subtitle="Daftar item yang bisa disetor member beserta satuan dan poin per satuan (dasar perhitungan koin)."
+        subtitle="Daftar item yang bisa disetor member beserta satuan dan koin per satuan (dasar perhitungan setoran)."
         actions={
           <>
             <Button variant="secondary" size="sm" onClick={handleRefresh} leftIcon={<RefreshCw size={14} />}>
@@ -169,82 +223,24 @@ export default function MasterJenisSampah({ showToast }) {
       />
 
       <div className="container" style={{ marginTop: '28px' }}>
-        {loading ? (
-          <div style={{ textAlign: 'center', padding: '40px 0', color: '#64748b' }}>
-            Memuat jenis sampah...
-          </div>
-        ) : items.length === 0 ? (
-          <div
-            style={{
-              textAlign: 'center',
-              padding: '40px',
-              backgroundColor: '#ffffff',
-              borderRadius: '16px',
-              border: '1px solid #e2e8f0',
-            }}
-          >
-            Belum ada jenis sampah. Buat kategori dulu, lalu tambahkan jenis di sini.
-          </div>
-        ) : (
-          <div style={WRAPPER}>
-            <table style={TABLE}>
-              <thead>
-                <tr style={HEAD_ROW}>
-                  <th style={{ padding: '14px 20px' }}>Jenis Sampah</th>
-                  <th style={{ padding: '14px 16px' }}>Kategori</th>
-                  <th style={{ padding: '14px 16px' }}>Satuan</th>
-                  <th style={{ padding: '14px 16px' }}>Poin / Satuan</th>
-                  <th style={{ padding: '14px 20px', textAlign: 'right' }}>Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => (
-                  <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '14px 20px' }}>
-                      <div style={{ fontWeight: '700', color: '#0f172a' }}>{item.nama_jenis}</div>
-                      {item.deskripsi && (
-                        <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>{item.deskripsi}</div>
-                      )}
-                    </td>
-                    <td style={{ padding: '14px 16px' }}>
-                      <Badge variant="green" size="sm">
-                        {item.kategori?.nama_kategori || kategoriName(item.kategori_id)}
-                      </Badge>
-                    </td>
-                    <td style={{ padding: '14px 16px', color: '#64748b', fontWeight: '600' }}>
-                      {item.satuan}
-                    </td>
-                    <td style={{ padding: '14px 16px', fontWeight: '700', color: '#d97706' }}>
-                      {formatCoins(item.poin_per_satuan)} POIN
-                    </td>
-                    <td style={{ padding: '14px 20px', textAlign: 'right' }}>
-                      <div style={{ display: 'inline-flex', gap: '8px' }}>
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => handleOpenEdit(item)}
-                          leftIcon={<Edit3 size={14} />}
-                        >
-                          Edit
-                        </Button>
-                        <Button size="sm" variant="danger" onClick={() => handleDelete(item.id)}>
-                          <Trash2 size={14} />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <DataTable
+          columns={columns}
+          rows={items}
+          loading={loading}
+          maxHeight="560px"
+          emptyIcon={<Package size={40} />}
+          emptyTitle="Belum ada jenis sampah"
+          emptyMessage='Buat kategori dulu, lalu klik "Tambah Jenis" untuk menambahkan item yang bisa disetor member.'
+          onEmptyAction={handleOpenAdd}
+          emptyActionLabel="Tambah Jenis"
+        />
       </div>
 
       <Modal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editingId ? 'Edit Jenis Sampah' : 'Tambah Jenis Sampah'}
-        subtitle="Satuan & poin dipakai sistem saat admin menyetujui setoran"
+        subtitle="Satuan dan koin dipakai sistem saat admin menyetujui setoran"
         maxWidth="520px"
       >
         <form onSubmit={handleSave}>
@@ -277,7 +273,7 @@ export default function MasterJenisSampah({ showToast }) {
               required
             />
             <Input
-              label="Poin per Satuan"
+              label="Koin per Satuan"
               type="number"
               min="0.01"
               step="0.01"

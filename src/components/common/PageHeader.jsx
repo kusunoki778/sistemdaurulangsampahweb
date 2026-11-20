@@ -10,7 +10,7 @@
  */
 export default function PageHeader({ eyebrow, title, subtitle, children }) {
   return (
-    <div className="reveal stagger" style={{ backgroundColor: '#ffffff', borderBottom: '1px solid #e2e8f0' }}>
+    <div className="reveal stagger" style={{ backgroundColor: '#ffffff', borderBottom: '1px solid #E4EAE3' }}>
       <div className="container" style={{ paddingTop: '40px', paddingBottom: '32px' }}>
         {eyebrow && (
           <p
@@ -19,7 +19,7 @@ export default function PageHeader({ eyebrow, title, subtitle, children }) {
               fontWeight: '700',
               letterSpacing: '0.16em',
               textTransform: 'uppercase',
-              color: '#16a34a',
+              color: '#2E7D32',
               marginBottom: '8px',
             }}
           >
@@ -30,7 +30,7 @@ export default function PageHeader({ eyebrow, title, subtitle, children }) {
           style={{
             fontSize: '1.9rem',
             fontWeight: '800',
-            color: '#0f172a',
+            color: '#17291A',
             letterSpacing: '-0.5px',
           }}
         >
@@ -40,7 +40,7 @@ export default function PageHeader({ eyebrow, title, subtitle, children }) {
           <p
             style={{
               fontSize: '0.95rem',
-              color: '#64748b',
+              color: '#76877A',
               marginTop: '10px',
               maxWidth: '62ch',
               lineHeight: 1.65,

@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit3, Trash2, RefreshCw } from 'lucide-react';
+import { Plus, Edit3, Trash2, RefreshCw, Target } from 'lucide-react';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
 import Modal from '../../components/common/Modal';
+import DataTable from '../../components/admin/DataTable';
 import { formatCoins } from '../../utils/helpers';
 import {
   getAdminMisiApi,
@@ -14,26 +15,11 @@ import {
 import { useConfirm } from '../../hooks/useConfirm';
 import AdminPageHeader from './AdminPageHeader';
 
-const WRAPPER = {
-  backgroundColor: '#ffffff',
-  borderRadius: '16px',
-  border: '1px solid #e2e8f0',
-  overflowX: 'auto',
-};
-const TABLE = { width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' };
-const HEAD_ROW = {
-  backgroundColor: '#f8fafc',
-  borderBottom: '1px solid #e2e8f0',
-  color: '#64748b',
-  fontSize: '0.8rem',
-  textTransform: 'uppercase',
-};
-
 /**
- * Gamifikasi: Misi Member (CRUD) — /admin/gamifikasi/misi
- * Misi daily/weekly yang menantang member menyetor/menyelesaikan target.
+ * Gamifikasi: Misi Member (CRUD), /admin/gamifikasi/misi
+ * Misi harian/mingguan yang menantang member menyetor atau menyelesaikan target.
  */
-export default function GamifikasiMisi({ showToast }) {
+export default function GamifikasiMisi({ showToast, showSuccess }) {
   const confirm = useConfirm();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -109,10 +95,11 @@ export default function GamifikasiMisi({ showToast }) {
     try {
       if (editingId) {
         await updateMisiApi(editingId, payload);
-        if (showToast) showToast('Misi berhasil diperbarui!', 'success');
+        // Aksi mayor: tampilkan pop-up sukses alih-alih toast
+        if (showSuccess) showSuccess('Berhasil Diperbarui', 'Misi berhasil diperbarui!');
       } else {
         await createMisiApi(payload);
-        if (showToast) showToast('Misi baru berhasil dibuat!', 'success');
+        if (showSuccess) showSuccess('Berhasil Ditambahkan', 'Misi baru berhasil dibuat!');
       }
       setModalOpen(false);
       loadData();
@@ -132,7 +119,8 @@ export default function GamifikasiMisi({ showToast }) {
     ) {
       try {
         await deleteMisiApi(id);
-        if (showToast) showToast('Misi berhasil dihapus.', 'success');
+        if (showSuccess)
+          showSuccess('Berhasil Dihapus', 'Data tertulis kini tidak lagi tersedia di sistem.');
         loadData();
       } catch (err) {
         if (showToast) showToast(err.message || 'Gagal menghapus misi', 'error');
@@ -140,8 +128,97 @@ export default function GamifikasiMisi({ showToast }) {
     }
   };
 
+  // Kolom tabel baku: misi, tipe, target, reward, status, dan aksi baris.
+  const columns = [
+    {
+      key: 'judul',
+      label: 'Misi',
+      minWidth: '280px',
+      render: (item) => (
+        <div>
+          <div style={{ fontWeight: '700', color: '#17291A' }}>{item.judul}</div>
+          {item.deskripsi && (
+            <div
+              style={{
+                fontSize: '0.78rem',
+                color: '#9AAB9D',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                maxWidth: '360px',
+              }}
+            >
+              {item.deskripsi}
+            </div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'tipe',
+      label: 'Tipe',
+      nowrap: true,
+      render: (item) => (
+        <Badge variant={item.tipe === 'daily' ? 'blue' : 'coin'} size="sm">
+          {item.tipe === 'daily' ? 'Harian' : 'Mingguan'}
+        </Badge>
+      ),
+    },
+    {
+      key: 'target_jumlah',
+      label: 'Target',
+      numeric: true,
+      nowrap: true,
+      render: (item) => (
+        <span style={{ fontWeight: '700', color: '#17291A' }}>{item.target_jumlah}</span>
+      ),
+    },
+    {
+      key: 'koin_reward',
+      label: 'Koin Reward',
+      numeric: true,
+      nowrap: true,
+      render: (item) => (
+        <span style={{ fontWeight: '700', color: '#B26A00' }}>
+          +{formatCoins(item.koin_reward)} KOIN
+        </span>
+      ),
+    },
+    {
+      key: 'status_aktif',
+      label: 'Status',
+      nowrap: true,
+      render: (item) => (
+        <Badge variant={item.status_aktif ? 'green' : 'gray'} size="sm">
+          {item.status_aktif ? 'Aktif' : 'Nonaktif'}
+        </Badge>
+      ),
+    },
+    {
+      key: 'aksi',
+      label: 'Aksi',
+      align: 'right',
+      nowrap: true,
+      render: (item) => (
+        <div style={{ display: 'inline-flex', gap: '8px' }}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => handleOpenEdit(item)}
+            leftIcon={<Edit3 size={14} />}
+          >
+            Edit
+          </Button>
+          <Button size="sm" variant="danger" onClick={() => handleDelete(item.id)}>
+            <Trash2 size={14} />
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
   return (
-    <div style={{ backgroundColor: '#f0fdf4', minHeight: '85vh', paddingBottom: '80px' }}>
+    <div style={{ backgroundColor: '#F3F5F2', minHeight: '85vh', paddingBottom: '80px' }}>
       <AdminPageHeader
         badges={[{ text: 'Gamifikasi', variant: 'blue' }]}
         title="Misi Member"
@@ -159,91 +236,16 @@ export default function GamifikasiMisi({ showToast }) {
       />
 
       <div className="container" style={{ marginTop: '28px' }}>
-        {loading ? (
-          <div style={{ textAlign: 'center', padding: '40px 0', color: '#64748b' }}>
-            Memuat misi...
-          </div>
-        ) : items.length === 0 ? (
-          <div
-            style={{
-              textAlign: 'center',
-              padding: '40px',
-              backgroundColor: '#ffffff',
-              borderRadius: '16px',
-              border: '1px solid #e2e8f0',
-            }}
-          >
-            Belum ada misi. Klik &quot;Tambah Misi&quot; untuk membuat misi pertama.
-          </div>
-        ) : (
-          <div style={WRAPPER}>
-            <table style={TABLE}>
-              <thead>
-                <tr style={HEAD_ROW}>
-                  <th style={{ padding: '14px 20px' }}>Misi</th>
-                  <th style={{ padding: '14px 16px' }}>Tipe</th>
-                  <th style={{ padding: '14px 16px' }}>Target</th>
-                  <th style={{ padding: '14px 16px' }}>Koin Reward</th>
-                  <th style={{ padding: '14px 16px' }}>Status</th>
-                  <th style={{ padding: '14px 20px', textAlign: 'right' }}>Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => (
-                  <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '14px 20px', maxWidth: '360px' }}>
-                      <div style={{ fontWeight: '700', color: '#0f172a' }}>{item.judul}</div>
-                      {item.deskripsi && (
-                        <div
-                          style={{
-                            fontSize: '0.78rem',
-                            color: '#94a3b8',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
-                          {item.deskripsi}
-                        </div>
-                      )}
-                    </td>
-                    <td style={{ padding: '14px 16px' }}>
-                      <Badge variant={item.tipe === 'daily' ? 'blue' : 'coin'} size="sm">
-                        {item.tipe === 'daily' ? 'Harian' : 'Mingguan'}
-                      </Badge>
-                    </td>
-                    <td style={{ padding: '14px 16px', fontWeight: '700', color: '#0f172a' }}>
-                      {item.target_jumlah}
-                    </td>
-                    <td style={{ padding: '14px 16px', fontWeight: '700', color: '#d97706' }}>
-                      +{formatCoins(item.koin_reward)} KOIN
-                    </td>
-                    <td style={{ padding: '14px 16px' }}>
-                      <Badge variant={item.status_aktif ? 'green' : 'gray'} size="sm">
-                        {item.status_aktif ? 'Aktif' : 'Nonaktif'}
-                      </Badge>
-                    </td>
-                    <td style={{ padding: '14px 20px', textAlign: 'right' }}>
-                      <div style={{ display: 'inline-flex', gap: '8px' }}>
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => handleOpenEdit(item)}
-                          leftIcon={<Edit3 size={14} />}
-                        >
-                          Edit
-                        </Button>
-                        <Button size="sm" variant="danger" onClick={() => handleDelete(item.id)}>
-                          <Trash2 size={14} />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <DataTable
+          columns={columns}
+          rows={items}
+          loading={loading}
+          emptyIcon={<Target size={40} />}
+          emptyTitle="Belum ada misi member"
+          emptyMessage={'Klik "Tambah Misi" untuk membuat tantangan pertama.'}
+          onEmptyAction={handleOpenAdd}
+          emptyActionLabel="Tambah Misi"
+        />
       </div>
 
       <Modal

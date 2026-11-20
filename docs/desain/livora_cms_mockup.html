@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup Redesain Admin CMS - Livora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   LIVORA CMS - v2014 flat, tanpa gradien. Satu bahasa warna
+   dengan aplikasi mobile (theme.dart):
+   hijau #2E7D32, hijauHero #23632A, hijauTua #1E4B21,
+   hijauMuda #EBF3EB, koin #F9A825, latar #F3F5F2.
+   ============================================================ */
+:root{
+  --hijau:#2E7D32; --hijauHero:#23632A; --hijauTua:#1E4B21;
+  --hijauMuda:#EBF3EB; --koin:#F9A825; --koinLatar:#FFF2D2; --koinTeks:#8A5B00;
+  --teks:#17291A; --teksSekunder:#76877A; --teksPucat:#9AAB9D;
+  --latar:#F3F5F2; --permukaan:#ffffff; --garis:#E4EAE3;
+  --bahaya:#C0392B; --bahayaMuda:#FBEDEC; --info:#0369A1; --infoMuda:#EAF3FA;
+  --rekses:8px; --rebes:12px; --rebesx:16px;
+  --bKartu:0 1px 2px rgba(23,41,26,.05),0 4px 14px rgba(23,41,26,.05);
+  --font:'Plus Jakarta Sans',system-ui,Segoe UI,Roboto,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:#DEE5DD;color:var(--teks);
+  display:flex;flex-direction:column;align-items:center;gap:36px;padding:36px 20px}
+h1.title{font-size:18px;font-weight:800;color:var(--hijauTua);text-align:center}
+p.subtitle{font-size:13px;color:var(--teksSekunder);text-align:center;margin-top:6px}
+.jembatan{max-width:1180px;width:100%;text-align:center}
+
+/* ---------- Bingkai layar ---------- */
+.layar{max-width:1180px;width:100%;display:flex;background:var(--latar);
+  border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(23,41,26,.18);
+  border:1px solid var(--garis);min-height:660px}
+
+/* ---------------- SIDEBAR ---------------- */
+.sidebar{width:238px;flex-shrink:0;background:var(--hijauTua);display:flex;
+  flex-direction:column;padding:18px 12px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 0;margin-bottom:18px}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.14);
+  display:flex;align-items:center;justify-content:center}
+.brand .logo svg{width:18px;height:18px;stroke:#fff}
+.brand b{color:#fff;font-size:15px;font-weight:800;letter-spacing:-.2px;display:block}
+.brand small{color:var(--koin);font-size:9.5px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}
+.menu-group{font-size:9.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;
+  color:rgba(255,255,255,.42);margin:14px 10px 6px}
+.menu-item{display:flex;align-items:center;gap:9px;color:rgba(255,255,255,.82);
+  font-size:12.5px;font-weight:600;padding:8px 10px;border-radius:9px;cursor:pointer;
+  transition:background .15s}
+.menu-item svg{width:16px;height:16px;stroke:currentColor;flex-shrink:0}
+.menu-item:hover{background:rgba(255,255,255,.07)}
+.menu-item.aktif{background:var(--hijau);color:#fff}
+.menu-item.aktif svg{stroke:#fff}
+.menu-item .badge{margin-left:auto;background:var(--koin);color:#fff;font-size:10px;
+  font-weight:800;min-width:18px;height:18px;border-radius:999px;display:flex;
+  align-items:center;justify-content:center;padding:0 5px}
+.sidebar .catatan{margin-top:auto;padding:12px 10px;border-top:1px solid rgba(255,255,255,.12);
+  font-size:10.5px;color:rgba(255,255,255,.45);line-height:1.6}
+.sidebar .catatan b{color:rgba(255,255,255,.85);font-size:11px;display:block;margin-bottom:2px}
+
+/* ---------------- KONTEN ---------------- */
+.konten{flex:1;min-width:0;display:flex;flex-direction:column}
+
+/* Topbar */
+.topbar{background:var(--permukaan);border-bottom:1px solid var(--garis);
+  display:flex;align-items:center;gap:12px;padding:0 20px;height:60px}
+.campur{display:flex;align-items:baseline;gap:7px;min-width:0}
+.campur .root{font-size:12.5px;color:var(--teksPucat);font-weight:700}
+.campur .ini{font-size:13.5px;font-weight:800;color:var(--teks)}
+.topbar .spasi{flex:1}
+.search{display:flex;align-items:center;gap:8px;background:var(--latar);
+  border:1px solid var(--garis);border-radius:999px;padding:7px 14px;width:250px}
+.search svg{width:15px;height:15px;stroke:var(--teksPucat)}
+.search span{font-size:12px;color:var(--teksPucat),font-weight:500}
+.search span{color:var(--teksPucat)}
+.pill-status{display:none}
+.dot-status{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;
+  color:var(--hijau);background:var(--hijauMuda);border:1px solid #CFE3CF;
+  padding:6px 12px;border-radius:999px;white-space:nowrap}
+.dot-status i{width:7px;height:7px;border-radius:999px;background:var(--hijau)}
+.bell{position:relative;width:36px;height:36px;border:1px solid var(--garis);
+  border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.bell svg{width:16px;height:16px;stroke:var(--teksSekunder)}
+.bell .badge{position:absolute;top:-5px;right:-5px;background:var(--bahaya);color:#fff;
+  font-size:9.5px;font-weight:800;min-width:16px;height:16px;border-radius:999px;
+  display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.avatar{display:flex;align-items:center;gap:9px}
+.avatar .aksi{width:34px;height:34px;border-radius:999px;background:var(--hijauTua);
+  color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.avatar .nama{line-height:1.2;display:none}
+.avatar .nama b{font-size:12.5px;font-weight:700;display:block}
+.avatar .nama span{font-size:10.5px;color:var(--teksPucat)}
+
+/* Isi halaman */
+.isi{padding:20px 22px 24px;flex:1;overflow:hidden}
+
+/* ---------- Dashboard ---------- */
+.sapaan{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.sapaan b{font-size:17px;font-weight:800;letter-spacing:-.2px;display:block}
+.sapaan span{font-size:12px;color:var(--teksSekunder)}
+.baris-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--permukaan);border:1px solid var(--garis);border-radius:var(--rebesx);
+  padding:14px 16px;box-shadow:var(--bKartu)}
+.kpi .atas{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.kpi .atas span{font-size:11px;font-weight:700;color:var(--teksSekunder)}
+.kpi .atas .kot{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.kpi .atas .kot svg{width:15px;height:15px}
+.kpi .angka{font-size:20px;font-weight:800;letter-spacing:-.5px}
+.kpi .selisih{font-size:10.5px;font-weight:700;margin-top:4px;display:flex;align-items:center;gap:4px}
+.kpi .naik{color:var(--hijau)} .kpi .turun{color:var(--bahaya)}
+.kpi .selisih em{font-style:normal;color:var(--teksPucat);font-weight:600}
+.kot.hj{background:var(--hijauMuda)} .kot.hj svg{stroke:var(--hijau)}
+.kot.kn{background:var(--koinLatar)} .kot.kn svg{stroke:var(--koinTeks)}
+.kot.mr{background:var(--bahayaMuda)} .kot.mr svg{stroke:var(--bahaya)}
+.kot.bl{background:var(--infoMuda)} .kot.bl svg{stroke:var(--info)}
+
+.baris-dua{display:grid;grid-template-columns:1.65fr 1fr;gap:12px;margin-bottom:12px}
+.kartu{background:var(--permukaan);border:1px solid var(--garis);border-radius:var(--rebesx);
+  padding:16px;box-shadow:var(--bKartu)}
+.kartu .kepala{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:12px}
+.kartu .kepala b{font-size:13.5px;font-weight:800}
+.kartu .kepala a{font-size:11px;font-weight:700;color:var(--hijau);text-decoration:none}
+.grafik{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:6px}
+.grafik .batang{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.grafik .pit{width:100%;max-width:34px;background:var(--hijauMuda);border-radius:7px 7px 2px 2px}
+.grafik .pit.tinggi{background:var(--hijau)}
+.grafik .pit.kuning{background:var(--koin)}
+.grafik small{font-size:9.5px;color:var(--teksPucat);font-weight:600}
+
+.antrean{display:flex;flex-direction:column}
+.item-antrean{display:flex;align-items:center;gap:11px;padding:9px 0;
+  border-bottom:1px solid var(--garis)}
+.item-antrean:last-child{border-bottom:none}
+.item-antrean .kabar{width:34px;height:34px;border-radius:10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center}
+.item-antrean .kabar svg{width:15px;height:15px}
+.item-antrean .data{flex:1;min-width:0}
+.item-antrean .data b{font-size:12px;font-weight:700;display:block;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-antrean .data span{font-size:10.5px;color:var(--teksSekunder)}
+.chip{font-size:9.5px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.chip.hijau{background:var(--hijauMuda);color:var(--hijau)}
+.chip.koin{background:var(--koinLatar);color:var(--koinTeks)}
+.chip.merah{background:var(--bahayaMuda);color:var(--bahaya)}
+.chip.biru{background:var(--infoMuda);color:var(--info)}
+.chip.netral{background:var(--latar);color:var(--teksSekunder)}
+
+.baris-tiga{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.mini{display:flex;flex-direction:column;gap:9px}
+.mini .baris{display:flex;align-items:center;gap:9px;font-size:11.5px}
+.mini .baris b{font-weight:800}
+.baris .garis-progres{flex:1;height:6px;border-radius:999px;background:var(--latar);overflow:hidden}
+.baris .garis-progres i{display:block;height:100%;border-radius:999px;background:var(--hijau)}
+.baris .garis-progres i.k{background:var(--koin)}
+.timeline{display:flex;flex-direction:column;gap:0}
+.tren{display:flex;gap:10px;padding-bottom:10px;position:relative}
+.tren:last-child{padding-bottom:0}
+.tren::before{content:'';position:absolute;left:5px;top:20px;bottom:-2px;width:2px;background:var(--garis)}
+.tren:last-child::before{display:none}
+.tren .titik{width:12px;height:12px;border-radius:999px;border:3px solid var(--permukaan);
+  background:var(--hijau);flex-shrink:0;margin-top:4px;position:relative;z-index:1}
+.tren .titik.k{background:var(--koin)}
+.tren .data b{font-size:11.5px;font-weight:700;display:block}
+.tren .data span{font-size:10px;color:var(--teksPucat)}
+
+/* ---------- Layar verifikasi (tabel) ---------- */
+.alat{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.alat .cari{flex:1;min-width:200px;display:flex;align-items:center;gap:8px;background:var(--permukaan);
+  border:1px solid var(--garis);border-radius:10px;padding:8px 12px}
+.alat .cari svg{width:15px;height:15px;stroke:var(--teksPucat)}
+.alat .cari span{font-size:12px;color:var(--teksPucat)}
+.tomb{border:none;cursor:pointer;font-family:var(--font);font-size:12px;font-weight:700;
+  padding:9px 16px;border-radius:10px;display:flex;align-items:center;gap:7px;transition:all .15s}
+.tomb svg{width:14px;height:14px}
+.tomb.utama{background:var(--hijau);color:#fff}
+.tomb.utama:hover{background:var(--hijauHero)}
+.tomb.cerah{background:var(--permukaan);color:var(--teks);border:1px solid var(--garis)}
+.tomb.mungil{padding:6px 12px;font-size:11px;border-radius:8px}
+.tomb.bahaya{background:var(--bahayaMuda);color:var(--bahaya);border:1px solid #F3D3CE}
+
+.tabel-bungkus{background:var(--permukaan);border:1px solid var(--garis);
+  border-radius:var(--rebesx);box-shadow:var(--bKartu);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;font-size:10px;font-weight:800;letter-spacing:.8px;
+  text-transform:uppercase;color:var(--teksPucat);background:var(--latar);
+  padding:10px 14px;border-bottom:1px solid var(--garis)}
+tbody td{padding:11px 14px;border-bottom:1px solid var(--garis);font-size:12px}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#FAFCFA}
+.td-utama{font-weight:700}
+.td-sub{font-size:10.5px;color:var(--teksSekunder);margin-top:2px}
+.koin-badge{display:inline-flex;align-items:center;gap:5px;font-weight:800;color:var(--koinTeks)}
+.koin-badge i{width:16px;height:16px;border-radius:999px;background:var(--koin);
+  display:inline-flex;align-items:center;justify-content:center;color:#fff;font-style:normal;
+  font-size:9px;font-weight:800}
+.baris-aksi{display:flex;gap:6px;justify-content:flex-end}
+.alas-tabel{display:flex;align-items:center;justify-content:space-between;
+  padding:11px 14px;font-size:11px;color:var(--teksSekunder)}
+.halaman{display:flex;gap:5px}
+.halaman span{width:26px;height:26px;border:1px solid var(--garis);border-radius:7px;
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;cursor:pointer}
+.halaman span.aktif{background:var(--hijau);color:#fff;border-color:var(--hijau)}
+
+/* ---------- Modal/form detail ---------- */
+.modal-area{display:flex;gap:18px;align-items:flex-start}
+.modal{width:420px;background:var(--permukaan);border-radius:var(--rebesx);
+  box-shadow:0 24px 60px rgba(23,41,26,.25);overflow:hidden}
+.modal .kepala{padding:15px 18px;border-bottom:1px solid var(--garis);
+  display:flex;align-items:center;justify-content:space-between}
+.modal .kepala b{font-size:14px;font-weight:800}
+.modal .kepala svg{width:16px;height:16px;stroke:var(--teksPucat);cursor:pointer}
+.modal .badan{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info .label{font-size:10px;font-weight:700;color:var(--teksPucat);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}
+.info .nilai{font-size:12.5px;font-weight:700}
+.rincian{background:var(--latar);border:1px solid var(--garis);border-radius:10px;padding:11px 13px}
+.rincian .baris{display:flex;justify-content:space-between;font-size:11.5px;padding:3px 0}
+.rincian .baris span:last-child{font-weight:700}
+.rincian .baris.total{border-top:1px dashed var(--garis);margin-top:5px;padding-top:8px}
+.rincian .baris.total span{font-weight:800;font-size:12.5px}
+.rincian .baris.total span:last-child{color:var(--hijau)}
+.form-row{display:flex;gap:10px}
+.form-kot{flex:1}
+.form-kot label{font-size:10.5px;font-weight:700;color:var(--teksSekunder);display:block;margin-bottom:5px}
+.form-kot .input{border:1.5px solid var(--garis);border-radius:9px;padding:9px 12px;
+  font-size:12.5px;color:var(--teks);background:var(--permukaan)}
+.form-kot .input.fokus{border-color:var(--hijau);box-shadow:0 0 0 3px rgba(46,125,50,.12)}
+.form-kot .tanya{font-size:10px;color:var(--teksPucat);margin-top:4px}
+.modal .kaki{padding:13px 18px;border-top:1px solid var(--garis);display:flex;
+  justify-content:flex-end;gap:8px;background:var(--latar)}
+
+.catatan-bawah{max-width:1180px;width:100%}
+.catatan-bawah .kotak{background:var(--permukaan);border:1px solid var(--garis);
+  border-radius:14px;padding:16px 20px;font-size:12.5px;color:var(--teksSekunder);line-height:1.7}
+.catatan-bawah b{color:var(--teks)}
+</style>
+</head>
+<body>
+
+<div class="jembatan">
+  <h1 class="title">Mockup Redesain Admin CMS - Livora</h1>
+  <p class="subtitle">Flat, tanpa gradien, satu bahasa warna dengan aplikasi mobile. Tiga layar inti: Dashboard, Verifikasi, Detail Transaksi.</p>
+</div>
+
+<!-- ================= LAYAR 1 : DASHBOARD ================= -->
+<div class="layar">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>
+      <span><b>Livora</b><small>Admin Panel</small></span>
+    </div>
+
+    <div class="menu-group">Utama</div>
+    <div class="menu-item aktif"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></div>
+
+    <div class="menu-group">Verifikasi</div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none"><path d="M7 19H4.8a1 1 0 0 1-.8-.4L2.6 16.3a.5.5 0 0 1 0-.6l2-5a1 1 0 0 1 .9-.7h11a1 1 0 0 1 .9.7l2 5a.5.5 0 0 1 0 .6l-1.4 2.3a1 1 0 0 1-.8.4H17"/><path d="M7 19a2 2 0 1 0 4 0 2 2 0 0 0-4 0m6 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 10l3-6h6l3 6"/></svg><span>Tukar Sampah</span><span class="badge">7</span></div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M12 12H5.5a2.5 2.5 0 0 1 0-5H7M12 12h6.5a2.5 2.5 0 0 0 0-5H17M12 21v-2m0-9V4a2 2 0 0 0-2-2h0a2 2 0 0 0-2 2v1m4 0a2 2 0 0 1 4 0v1"/></svg><span>Tukar Reward</span><span class="badge">3</span></div>
+
+    <div class="menu-group">Konten &amp; Edukasi</div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h6M9 11h4"/></svg><span>Artikel</span></div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg><span>Kuis Harian</span></div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8L12 2z"/></svg><span>Misi Member</span></div>
+
+    <div class="menu-group">Master Data</div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.2 3.9A2 2 0 0 0 7.5 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>Kategori Sampah</span></div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none"><path d="m12.8 2.4-8.9 8.9a2 2 0 0 0 0 2.9l5.9 5.9a2 2 0 0 0 2.9 0l8.9-8.9a2 2 0 0 0 .6-1.4V4a2 2 0 0 0-2-2h-5.9a2 2 0 0 0-1.5.4Z"/><circle cx="17" cy="7" r="1"/></svg><span>Jenis Sampah</span></div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none"><path d="m16 16 3-8 3 8M17 13h4M3 20l5-10 5 10M8.7 15H2.3"/><path d="M11 4h2"/></svg><span>Nilai Tukar Koin</span></div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none"><path d="m7.5 4.3 9 5.2M2.9 8.4 12 3l9.1 5.4M3 8.5v7l5 3m0-10 5-3 5 3m5 7v-7l-5 3m0 10-5 3-5-3m10-3v4m0-4 5-3m0 0v4m0 0-3 1.7"/><path d="m7.4 17.4 5 2.9 4.6-2.7"/></svg><span>Katalog Reward</span></div>
+
+    <div class="menu-group">Komunikasi</div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span>Pesan Kontak</span><span class="badge">2</span></div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Pengguna</span></div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4"/><path d="M10 12h4l1 3 3 .5-1 5.5-6 0-1-5.5 3-.5"/></svg><span>Profil Admin</span></div>
+
+    <div class="catatan"><b>Livora CMS</b>Bank sampah offline - satu titik kumpul yang dikelola admin.</div>
+  </aside>
+
+  <div class="konten">
+    <div class="topbar">
+      <div class="campur"><span class="root">Livora Admin</span><span style="color:var(--teksPucat)">/</span><span class="ini">Konsol Utama</span></div>
+      <div class="spasi"></div>
+      <div class="dot-status"><i></i>Titik Kumpul Terpusat</div>
+      <div class="search"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Cari transaksi, member, reward</span></div>
+      <div class="bell"><svg viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge">12</span></div>
+      <div class="avatar">
+        <span class="aksi">AD</span>
+      </div>
+    </div>
+
+    <div class="isi">
+      <div class="sapaan">
+        <div><b>Selamat siang, Admin Dafa</b><span>Ringkasan operasional bank sampah - Senin, 9 November 2026</span></div>
+        <button class="tomb utama mungil"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>Transaksi Baru</button>
+      </div>
+
+      <!-- KPI -->
+      <div class="baris-kpi">
+        <div class="kpi">
+          <div class="atas"><span>Member Aktif</span><span class="kot hj"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div>
+          <div class="angka">248</div>
+          <div class="selisih naik">+12 minggu ini <em>dari 236</em></div>
+        </div>
+        <div class="kpi">
+          <div class="atas"><span>Antrean Verifikasi</span><span class="kot mr"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span></div>
+          <div class="angka">10</div>
+          <div class="selisih turun">7 setor + 3 reward <em>butuh aksi hari ini</em></div>
+        </div>
+        <div class="kpi">
+          <div class="atas"><span>Koin Beredar</span><span class="kot kn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M9 10.5c0-1 1-2 3-2s3 .7 3 1.7-1.4 1.5-3 1.7c-1.6.2-3 .8-3 1.7s1 1.9 3 1.9 3-.9 3-1.9"/></svg></span></div>
+          <div class="angka">4.120</div>
+          <div class="selisih naik">+310 koin <em>7 hari terakhir</em></div>
+        </div>
+        <div class="kpi">
+          <div class="atas"><span>Dana Tercair</span><span class="kot bl"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M8 15h3"/></svg></span></div>
+          <div class="angka">Rp 1,2 juta</div>
+          <div class="selisih naik">+Rp 95 ribu <em>7 hari terakhir</em></div>
+        </div>
+      </div>
+
+      <div class="baris-dua">
+        <!-- Grafik batang setoran -->
+        <div class="kartu">
+          <div class="kepala"><b>Setoran Sampah - 7 Hari Terakhir</b><a>Lihat semua</a></div>
+          <div class="grafik">
+            <div class="batang"><div class="pit" style="height:38%"></div><small>Sen</small></div>
+            <div class="batang"><div class="pit" style="height:55%"></div><small>Sel</small></div>
+            <div class="batang"><div class="pit kuning" style="height:70%"></div><small>Rab</small></div>
+            <div class="batang"><div class="pit" style="height:47%"></div><small>Kam</small></div>
+            <div class="batang"><div class="pit tinggi" style="height:88%"></div><small>Jum</small></div>
+            <div class="batang"><div class="pit" style="height:64%"></div><small>Sab</small></div>
+            <div class="batang"><div class="pit" style="height:30%"></div><small>Min</small></div>
+          </div>
+        </div>
+
+        <!-- Antrean -->
+        <div class="kartu">
+          <div class="kepala"><b>Antrean Verifikasi</b><a>Menuju halaman</a></div>
+          <div class="antrean">
+            <div class="item-antrean">
+              <span class="kabar" style="background:var(--hijauMuda)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--hijau)" stroke-width="2"><path d="M7 19H4.8a1 1 0 0 1-.8-.4L2.6 16.3a.5.5 0 0 1 0-.6l2-5a1 1 0 0 1 .9-.7h11a1 1 0 0 1 .9.7l2 5a.5.5 0 0 1 0 .6l-1.4 2.3a1 1 0 0 1-.8.4H17"/><path d="M7 19a2 2 0 1 0 4 0 2 2 0 0 0-4 0m6 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 10l3-6h6l3 6"/></svg></span>
+              <div class="data"><b>Siti Aminah - 2,4 kg</b><span>Pulihkan plastik campur, 10.02</span></div>
+              <span class="chip koin">+24 koin</span>
+            </div>
+            <div class="item-antrean">
+              <span class="kabar" style="background:var(--hijauMuda)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--hijau)" stroke-width="2"><path d="M7 19H4.8a1 1 0 0 1-.8-.4L2.6 16.3a.5.5 0 0 1 0-.6l2-5a1 1 0 0 1 .9-.7h11a1 1 0 0 1 .9.7l2 5a.5.5 0 0 1 0 .6l-1.4 2.3a1 1 0 0 1-.8.4H17"/><path d="M7 19a2 2 0 1 0 4 0 2 2 0 0 0-4 0m6 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 10l3-6h6l3 6"/></svg></span>
+              <div class="data"><b>Rangga Putra - 1,1 kg</b><span>Kardus bersih, 09.40</span></div>
+              <span class="chip koin">+33 koin</span>
+            </div>
+            <div class="item-antrean">
+              <span class="kabar" style="background:var(--koinLatar)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--koinTeks)" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/></svg></span>
+              <div class="data"><b>Bayu Setiawan - Kupon</b><span>Voucher pulsa 10 ribu, 09.15</span></div>
+              <span class="chip biru">Ambil QR</span>
+            </div>
+            <div class="item-antrean">
+              <span class="kabar" style="background:var(--koinLatar)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--koinTeks)" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/></svg></span>
+              <div class="data"><b>Nala Rahma - Saldo Dana</b><span>Rp 30.000 ke 0812..., 08.52</span></div>
+              <span class="chip biru">Proses</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="baris-tiga">
+        <div class="kartu mini">
+          <b style="font-size:12.5px;font-weight:800">Komposisi Sampah</b>
+          <div class="baris"><b>Plastik</b><div class="garis-progres"><i style="width:42%"></i></div><b>42%</b></div>
+          <div class="baris"><b>Kardus</b><div class="garis-progres"><i style="width:31%"></i></div><b>31%</b></div>
+          <div class="baris"><b>Logam</b><div class="garis-progres"><i class="k" style="width:15%"></i></div><b>15%</b></div>
+          <div class="baris"><b>Lainnya</b><div class="garis-progres"><i class="k" style="width:12%"></i></div><b>12%</b></div>
+        </div>
+        <div class="kartu mini">
+          <b style="font-size:12.5px;font-weight:800">Dampak Lingkungan</b>
+          <div class="baris" style="gap:10px">
+            <span class="kot hj" style="width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="var(--hijau)" stroke-width="2" style="width:16px;height:16px"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>
+            <div><b style="display:block;font-size:14px;font-weight:800">861 kg</b><span style="font-size:10.5px;color:var(--teksSekunder)">total sampah terkumpul</span></div>
+          </div>
+          <div class="baris" style="gap:10px">
+            <span class="kot kn" style="width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="var(--koinTeks)" stroke-width="2" style="width:16px;height:16px"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/></svg></span>
+            <div><b style="display:block;font-size:14px;font-weight:800">4.120 koin</b><span style="font-size:10.5px;color:var(--teksSekunder)">dibagikan ke member</span></div>
+          </div>
+        </div>
+        <div class="kartu mini">
+          <b style="font-size:12.5px;font-weight:800;margin-bottom:2px">Aktivitas Terbaru</b>
+          <div class="timeline">
+            <div class="tren"><span class="titik"></span><div class="data"><b>Transaksi setor TRX-0982 selesai</b><span>Admin Dafa, 10.15</span></div></div>
+            <div class="tren"><span class="titik k"></span><div class="data"><b>Reward "Voucher Kopi" habis stok</b><span>Sistem, 09.30</span></div></div>
+            <div class="tren"><span class="titik"></span><div class="data"><b>Member baru: galang_prakoso</b><span>10.05</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= LAYAR 2 : VERIFIKASI TABEL ================= -->
+<div class="layar">
+  <aside class="sidebar" style="padding:18px 12px 14px">
+    <div class="brand">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>
+      <span><b>Livora</b><small>Admin Panel</small></span>
+    </div>
+    <div class="menu-group">Utama</div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></div>
+    <div class="menu-group">Verifikasi</div>
+    <div class="menu-item aktif"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M7 19H4.8a1 1 0 0 1-.8-.4L2.6 16.3a.5.5 0 0 1 0-.6l2-5a1 1 0 0 1 .9-.7h11a1 1 0 0 1 .9.7l2 5a.5.5 0 0 1 0 .6l-1.4 2.3a1 1 0 0 1-.8.4H17"/><path d="M7 19a2 2 0 1 0 4 0 2 2 0 0 0-4 0m6 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 10l3-6h6l3 6"/></svg><span>Tukar Sampah</span><span class="badge">7</span></div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M12 12H5.5a2.5 2.5 0 0 1 0-5H7M12 12h6.5a2.5 2.5 0 0 0 0-5H17M12 21v-2m0-9V4a2 2 0 0 0-2-2h0a2 2 0 0 0-2 2v1m4 0a2 2 0 0 1 4 0v1"/></svg><span>Tukar Reward</span><span class="badge">3</span></div>
+    <div class="menu-group">Konten</div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Artikel</span></div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10"/><path d="M12 17h.01M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/></svg><span>Kuis Harian</span></div>
+    <div class="menu-group">Master</div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.2 3.9A2 2 0 0 0 7.5 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>Kategori</span></div>
+    <div class="menu-group">Komunikasi</div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span>Pesan</span><span class="badge">2</span></div>
+    <div class="menu-item"><svg viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>Pengguna</span></div>
+    <div class="catatan"><b>Livora CMS</b>Bank sampah offline - satu titik kumpul yang dikelola admin.</div>
+  </aside>
+
+  <div class="konten">
+    <div class="topbar">
+      <div class="campur"><span class="root">Livora Admin</span><span style="color:var(--teksPucat)">/</span><span class="ini">Verifikasi Tukar Sampah</span></div>
+      <div class="spasi"></div>
+      <div class="search"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Cari transaksi...</span></div>
+      <div class="bell"><svg viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge">12</span></div>
+      <div class="avatar"><span class="aksi">AD</span></div>
+    </div>
+
+    <div class="isi">
+      <div class="sapaan">
+        <div><b>Verifikasi Tukar Sampah</b><span>Periksa timbangan dan jenis sampah, lalu selesaikan atau batalkan transaksi.</span></div>
+        <div class="alat" style="margin-bottom:0">
+          <button class="tomb cerah mungil"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Hari Ini</button>
+          <button class="tomb cerah mungil"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10"/><path d="M12 17h.01M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/></svg>Bantuan</button>
+        </div>
+      </div>
+
+      <div class="alat">
+        <div class="cari"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Cari kode transaksi atau nama member</span></div>
+        <button class="tomb cerah mungil">Semua Status</button>
+        <button class="tomb cerah mungil">Menunggu</button>
+        <button class="tomb utama mungil" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.3L3 16M3 21v-5h5"/></svg>Segarkan</button>
+      </div>
+
+      <div class="tabel-bungkus">
+        <table>
+          <thead>
+            <tr><th>Kode</th><th>Member</th><th>Jenis &amp; Berat</th><th>Koin</th><th>Waktu</th><th>Status</th><th style="text-align:right">Aksi</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="td-utama">TRX-0985</div><div class="td-sub">QR titik pusat</div></td>
+              <td>Siti Aminah</td>
+              <td>Plastik campur, 2,4 kg</td>
+              <td><span class="koin-badge"><i>K</i>+24</span></td>
+              <td>10.02</td>
+              <td><span class="chip koin">Menunggu</span></td>
+              <td><div class="baris-aksi"><button class="tomb utama mungil">Selesaikan</button><button class="tomb bahaya mungil">Batalkan</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="td-utama">TRX-0984</div><div class="td-sub">QR titik pusat</div></td>
+              <td>Rangga Putra</td>
+              <td>Kardus bersih, 1,1 kg</td>
+              <td><span class="koin-badge"><i>K</i>+33</span></td>
+              <td>09.40</td>
+              <td><span class="chip koin">Menunggu</span></td>
+              <td><div class="baris-aksi"><button class="tomb utama mungil">Selesaikan</button><button class="tomb bahaya mungil">Batalkan</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="td-utama">TRX-0983</div><div class="td-sub">Input manual</div></td>
+              <td>Ayu Lestari</td>
+              <td>Botol PET, 3,0 kg</td>
+              <td><span class="koin-badge"><i>K</i>+45</span></td>
+              <td>09.11</td>
+              <td><span class="chip hijau">Selesai</span></td>
+              <td><div class="baris-aksi"><button class="tomb cerah mungil">Detail</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="td-utama">TRX-0982</div><div class="td-sub">QR titik pusat</div></td>
+              <td>Galang Prakoso</td>
+              <td>Logam kaleng, 0,8 kg</td>
+              <td><span class="koin-badge"><i>K</i>+16</span></td>
+              <td>08.53</td>
+              <td><span class="chip hijau">Selesai</span></td>
+              <td><div class="baris-aksi"><button class="tomb cerah mungil">Detail</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="td-utama">TRX-0981</div><div class="td-sub">QR titik pusat</div></td>
+              <td>Nala Rahma</td>
+              <td>Plastik campur, 1,6 kg</td>
+              <td><span class="koin-badge"><i>K</i>+16</span></td>
+              <td>08.20</td>
+              <td><span class="chip merah">Dibatalkan</span></td>
+              <td><div class="baris-aksi"><button class="tomb cerah mungil">Detail</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="alas-tabel">
+          <span>Menampilkan 5 dari 7 transaksi menunggu + riwayat</span>
+          <div class="halaman"><span>Sebelum</span><span class="aktif">1</span><span>2</span><span>Sesudah</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= LAYAR 3 : DETAIL + MODAL ================= -->
+<div class="layar" style="background:var(--latar)">
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:34px;gap:22px;flex-wrap:wrap" class="modal-area">
+    <!-- Kartu struk ringkas di belakang, gaya halaman detail -->
+    <div style="width:330px">
+      <div style="font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--teksPucat);margin-bottom:10px">Halaman Detail Transaksi</div>
+      <div class="kartu" style="padding:18px">
+        <div style="display:flex;align-items:center;gap:11px;margin-bottom:14px">
+          <span class="kot hj" style="width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="var(--hijau)" stroke-width="2" style="width:19px;height:19px"><path d="M7 19H4.8a1 1 0 0 1-.8-.4L2.6 16.3a.5.5 0 0 1 0-.6l2-5a1 1 0 0 1 .9-.7h11a1 1 0 0 1 .9.7l2 5a.5.5 0 0 1 0 .6l-1.4 2.3a1 1 0 0 1-.8.4H17"/><path d="M7 19a2 2 0 1 0 4 0 2 2 0 0 0-4 0m6 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 10l3-6h6l3 6"/></svg></span>
+          <div><b style="display:block;font-size:14px;font-weight:800">TRX-0985</b><span style="font-size:11px;color:var(--teksSekunder)">QR titik pusat, Senin 09.58</span></div>
+          <span class="chip koin" style="margin-left:auto">Menunggu</span>
+        </div>
+        <div class="rincian" style="background:var(--lnull)">
+          <div class="baris"><span>Member</span><span>Siti Aminah</span></div>
+          <div class="baris"><span>Plastik campur</span><span>2,4 kg</span></div>
+          <div class="baris"><span>Harga per kg</span><span>10 koin</span></div>
+          <div class="baris total"><span>Total koin</span><span>+24</span></div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:11px;color:var(--teksPucat);line-height:1.6">Tombol aksi di halaman detail memakai urutan sama seperti tabel: Selesaikan (hijau) dan Batalkan (merah muda), dengan dialog konfirmasi wajib.</div>
+    </div>
+
+    <!-- Modal konfirmasi flat -->
+    <div class="modal">
+      <div class="kepala"><b>Selesaikan Transaksi</b><svg viewBox="0 0 24 24" fill="none"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+      <div class="badan">
+        <div class="info-grid">
+          <div class="info"><div class="label">Member</div><div class="nilai">Siti Aminah</div></div>
+          <div class="info"><div class="label">Metode</div><div class="nilai">QR titik pusat</div></div>
+          <div class="info"><div class="label">Jenis sampah</div><div class="nilai">Plastik campur</div></div>
+          <div class="info"><div class="label">Berat terverifikasi</div><div class="nilai">2,4 kg</div></div>
+        </div>
+        <div class="rincian">
+          <div class="baris"><span>Surat timbangan</span><span>2,4 kg</span></div>
+          <div class="baris"><span>Kurs koin</span><span>10 koin per kg</span></div>
+          <div class="baris total"><span>Koin masuk member</span><span>+24</span></div>
+        </div>
+        <div class="form-row">
+          <div class="form-kot">
+            <label>Catatan admin (opsional)</label>
+            <div class="input fokus">Timbangan terverifikasi, sesuai foto</div>
+            <div class="tanya">Catatan ini ikut ke struk member.</div>
+          </div>
+        </div>
+      </div>
+      <div class="kaki">
+        <button class="tomb cerah mungil">Kembali</button>
+        <button class="tomb utama mungil">Konfirmasi &amp; Cairkan Koin</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="catatan-bawah">
+  <div class="kotak">
+    <b>Prinsip desain CMS ini:</b>
+    (1) Flat total - satu warna aksi hijau, kuning khusus koin, merah khusus bahaya, tanpa gradien.
+    (2) Setiap layar punya satu fokus: dashboard = ringkasan + antrean, tabel = daftar + aksi cepat, modal = konfirmasi satu tugas.
+    (3) Aksi destruktif (Batalkan) selalu lebih pudar dari aksi utama, agar mata tertuju dulu ke tujuan baik.
+    (4) Ikon seragam garis tipis 2px, tanpa emoji.
+    (5) Fondasi warna sama persis dengan aplikasi mobile Livora: hijau #2E7D32, header #23632A, kartu dalam header #1E4B21, koin #F9A825, latar #F3F5F2.
+  </div>
+</div>
+
+</body>
+</html>

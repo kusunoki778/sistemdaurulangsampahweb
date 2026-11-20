@@ -68,7 +68,7 @@ export default function ConfirmProvider({ children }) {
             <p
               style={{
                 fontSize: '0.9rem',
-                color: '#475569',
+                color: '#5C6B5F',
                 lineHeight: 1.65,
                 margin: 0,
               }}

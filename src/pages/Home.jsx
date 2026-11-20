@@ -25,11 +25,163 @@ import {
 } from 'lucide-react';
 import Button from '../components/common/Button';
 import { formatCoins, formatNumber } from '../utils/helpers';
+import { setHalamanMeta } from '../utils/pageMeta';
 import { getPublicStatsApi } from '../api/stats';
 import { getNilaiTukarApi } from '../api/waste';
 
 /**
- * Landing page public (route: /).
+ * Angka hero hidup: count-up 900ms ease-out, pasangan count-up di beranda APK.
+ * Hormat reduced-motion (langsung tampil nilai akhir tanpa animasi).
+ */
+function AngkaHidup({ nilai, format, suffix = '' }) {
+  const [tampil, setTampil] = useState(0);
+
+  useEffect(() => {
+    if (nilai === null || !Number.isFinite(nilai)) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // Langsung tampil nilai akhir (lewat rAF agar tidak sinkron di effect).
+      const id = requestAnimationFrame(() => setTampil(nilai));
+      return () => cancelAnimationFrame(id);
+    }
+    const awal = performance.now();
+    const durasi = 900;
+    let id;
+    const langkah = (sekarang) => {
+      const t = Math.min((sekarang - awal) / durasi, 1);
+      const meluruh = 1 - Math.pow(1 - t, 3);
+      setTampil(nilai * meluruh);
+      if (t < 1) id = requestAnimationFrame(langkah);
+    };
+    id = requestAnimationFrame(langkah);
+    return () => cancelAnimationFrame(id);
+  }, [nilai]);
+
+  if (nilai === null || !Number.isFinite(nilai)) return <>…</>;
+  return <>{format(tampil)}{suffix}</>;
+}
+
+/**
+ * Mockup aplikasi mobile murni CSS untuk CTA penutup, pratinjau beranda
+ * aplikasi: kartu saldo koin, aksi cepat, dan aktivitas setor terakhir.
+ */
+function MockupAplikasi() {
+  return (
+    <div
+      style={{
+        width: '262px',
+        borderRadius: '34px',
+        backgroundColor: '#0E1F13',
+        padding: '10px',
+        border: '1px solid rgba(255, 255, 255, 0.14)',
+        boxShadow: '0 32px 60px -18px rgba(0, 0, 0, 0.55)',
+      }}
+    >
+      <div
+        style={{
+          width: '84px',
+          height: '5px',
+          borderRadius: '999px',
+          backgroundColor: 'rgba(255, 255, 255, 0.2)',
+          margin: '4px auto 10px',
+        }}
+      />
+      <div style={{ borderRadius: '24px', backgroundColor: '#F4F6F3', overflow: 'hidden', paddingBottom: '12px' }}>
+        {/* Kartu saldo koin */}
+        <div style={{ backgroundColor: '#1E4B21', color: '#ffffff', padding: '16px 16px 18px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '0.6rem', fontWeight: '700', letterSpacing: '0.08em', color: '#A9CBA9' }}>
+              SALDO KOIN
+            </span>
+            <Coins size={13} color="#A9CBA9" />
+          </div>
+          <div style={{ fontSize: '1.45rem', fontWeight: '800', marginTop: '6px', fontVariantNumeric: 'tabular-nums' }}>
+            Rp 124.500
+          </div>
+          <div style={{ fontSize: '0.62rem', color: '#9CBEA0', marginTop: '2px' }}>2.490 koin tersedia</div>
+        </div>
+        {/* Aksi cepat */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', padding: '12px 12px 0' }}>
+          {[
+            { Icon: QrCode, label: 'Setor QR' },
+            { Icon: Recycle, label: 'Katalog' },
+            { Icon: Coins, label: 'Reward' },
+          ].map(({ Icon, label }) => (
+            <div
+              key={label}
+              style={{
+                backgroundColor: '#ffffff',
+                border: '1px solid #E2E9E1',
+                borderRadius: '10px',
+                padding: '10px 4px',
+                textAlign: 'center',
+              }}
+            >
+              <Icon size={15} color="#2E7D32" style={{ margin: '0 auto 4px' }} />
+              <div style={{ fontSize: '0.58rem', fontWeight: '700', color: '#17291A' }}>{label}</div>
+            </div>
+          ))}
+        </div>
+        {/* Aktivitas setor terakhir */}
+        <div
+          style={{
+            margin: '10px 12px 0',
+            backgroundColor: '#ffffff',
+            border: '1px solid #E2E9E1',
+            borderRadius: '12px',
+            padding: '10px 12px',
+          }}
+        >
+          <div style={{ fontSize: '0.6rem', fontWeight: '700', letterSpacing: '0.06em', color: '#76877A', marginBottom: '8px' }}>
+            AKTIVITAS TERAKHIR
+          </div>
+          {[
+            { jenis: 'Kardus', berat: '2,1 kg', koin: '+73 koin' },
+            { jenis: 'Botol PET', berat: '1,4 kg', koin: '+28 koin' },
+          ].map((item) => (
+            <div
+              key={item.jenis}
+              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 0' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span
+                  style={{
+                    width: '22px',
+                    height: '22px',
+                    borderRadius: '999px',
+                    backgroundColor: '#E5F2E6',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Recycle size={11} color="#2E7D32" />
+                </span>
+                <span style={{ fontSize: '0.68rem', fontWeight: '700', color: '#17291A' }}>{item.jenis}</span>
+                <span style={{ fontSize: '0.6rem', color: '#76877A' }}>{item.berat}</span>
+              </div>
+              <span style={{ fontSize: '0.64rem', fontWeight: '800', color: '#2E7D32' }}>{item.koin}</span>
+            </div>
+          ))}
+        </div>
+        <div
+          style={{
+            textAlign: 'center',
+            fontSize: '0.52rem',
+            fontWeight: '700',
+            letterSpacing: '0.18em',
+            color: '#93A595',
+            marginTop: '10px',
+          }}
+        >
+          LIVORA • BANK SAMPAH DIGITAL
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Landing page public (route: /).
  * Urutan: Hero -> Mengapa Livora -> Cara Kerja -> Dampak -> Pratinjau Katalog
  *         -> Drop Point -> FAQ -> CTA penutup (aplikasi pendamping).
  * Semua angka dari API publik; klaim dampak non-literal diberi label "Estimasi".
@@ -38,6 +190,13 @@ export default function Home({ onNavigate }) {
   const [stats, setStats] = useState(null);
   const [jenisList, setJenisList] = useState([]);
   const [openFaq, setOpenFaq] = useState(0);
+
+  useEffect(() => {
+    setHalamanMeta(
+      'Beranda',
+      'Livora: bank sampah digital. Setor sampah terpilah di drop point, timbang, terima koin, dan tukar dengan reward.'
+    );
+  }, []);
 
   useEffect(() => {
     getPublicStatsApi()
@@ -57,7 +216,7 @@ export default function Home({ onNavigate }) {
           fontWeight: '700',
           letterSpacing: '0.16em',
           textTransform: 'uppercase',
-          color: '#16a34a',
+          color: '#2E7D32',
           marginBottom: '10px',
         }}
       >
@@ -67,14 +226,14 @@ export default function Home({ onNavigate }) {
         style={{
           fontSize: '2rem',
           fontWeight: '800',
-          color: '#0f172a',
+          color: '#17291A',
           letterSpacing: '-0.5px',
         }}
       >
         {title}
       </h2>
       {subtitle && (
-        <p style={{ fontSize: '1rem', color: '#64748b', marginTop: '12px', lineHeight: 1.65 }}>
+        <p style={{ fontSize: '1rem', color: '#76877A', marginTop: '12px', lineHeight: 1.65 }}>
           {subtitle}
         </p>
       )}
@@ -84,7 +243,7 @@ export default function Home({ onNavigate }) {
   const cardStyle = {
     backgroundColor: '#ffffff',
     borderRadius: '16px',
-    border: '1px solid #e2e8f0',
+    border: '1px solid #E4EAE3',
     padding: '22px',
   };
 
@@ -108,7 +267,7 @@ export default function Home({ onNavigate }) {
       Icon: Smartphone,
       title: 'Bawa ke Drop Point',
       description:
-        'Bawa sampah terpilah ke drop point Livora — ditimbang langsung di tempat.',
+        'Bawa sampah terpilah ke drop point Livora, ditimbang langsung di tempat.',
     },
     {
       step: '04',
@@ -121,7 +280,7 @@ export default function Home({ onNavigate }) {
 
   const dropPointItems = [
     { Icon: MapPin, label: 'Alamat', value: 'Gedung Livora Green Center, Jl. Kebon Jeruk No. 88, Jakarta Barat' },
-    { Icon: Clock, label: 'Jam Operasional', value: 'Senin – Sabtu, 08.00 – 17.00 WIB' },
+    { Icon: Clock, label: 'Jam Operasional', value: 'Senin - Sabtu, 08.00 - 17.00 WIB' },
     { Icon: Phone, label: 'Telepon / WA', value: '+62 812-3456-7890' },
     { Icon: Recycle, label: 'Minimal Setor', value: '5 kg sampah anorganik atau 3 liter minyak jelantah' },
   ];
@@ -133,15 +292,15 @@ export default function Home({ onNavigate }) {
     },
     {
       q: 'Apakah ada layanan jemput sampah?',
-      a: 'Tidak. Livora beroperasi sebagai satu titik drop point terpusat yang dikelola admin — semua setoran dilakukan langsung di tempat, tanpa layanan jemput.',
+      a: 'Tidak. Livora beroperasi sebagai satu titik drop point terpusat yang dikelola admin; semua setoran dilakukan langsung di tempat, tanpa layanan jemput.',
     },
     {
       q: 'Bagaimana cara mendapatkan koin?',
-      a: 'Daftar akun, bawa sampah ke drop point, admin menimbang dan menyetujui setoran, lalu koin otomatis masuk ke saldo akun Anda.',
+      a: 'Unduh APK Livora, daftar akun di aplikasi (setelah daftar kamu resmi jadi member), bawa sampah ke drop point, petugas menimbang dan menyetujui setoran, lalu koin masuk ke saldo member setelah verifikasi.',
     },
     {
       q: 'Koin bisa ditukar dengan apa?',
-      a: 'Saldo e-wallet (disetujui lewat alur admin), tumbler, totebag, bibit tanaman, dan hadiah lainnya. Lihat katalog hadiah lengkap serta ajukan penukaran lewat Aplikasi Mobile Livora.',
+      a: 'Saldo Rupiah, pencairan e-wallet (DANA), tumbler, totebag, bibit tanaman, dan hadiah lainnya. Katalog hadiah serta pengajuan penukaran ada di aplikasi Livora.',
     },
     {
       q: 'Berapa minimal setor?',
@@ -149,7 +308,7 @@ export default function Home({ onNavigate }) {
     },
     {
       q: 'Di mana drop point dan kapan bukanya?',
-      a: 'Livora Green Center, Jl. Kebon Jeruk No. 88, Jakarta Barat. Buka Senin–Sabtu pukul 08.00–17.00 WIB.',
+      a: 'Livora Green Center, Jl. Kebon Jeruk No. 88, Jakarta Barat. Buka Senin sampai Sabtu pukul 08.00 sampai 17.00 WIB.',
     },
   ];
 
@@ -157,13 +316,32 @@ export default function Home({ onNavigate }) {
 
   const totalSampah = stats ? formatNumber(stats.total_sampah_kg) : '…';
   const totalMinyak = stats ? formatNumber(stats.total_minyak_liter) : '…';
-  const totalAnggota = stats ? formatNumber(stats.total_members) : '…';
-  const totalKoin = stats ? formatCoins(stats.total_koin_beredar) : '…';
 
   const heroStats = [
-    { label: 'Anggota terdaftar', value: totalAnggota },
-    { label: 'Sampah terkumpul', value: `${totalSampah} kg` },
-    { label: 'Koin beredar', value: totalKoin },
+    {
+      label: 'Member terdaftar',
+      nilai: stats ? Number(stats.total_members) : null,
+      format: formatNumber,
+      suffix: '',
+    },
+    {
+      label: 'Sampah terkumpul',
+      nilai: stats ? Number(stats.total_sampah_kg) : null,
+      format: formatNumber,
+      suffix: ' kg',
+    },
+    {
+      label: 'Minyak jelantah',
+      nilai: stats ? Number(stats.total_minyak_liter) : null,
+      format: formatNumber,
+      suffix: ' L',
+    },
+    {
+      label: 'Koin beredar',
+      nilai: stats ? Number(stats.total_koin_beredar) : null,
+      format: formatCoins,
+      suffix: '',
+    },
   ];
 
   const mengapaCards = [
@@ -221,7 +399,7 @@ export default function Home({ onNavigate }) {
     {
       Icon: Brain,
       title: 'Kuis Harian Daur Ulang',
-      desc: 'Uji pengetahuan lingkungan dan raih poin tambahan tiap hari.',
+      desc: 'Uji pengetahuan lingkungan dan raih koin tambahan tiap hari.',
     },
     {
       Icon: ListChecks,
@@ -243,9 +421,9 @@ export default function Home({ onNavigate }) {
   return (
     <div style={{ backgroundColor: '#ffffff' }}>
       {/* =====================================================================
-          1. HERO — proposisi utama + statistik publik nyata
+          1. HERO, proposisi utama + statistik publik nyata
          ===================================================================== */}
-      <section className="reveal stagger-deep" style={{ backgroundColor: '#f0fdf4', padding: '64px 0 72px' }}>
+      <section className="reveal stagger-deep" style={{ backgroundColor: '#F3F5F2', padding: '64px 0 72px' }}>
         <div className="container">
           <div
             className="md-grid-cols-1"
@@ -264,7 +442,7 @@ export default function Home({ onNavigate }) {
                   fontWeight: '700',
                   letterSpacing: '0.16em',
                   textTransform: 'uppercase',
-                  color: '#15803d',
+                  color: '#256E2B',
                   marginBottom: '14px',
                   display: 'flex',
                   alignItems: 'center',
@@ -279,7 +457,7 @@ export default function Home({ onNavigate }) {
                   fontSize: 'clamp(2.2rem, 4.4vw, 3.2rem)',
                   fontWeight: '800',
                   lineHeight: 1.18,
-                  color: '#0f172a',
+                  color: '#17291A',
                   letterSpacing: '-1px',
                   marginBottom: '18px',
                 }}
@@ -290,7 +468,7 @@ export default function Home({ onNavigate }) {
                 style={{
                   fontSize: '1.05rem',
                   lineHeight: 1.7,
-                  color: '#475569',
+                  color: '#5C6B5F',
                   marginBottom: '30px',
                   maxWidth: '560px',
                 }}
@@ -325,7 +503,7 @@ export default function Home({ onNavigate }) {
                   display: 'flex',
                   gap: '32px',
                   flexWrap: 'wrap',
-                  borderTop: '1px solid #bbf7d0',
+                  borderTop: '1px solid #CFE3CF',
                   paddingTop: '20px',
                 }}
               >
@@ -335,13 +513,13 @@ export default function Home({ onNavigate }) {
                       style={{
                         fontSize: '1.4rem',
                         fontWeight: '800',
-                        color: '#0f172a',
+                        color: '#17291A',
                         fontVariantNumeric: 'tabular-nums',
                       }}
                     >
-                      {s.value}
+                      <AngkaHidup nilai={s.nilai} format={s.format} suffix={s.suffix} />
                     </div>
-                    <div style={{ fontSize: '0.78rem', fontWeight: '600', color: '#64748b' }}>
+                    <div style={{ fontSize: '0.78rem', fontWeight: '600', color: '#76877A' }}>
                       {s.label}
                     </div>
                   </div>
@@ -356,7 +534,7 @@ export default function Home({ onNavigate }) {
                   borderRadius: '20px',
                   overflow: 'hidden',
                   border: '4px solid #ffffff',
-                  boxShadow: '0 20px 35px -12px rgba(15, 23, 42, 0.18)',
+                  boxShadow: '0 20px 35px -12px rgba(23, 41, 26, 0.18)',
                 }}
               >
                 <img
@@ -378,13 +556,13 @@ export default function Home({ onNavigate }) {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
-                  border: '1px solid #e2e8f0',
+                  border: '1px solid #E4EAE3',
                   fontSize: '0.78rem',
                   fontWeight: '700',
-                  color: '#0f172a',
+                  color: '#17291A',
                 }}
               >
-                <Leaf size={15} color="#16a34a" />
+                <Leaf size={15} color="#2E7D32" />
                 Langkah Kecil untuk Bumi
               </div>
               {/* Overlay bawah: status kesiapan setor */}
@@ -400,7 +578,7 @@ export default function Home({ onNavigate }) {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '12px',
-                  border: '1px solid #e2e8f0',
+                  border: '1px solid #E4EAE3',
                 }}
               >
                 <span
@@ -408,8 +586,8 @@ export default function Home({ onNavigate }) {
                     width: '38px',
                     height: '38px',
                     borderRadius: '10px',
-                    backgroundColor: '#f0fdf4',
-                    color: '#16a34a',
+                    backgroundColor: '#F3F5F2',
+                    color: '#2E7D32',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -419,10 +597,10 @@ export default function Home({ onNavigate }) {
                   <Recycle size={20} />
                 </span>
                 <div>
-                  <div style={{ fontSize: '0.85rem', fontWeight: '800', color: '#0f172a' }}>
+                  <div style={{ fontSize: '0.85rem', fontWeight: '800', color: '#17291A' }}>
                     Pilah Dulu, Setor Kemudian
                   </div>
-                  <div style={{ fontSize: '0.75rem', fontWeight: '600', color: '#64748b' }}>
+                  <div style={{ fontSize: '0.75rem', fontWeight: '600', color: '#76877A' }}>
                     Kering • Bersih • Terpilah
                   </div>
                 </div>
@@ -433,7 +611,7 @@ export default function Home({ onNavigate }) {
       </section>
 
       {/* =====================================================================
-          2. MENGAPA LIVORA — 4 pilar edukasi (desain Figma)
+          2. MENGAPA LIVORA, 4 pilar edukasi (desain Figma)
          ===================================================================== */}
       <section className="section-py reveal stagger" style={{ backgroundColor: '#ffffff' }}>
         <div className="container">
@@ -444,7 +622,7 @@ export default function Home({ onNavigate }) {
                 fontWeight: '700',
                 letterSpacing: '0.16em',
                 textTransform: 'uppercase',
-                color: '#16a34a',
+                color: '#2E7D32',
                 marginBottom: '10px',
               }}
             >
@@ -454,14 +632,14 @@ export default function Home({ onNavigate }) {
               style={{
                 fontSize: '2rem',
                 fontWeight: '800',
-                color: '#0f172a',
+                color: '#17291A',
                 letterSpacing: '-0.5px',
               }}
             >
               Mengapa Livora?
             </h2>
-            <p style={{ fontSize: '1rem', color: '#64748b', marginTop: '12px', lineHeight: 1.65 }}>
-              Edukasi dulu, praktik kemudian — kebiasaan memilah yang konsisten
+            <p style={{ fontSize: '1rem', color: '#76877A', marginTop: '12px', lineHeight: 1.65 }}>
+              Edukasi dulu, praktik kemudian: kebiasaan memilah yang konsisten
               adalah dasar semuanya.
             </p>
           </div>
@@ -474,7 +652,7 @@ export default function Home({ onNavigate }) {
                   key={card.badge}
                   className="hover-lift"
                   style={{
-                    backgroundColor: '#f0fdf4',
+                    backgroundColor: '#F3F5F2',
                     borderRadius: '16px',
                     padding: '24px 22px',
                     height: '100%',
@@ -493,7 +671,7 @@ export default function Home({ onNavigate }) {
                         fontSize: '0.68rem',
                         fontWeight: '800',
                         letterSpacing: '0.1em',
-                        color: '#16a34a',
+                        color: '#2E7D32',
                       }}
                     >
                       {card.badge}
@@ -504,7 +682,7 @@ export default function Home({ onNavigate }) {
                         height: '34px',
                         borderRadius: '10px',
                         backgroundColor: '#ffffff',
-                        color: '#16a34a',
+                        color: '#2E7D32',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -517,14 +695,14 @@ export default function Home({ onNavigate }) {
                     style={{
                       fontSize: '1.05rem',
                       fontWeight: '700',
-                      color: '#0f172a',
+                      color: '#17291A',
                       marginBottom: '8px',
                       lineHeight: 1.35,
                     }}
                   >
                     {card.title}
                   </h3>
-                  <p style={{ fontSize: '0.85rem', color: '#64748b', lineHeight: 1.65 }}>
+                  <p style={{ fontSize: '0.85rem', color: '#76877A', lineHeight: 1.65 }}>
                     {card.desc}
                   </p>
                 </div>
@@ -535,9 +713,9 @@ export default function Home({ onNavigate }) {
       </section>
 
       {/* =====================================================================
-          3. CARA KERJA — 4 langkah alur sirkular (desain Figma)
+          3. CARA KERJA, 4 langkah alur sirkular (desain Figma)
          ===================================================================== */}
-      <section className="section-py reveal stagger" style={{ backgroundColor: '#f0fdf4' }}>
+      <section className="section-py reveal stagger" style={{ backgroundColor: '#F3F5F2' }}>
         <div className="container">
           <div
             style={{
@@ -556,7 +734,7 @@ export default function Home({ onNavigate }) {
                   fontWeight: '700',
                   letterSpacing: '0.16em',
                   textTransform: 'uppercase',
-                  color: '#16a34a',
+                  color: '#2E7D32',
                   marginBottom: '10px',
                 }}
               >
@@ -566,13 +744,13 @@ export default function Home({ onNavigate }) {
                 style={{
                   fontSize: '2rem',
                   fontWeight: '800',
-                  color: '#0f172a',
+                  color: '#17291A',
                   letterSpacing: '-0.5px',
                 }}
               >
                 Cara Kerja Livora
               </h2>
-              <p style={{ fontSize: '1rem', color: '#64748b', marginTop: '12px', lineHeight: 1.65 }}>
+              <p style={{ fontSize: '1rem', color: '#76877A', marginTop: '12px', lineHeight: 1.65 }}>
                 Empat langkah dari sampah menumpuk di rumah jadi koin di akun Anda.
               </p>
             </div>
@@ -582,12 +760,12 @@ export default function Home({ onNavigate }) {
                 alignItems: 'center',
                 gap: '8px',
                 backgroundColor: '#ffffff',
-                border: '1px solid #bbf7d0',
+                border: '1px solid #CFE3CF',
                 borderRadius: '9999px',
                 padding: '9px 16px',
                 fontSize: '0.78rem',
                 fontWeight: '700',
-                color: '#15803d',
+                color: '#256E2B',
               }}
             >
               <Globe size={15} />
@@ -605,7 +783,7 @@ export default function Home({ onNavigate }) {
                     backgroundColor: '#ffffff',
                     borderRadius: '16px',
                     padding: '26px 22px',
-                    border: '1px solid #e2e8f0',
+                    border: '1px solid #E4EAE3',
                     height: '100%',
                   }}
                 >
@@ -621,14 +799,14 @@ export default function Home({ onNavigate }) {
                       style={{
                         fontSize: '1.6rem',
                         fontWeight: '800',
-                        color: '#16a34a',
+                        color: '#2E7D32',
                         fontVariantNumeric: 'tabular-nums',
                         lineHeight: 1,
                       }}
                     >
                       {step.step}
                     </span>
-                    <span style={{ color: '#94a3b8' }}>
+                    <span style={{ color: '#9AAB9D' }}>
                       <Icon size={18} />
                     </span>
                   </div>
@@ -636,13 +814,13 @@ export default function Home({ onNavigate }) {
                     style={{
                       fontSize: '1.05rem',
                       fontWeight: '700',
-                      color: '#0f172a',
+                      color: '#17291A',
                       marginBottom: '8px',
                     }}
                   >
                     {step.title}
                   </h3>
-                  <p style={{ fontSize: '0.85rem', color: '#64748b', lineHeight: 1.65 }}>
+                  <p style={{ fontSize: '0.85rem', color: '#76877A', lineHeight: 1.65 }}>
                     {step.description}
                   </p>
                 </div>
@@ -658,13 +836,13 @@ export default function Home({ onNavigate }) {
               alignItems: 'flex-start',
               marginTop: '32px',
               backgroundColor: '#ffffff',
-              border: '1px solid #bbf7d0',
+              border: '1px solid #CFE3CF',
               borderRadius: '12px',
               padding: '14px 18px',
             }}
           >
-            <Info size={16} color="#16a34a" style={{ flexShrink: 0, marginTop: '2px' }} />
-            <p style={{ fontSize: '0.82rem', color: '#475569', lineHeight: 1.65 }}>
+            <Info size={16} color="#2E7D32" style={{ flexShrink: 0, marginTop: '2px' }} />
+            <p style={{ fontSize: '0.82rem', color: '#5C6B5F', lineHeight: 1.65 }}>
               <strong>Catatan Platform:</strong> Web edukasi ini berfungsi sebagai pusat
               edukasi, direktori material, dan katalog informasi. Seluruh proses
               penyetoran, verifikasi, dan penimbangan dilakukan langsung di drop point
@@ -675,9 +853,9 @@ export default function Home({ onNavigate }) {
       </section>
 
       {/* =====================================================================
-          4. DAMPAK — dampak positif lingkungan (desain Figma) + catatan jujur
+          4. DAMPAK, dampak positif lingkungan (desain Figma) + catatan jujur
          ===================================================================== */}
-      <section className="section-py reveal stagger-deep" style={{ backgroundColor: '#ecfdf5' }}>
+      <section className="section-py reveal stagger-deep" style={{ backgroundColor: '#EBF3EB' }}>
         <div className="container">
           <div
             className="md-grid-cols-1"
@@ -696,7 +874,7 @@ export default function Home({ onNavigate }) {
                   fontWeight: '700',
                   letterSpacing: '0.16em',
                   textTransform: 'uppercase',
-                  color: '#16a34a',
+                  color: '#2E7D32',
                   marginBottom: '10px',
                 }}
               >
@@ -706,7 +884,7 @@ export default function Home({ onNavigate }) {
                 style={{
                   fontSize: 'clamp(1.8rem, 3vw, 2.3rem)',
                   fontWeight: '800',
-                  color: '#0f172a',
+                  color: '#17291A',
                   letterSpacing: '-0.5px',
                   lineHeight: 1.2,
                 }}
@@ -716,7 +894,7 @@ export default function Home({ onNavigate }) {
               <p
                 style={{
                   fontSize: '1rem',
-                  color: '#475569',
+                  color: '#5C6B5F',
                   lineHeight: 1.7,
                   marginTop: '14px',
                   maxWidth: '52ch',
@@ -734,7 +912,7 @@ export default function Home({ onNavigate }) {
                   style={{
                     backgroundColor: '#ffffff',
                     borderRadius: '14px',
-                    border: '1px solid #e2e8f0',
+                    border: '1px solid #E4EAE3',
                     padding: '20px 14px',
                     textAlign: 'center',
                   }}
@@ -743,7 +921,7 @@ export default function Home({ onNavigate }) {
                     style={{
                       fontSize: '1.5rem',
                       fontWeight: '800',
-                      color: '#0f172a',
+                      color: '#17291A',
                       fontVariantNumeric: 'tabular-nums',
                     }}
                   >
@@ -753,7 +931,7 @@ export default function Home({ onNavigate }) {
                     style={{
                       fontSize: '0.76rem',
                       fontWeight: '600',
-                      color: '#64748b',
+                      color: '#76877A',
                       marginTop: '6px',
                       lineHeight: 1.45,
                     }}
@@ -776,12 +954,12 @@ export default function Home({ onNavigate }) {
                       height: '44px',
                       borderRadius: '12px',
                       backgroundColor: '#ffffff',
-                      color: '#16a34a',
+                      color: '#2E7D32',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       marginBottom: '16px',
-                      border: '1px solid #bbf7d0',
+                      border: '1px solid #CFE3CF',
                     }}
                   >
                     <Icon size={22} />
@@ -790,13 +968,13 @@ export default function Home({ onNavigate }) {
                     style={{
                       fontSize: '0.98rem',
                       fontWeight: '700',
-                      color: '#0f172a',
+                      color: '#17291A',
                       marginBottom: '8px',
                     }}
                   >
                     {card.title}
                   </div>
-                  <p style={{ fontSize: '0.85rem', color: '#64748b', lineHeight: 1.65 }}>
+                  <p style={{ fontSize: '0.85rem', color: '#76877A', lineHeight: 1.65 }}>
                     {card.desc}
                   </p>
                 </div>
@@ -807,7 +985,7 @@ export default function Home({ onNavigate }) {
           <p
             style={{
               fontSize: '0.78rem',
-              color: '#64748b',
+              color: '#76877A',
               textAlign: 'center',
               marginTop: '24px',
               lineHeight: 1.6,
@@ -825,9 +1003,9 @@ export default function Home({ onNavigate }) {
       </section>
 
       {/* =====================================================================
-          5. PRATINJAU KATALOG SAMPAH — data asli /jenis-sampah
+          5. PRATINJAU KATALOG SAMPAH, data asli /jenis-sampah
          ===================================================================== */}
-      <section className="section-py reveal stagger" style={{ backgroundColor: '#f8fafc' }}>
+      <section className="section-py reveal stagger" style={{ backgroundColor: '#F3F5F2' }}>
         <div className="container">
           {sectionHead(
             'Nilai Setiap Sampah',
@@ -836,7 +1014,7 @@ export default function Home({ onNavigate }) {
           )}
 
           {jenisPreview.length === 0 ? (
-            <p style={{ textAlign: 'center', color: '#94a3b8', fontSize: '0.9rem' }}>
+            <p style={{ textAlign: 'center', color: '#9AAB9D', fontSize: '0.9rem' }}>
               Katalog sampah belum tersedia.
             </p>
           ) : (
@@ -851,16 +1029,16 @@ export default function Home({ onNavigate }) {
                       gap: '8px',
                     }}
                   >
-                    <span style={{ fontWeight: '700', color: '#0f172a', fontSize: '0.95rem' }}>
+                    <span style={{ fontWeight: '700', color: '#17291A', fontSize: '0.95rem' }}>
                       {item.nama_jenis}
                     </span>
                     <span
                       style={{
                         fontSize: '0.68rem',
                         fontWeight: '700',
-                        color: '#15803d',
-                        backgroundColor: '#f0fdf4',
-                        border: '1px solid #bbf7d0',
+                        color: '#256E2B',
+                        backgroundColor: '#F3F5F2',
+                        border: '1px solid #CFE3CF',
                         borderRadius: '9999px',
                         padding: '3px 9px',
                         whiteSpace: 'nowrap',
@@ -873,7 +1051,7 @@ export default function Home({ onNavigate }) {
                   <p
                     style={{
                       fontSize: '0.82rem',
-                      color: '#64748b',
+                      color: '#76877A',
                       lineHeight: 1.55,
                       marginTop: '8px',
                       display: '-webkit-box',
@@ -886,18 +1064,18 @@ export default function Home({ onNavigate }) {
                     {item.deskripsi || 'Sampah anorganik yang bernilai untuk didaur ulang.'}
                   </p>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '14px' }}>
-                    <Coins size={16} color="#d97706" />
+                    <Coins size={16} color="#B26A00" />
                     <span
                       style={{
                         fontWeight: '800',
                         fontSize: '0.95rem',
-                        color: '#0f172a',
+                        color: '#17291A',
                         fontVariantNumeric: 'tabular-nums',
                       }}
                     >
                       {formatCoins(item.koin_per_satuan)}
                     </span>
-                    <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
+                    <span style={{ fontSize: '0.8rem', color: '#76877A' }}>
                       koin / {item.satuan}
                     </span>
                   </div>
@@ -919,9 +1097,9 @@ export default function Home({ onNavigate }) {
       </section>
 
       {/* =====================================================================
-          6. DROP POINT — informasi operasional offline
+          6. DROP POINT, informasi operasional offline
          ===================================================================== */}
-      <section className="reveal stagger-deep" style={{ backgroundColor: '#f0fdf4', padding: '64px 0' }}>
+      <section className="reveal stagger-deep" style={{ backgroundColor: '#F3F5F2', padding: '64px 0' }}>
         <div className="container">
           <div
             className="md-grid-cols-1"
@@ -939,7 +1117,7 @@ export default function Home({ onNavigate }) {
                   fontWeight: '700',
                   letterSpacing: '0.16em',
                   textTransform: 'uppercase',
-                  color: '#15803d',
+                  color: '#256E2B',
                   marginBottom: '10px',
                 }}
               >
@@ -949,7 +1127,7 @@ export default function Home({ onNavigate }) {
                 style={{
                   fontSize: '1.9rem',
                   fontWeight: '800',
-                  color: '#0f172a',
+                  color: '#17291A',
                   letterSpacing: '-0.5px',
                   lineHeight: 1.25,
                 }}
@@ -959,14 +1137,14 @@ export default function Home({ onNavigate }) {
               <p
                 style={{
                   fontSize: '1rem',
-                  color: '#475569',
+                  color: '#5C6B5F',
                   lineHeight: 1.7,
                   marginTop: '14px',
                   maxWidth: '52ch',
                 }}
               >
                 Livora beroperasi sebagai bank sampah offline dengan satu titik layanan
-                yang dikelola admin. Tidak ada layanan penjemputan — Anda datang, sampah
+                yang dikelola admin. Tidak ada layanan penjemputan; Anda datang, sampah
                 ditimbang, dan koin masuk setelah verifikasi.
               </p>
               <div style={{ marginTop: '26px' }}>
@@ -991,8 +1169,8 @@ export default function Home({ onNavigate }) {
                           width: '38px',
                           height: '38px',
                           borderRadius: '10px',
-                          backgroundColor: '#f0fdf4',
-                          color: '#16a34a',
+                          backgroundColor: '#F3F5F2',
+                          color: '#2E7D32',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -1002,10 +1180,10 @@ export default function Home({ onNavigate }) {
                         <Icon size={18} />
                       </span>
                       <div>
-                        <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#64748b' }}>
+                        <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#76877A' }}>
                           {item.label}
                         </div>
-                        <div style={{ fontSize: '0.92rem', color: '#0f172a', fontWeight: '600', lineHeight: 1.5 }}>
+                        <div style={{ fontSize: '0.92rem', color: '#17291A', fontWeight: '600', lineHeight: 1.5 }}>
                           {item.value}
                         </div>
                       </div>
@@ -1019,7 +1197,7 @@ export default function Home({ onNavigate }) {
       </section>
 
       {/* =====================================================================
-          7. FAQ — accordion
+          7. FAQ, accordion
          ===================================================================== */}
       <section className="section-py reveal stagger" style={{ backgroundColor: '#ffffff' }}>
         <div className="container">
@@ -1029,11 +1207,11 @@ export default function Home({ onNavigate }) {
             'Jawaban singkat seputar aturan setor, koin, dan drop point Livora.'
           )}
 
-          <div style={{ maxWidth: '760px', margin: '0 auto', border: '1px solid #e2e8f0', borderRadius: '16px', overflow: 'hidden' }}>
+          <div style={{ maxWidth: '760px', margin: '0 auto', border: '1px solid #E4EAE3', borderRadius: '16px', overflow: 'hidden' }}>
             {faqs.map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
-                <div key={item.q} style={{ borderBottom: idx === faqs.length - 1 ? 'none' : '1px solid #f1f5f9' }}>
+                <div key={item.q} style={{ borderBottom: idx === faqs.length - 1 ? 'none' : '1px solid #EFF2EE' }}>
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? -1 : idx)}
@@ -1045,20 +1223,20 @@ export default function Home({ onNavigate }) {
                       justifyContent: 'space-between',
                       gap: '16px',
                       padding: '18px 22px',
-                      backgroundColor: isOpen ? '#f8fafc' : '#ffffff',
+                      backgroundColor: isOpen ? '#F3F5F2' : '#ffffff',
                       border: 'none',
                       cursor: 'pointer',
                       textAlign: 'left',
                       fontSize: '0.98rem',
                       fontWeight: '700',
-                      color: '#0f172a',
+                      color: '#17291A',
                       transition: 'background-color 0.15s ease',
                     }}
                   >
                     <span>{item.q}</span>
                     <ChevronDown
                       size={18}
-                      color="#64748b"
+                      color="#76877A"
                       style={{
                         flexShrink: 0,
                         transition: 'transform 0.2s ease',
@@ -1071,9 +1249,9 @@ export default function Home({ onNavigate }) {
                       style={{
                         padding: '0 22px 18px',
                         fontSize: '0.9rem',
-                        color: '#475569',
+                        color: '#5C6B5F',
                         lineHeight: 1.7,
-                        backgroundColor: '#f8fafc',
+                        backgroundColor: '#F3F5F2',
                       }}
                     >
                       {item.a}
@@ -1087,12 +1265,15 @@ export default function Home({ onNavigate }) {
       </section>
 
       {/* =====================================================================
-          8. CTA PENUTUP — aplikasi pendamping (desain Figma, tanpa Play Store)
+          8. CTA PENUTUP, aplikasi pendamping (desain Figma, tanpa Play Store)
          ===================================================================== */}
-      <section style={{ backgroundColor: '#1c3527', color: '#ffffff', padding: '72px 0' }}>
+      <section style={{ backgroundColor: '#1E4B21', color: '#ffffff', padding: '72px 0' }}>
         <div className="container">
-          <div style={{ maxWidth: '820px', margin: '0 auto', textAlign: 'center' }}>
-            <div>
+          <div
+            className="grid grid-cols-2 md-grid-cols-1"
+            style={{ gap: '56px', alignItems: 'center' }}
+          >
+            <div style={{ textAlign: 'left' }}>
               <span
                 className="reveal"
                 style={{
@@ -1104,7 +1285,7 @@ export default function Home({ onNavigate }) {
                   padding: '7px 14px',
                   fontSize: '0.78rem',
                   fontWeight: '700',
-                  color: '#86efac',
+                  color: '#A9CBA9',
                   marginBottom: '20px',
                 }}
               >
@@ -1124,23 +1305,21 @@ export default function Home({ onNavigate }) {
                 }}
               >
                 Mulai Catat & Kumpulkan{' '}
-                <span style={{ color: '#86efac' }}>Koin Daur Ulang</span> di Ponsel
+                <span style={{ color: '#A9CBA9' }}>Koin Daur Ulang</span> di Ponsel
                 Anda
               </h2>
               <p
                 className="reveal"
                 style={{
                   fontSize: '1rem',
-                  color: '#cbd5e1',
+                  color: '#C2CEC5',
                   lineHeight: 1.7,
                   marginBottom: '28px',
-                  maxWidth: '56ch',
-                  marginLeft: 'auto',
-                  marginRight: 'auto',
+                  maxWidth: '52ch',
                   transitionDelay: '0.18s',
                 }}
               >
-                Setor sampah, kumpulkan koin, tukar jadi hadiah — saldo digital,
+                Setor sampah, kumpulkan koin, tukar jadi hadiah: saldo digital,
                 tumbler, bibit tanaman, dan lainnya. Semua tercatat di Aplikasi
                 Mobile Livora.
               </p>
@@ -1163,7 +1342,7 @@ export default function Home({ onNavigate }) {
                           borderRadius: '9px',
                           backgroundColor: 'rgba(255, 255, 255, 0.08)',
                           border: '1px solid rgba(255, 255, 255, 0.14)',
-                          color: '#86efac',
+                          color: '#A9CBA9',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -1183,7 +1362,7 @@ export default function Home({ onNavigate }) {
                         >
                           {f.title}
                         </div>
-                        <p style={{ fontSize: '0.8rem', color: '#a7f3d0', lineHeight: 1.55 }}>
+                        <p style={{ fontSize: '0.8rem', color: '#A9CBA9', lineHeight: 1.55 }}>
                           {f.desc}
                         </p>
                       </div>
@@ -1198,7 +1377,7 @@ export default function Home({ onNavigate }) {
                 variant="primary"
                 onClick={() =>
                   window.open(
-                    'https://drive.google.com/file/d/1LIVORA_APK_PLACEHOLDER/view?usp=sharing',
+                    'https://drive.google.com/file/d/1FrLFW4ifPWK6S2_bcisQLk1Ro3HSZihV/view?usp=sharing',
                     '_blank',
                     'noopener,noreferrer'
                   )
@@ -1229,7 +1408,52 @@ export default function Home({ onNavigate }) {
                   </span>
                 </span>
               </Button>
+
               </div>
+
+              <p
+                style={{
+                  margin: '18px 0 0',
+                  fontSize: '0.85rem',
+                  color: '#A9CBA9',
+                  display: 'flex',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '4px',
+                }}
+              >
+                Belum familiar cara pakainya?
+                <button
+                  type="button"
+                  onClick={() => onNavigate('panduan')}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    padding: 0,
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: '#C9E2C9',
+                    fontFamily: 'inherit',
+                    fontSize: 'inherit',
+                    fontWeight: '700',
+                    textDecoration: 'underline',
+                    textUnderlineOffset: '3px',
+                  }}
+                >
+                  Lihat panduan
+                  <ArrowRight size={13} />
+                </button>
+              </p>
+            </div>
+
+            {/* Kolom kanan, mockup aplikasi (bingkai HP murni CSS) */}
+            <div
+              className="reveal"
+              style={{ transitionDelay: '0.2s', display: 'flex', justifyContent: 'center' }}
+            >
+              <MockupAplikasi />
             </div>
           </div>
         </div>

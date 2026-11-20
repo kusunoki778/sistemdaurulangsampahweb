@@ -12,10 +12,12 @@ import Badge from '../components/common/Badge';
 import Card from '../components/common/Card';
 import { getArticleDetailApi, getArticlesApi } from '../api/article';
 import { formatDate, getArticleImage, estimateReadingMinutes } from '../utils/helpers';
+import { setHalamanMeta } from '../utils/pageMeta';
 
 export default function ArticleDetail({ identifier, onBack, onSelectArticle }) {
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [relatedArticles, setRelatedArticles] = useState([]);
   const [copied, setCopied] = useState(false);
 
@@ -23,8 +25,10 @@ export default function ArticleDetail({ identifier, onBack, onSelectArticle }) {
     async function loadDetail() {
       try {
         setLoading(true);
+        setLoadError(null);
         const data = await getArticleDetailApi(identifier);
         setArticle(data);
+        setHalamanMeta(data.judul, (data.excerpt || data.ringkasan || data.judul || '').toString());
 
         // Load related articles
         const allArticles = await getArticlesApi();
@@ -34,6 +38,11 @@ export default function ArticleDetail({ identifier, onBack, onSelectArticle }) {
         }
       } catch (err) {
         console.error('Failed to load article detail:', err);
+        setLoadError(
+          err?.status === 404
+            ? 'Artikel yang dicari tidak ditemukan atau sudah tidak dipublikasikan.'
+            : 'Artikel gagal dimuat dari server. Periksa koneksi internet lalu coba lagi.'
+        );
       } finally {
         setLoading(false);
       }
@@ -50,7 +59,7 @@ export default function ArticleDetail({ identifier, onBack, onSelectArticle }) {
 
   if (loading) {
     return (
-      <div style={{ textAlign: 'center', padding: '100px 20px', color: '#64748b' }}>
+      <div style={{ textAlign: 'center', padding: '100px 20px', color: '#76877A' }}>
         Memuat konten artikel edukasi...
       </div>
     );
@@ -59,24 +68,32 @@ export default function ArticleDetail({ identifier, onBack, onSelectArticle }) {
   if (!article) {
     return (
       <div style={{ textAlign: 'center', padding: '100px 20px' }}>
-        <h2>Artikel Tidak Ditemukan</h2>
-        <Button variant="primary" onClick={onBack} style={{ marginTop: '16px' }}>
-          Kembali ke Daftar Artikel
-        </Button>
+        <h2>{loadError ? 'Artikel Gagal Dimuat' : 'Artikel Tidak Ditemukan'}</h2>
+        {loadError && <p style={{ color: '#76877A', marginTop: '8px' }}>{loadError}</p>}
+        <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+          {loadError && (
+            <Button variant="secondary" onClick={() => window.location.reload()}>
+              Coba Lagi
+            </Button>
+          )}
+          <Button variant="primary" onClick={onBack} style={{ marginTop: '16px' }}>
+            Kembali ke Daftar Artikel
+          </Button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div style={{ backgroundColor: '#f8fafc', minHeight: '85vh', paddingBottom: '80px' }}>
+    <div style={{ backgroundColor: '#F3F5F2', minHeight: '85vh', paddingBottom: '80px' }}>
       {/* Header ringkas: tombol kembali, kategori, waktu baca, judul, meta */}
       <section
         className="reveal stagger"
         style={{
-          backgroundColor: '#f0fdf4',
+          backgroundColor: '#F3F5F2',
           paddingTop: '36px',
           paddingBottom: '36px',
-          borderBottom: '1px solid #e2e8f0',
+          borderBottom: '1px solid #E4EAE3',
         }}
       >
         <div className="container-narrow">
@@ -87,17 +104,17 @@ export default function ArticleDetail({ identifier, onBack, onSelectArticle }) {
               alignItems: 'center',
               gap: '8px',
               backgroundColor: '#ffffff',
-              border: '1px solid #cbd5e1',
+              border: '1px solid #C2CEC5',
               padding: '8px 16px',
               borderRadius: '10px',
               fontSize: '0.875rem',
               fontWeight: '600',
-              color: '#334155',
+              color: '#3C4A3E',
               cursor: 'pointer',
               marginBottom: '24px',
               transition: 'all 0.15s ease',
             }}
-            onMouseOver={(e) => (e.currentTarget.style.backgroundColor = '#f1f5f9')}
+            onMouseOver={(e) => (e.currentTarget.style.backgroundColor = '#EFF2EE')}
             onMouseOut={(e) => (e.currentTarget.style.backgroundColor = '#ffffff')}
           >
             <ArrowLeft size={16} />
@@ -108,7 +125,7 @@ export default function ArticleDetail({ identifier, onBack, onSelectArticle }) {
             <Badge variant="green" size="md">
               {article.kategori}
             </Badge>
-            <span style={{ fontSize: '0.85rem', color: '#94a3b8' }}>
+            <span style={{ fontSize: '0.85rem', color: '#9AAB9D' }}>
               • {estimateReadingMinutes(article.konten_lengkap || article.isi)} Menit Baca
             </span>
           </div>
@@ -117,7 +134,7 @@ export default function ArticleDetail({ identifier, onBack, onSelectArticle }) {
             style={{
               fontSize: 'clamp(2rem, 3.5vw, 2.75rem)',
               fontWeight: '800',
-              color: '#0f172a',
+              color: '#17291A',
               lineHeight: 1.25,
               letterSpacing: '-0.5px',
               marginBottom: '20px',
@@ -133,17 +150,17 @@ export default function ArticleDetail({ identifier, onBack, onSelectArticle }) {
               justifyContent: 'space-between',
               flexWrap: 'wrap',
               gap: '16px',
-              borderTop: '1px solid #e2e8f0',
+              borderTop: '1px solid #E4EAE3',
               paddingTop: '16px',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '0.875rem', color: '#64748b' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '0.875rem', color: '#76877A' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <User size={16} color="#16a34a" />
+                <User size={16} color="#2E7D32" />
                 <span>Penulis: <strong>{article.author?.name || 'Administrator Livora'}</strong></span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Calendar size={16} color="#0284c7" />
+                <Calendar size={16} color="#0369A1" />
                 <span>Diterbitkan: {formatDate(article.tanggal_publikasi)}</span>
               </div>
             </div>
@@ -191,7 +208,7 @@ export default function ArticleDetail({ identifier, onBack, onSelectArticle }) {
             backgroundColor: '#ffffff',
             borderRadius: '16px',
             padding: '24px 28px',
-            borderLeft: '5px solid #16a34a',
+            borderLeft: '5px solid #2E7D32',
             boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.04)',
             marginBottom: '36px',
             fontSize: '1.15rem',
@@ -209,11 +226,11 @@ export default function ArticleDetail({ identifier, onBack, onSelectArticle }) {
             backgroundColor: '#ffffff',
             borderRadius: '20px',
             padding: '36px',
-            border: '1px solid #e2e8f0',
+            border: '1px solid #E4EAE3',
             boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.03)',
             fontSize: '1.05rem',
             lineHeight: 1.85,
-            color: '#334155',
+            color: '#3C4A3E',
           }}
         >
           {(article.konten_lengkap || article.isi || '').split('\n\n').map((paragraph, idx) => {
@@ -221,11 +238,11 @@ export default function ArticleDetail({ identifier, onBack, onSelectArticle }) {
             if (paragraph.startsWith('1.') || paragraph.startsWith('Apa Itu') || paragraph.startsWith('Kesimpulan:')) {
               return (
                 <div key={idx} style={{ marginTop: '24px', marginBottom: '16px' }}>
-                  <h3 style={{ fontSize: '1.35rem', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+                  <h3 style={{ fontSize: '1.35rem', fontWeight: '700', color: '#17291A', marginBottom: '8px' }}>
                     {paragraph.split('\n')[0]}
                   </h3>
                   {paragraph.split('\n').slice(1).map((sub, sIdx) => (
-                    <p key={sIdx} style={{ marginBottom: '8px', color: '#475569' }}>
+                    <p key={sIdx} style={{ marginBottom: '8px', color: '#5C6B5F' }}>
                       {sub}
                     </p>
                   ))}
@@ -243,8 +260,8 @@ export default function ArticleDetail({ identifier, onBack, onSelectArticle }) {
           <div
             style={{
               marginTop: '40px',
-              backgroundColor: '#f0fdf4',
-              border: '1.5px solid #86efac',
+              backgroundColor: '#F3F5F2',
+              border: '1.5px solid #A9CBA9',
               borderRadius: '16px',
               padding: '24px',
               display: 'flex',
@@ -257,7 +274,7 @@ export default function ArticleDetail({ identifier, onBack, onSelectArticle }) {
                 width: '42px',
                 height: '42px',
                 borderRadius: '12px',
-                backgroundColor: '#16a34a',
+                backgroundColor: '#2E7D32',
                 color: '#ffffff',
                 display: 'flex',
                 alignItems: 'center',
@@ -268,10 +285,10 @@ export default function ArticleDetail({ identifier, onBack, onSelectArticle }) {
               <Lightbulb size={24} />
             </div>
             <div>
-              <h4 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#15803d', marginBottom: '6px' }}>
+              <h4 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#256E2B', marginBottom: '6px' }}>
                 Tips Ramah Lingkungan Livora
               </h4>
-              <p style={{ fontSize: '0.925rem', color: '#166534', lineHeight: 1.6 }}>
+              <p style={{ fontSize: '0.925rem', color: '#1E4B21', lineHeight: 1.6 }}>
                 Jangan buang minyak jelantah ke wastafel karena dapat menyumbat saluran pipa air dan mencemari air tanah. Kumpulkan di jeriken tertutup dan setorkan ke bank sampah Livora untuk mendapatkan koin Livora!
               </p>
             </div>
@@ -281,7 +298,7 @@ export default function ArticleDetail({ identifier, onBack, onSelectArticle }) {
         {/* Related Articles Section */}
         {relatedArticles.length > 0 && (
           <div style={{ marginTop: '56px' }}>
-            <h3 style={{ fontSize: '1.5rem', fontWeight: '800', color: '#0f172a', marginBottom: '24px' }}>
+            <h3 style={{ fontSize: '1.5rem', fontWeight: '800', color: '#17291A', marginBottom: '24px' }}>
               Artikel Edukasi Lainnya
             </h3>
             <div className="grid grid-cols-3 md-grid-cols-1 gap-6">
@@ -311,7 +328,7 @@ export default function ArticleDetail({ identifier, onBack, onSelectArticle }) {
                       style={{
                         fontSize: '0.95rem',
                         fontWeight: '700',
-                        color: '#0f172a',
+                        color: '#17291A',
                         lineHeight: 1.3,
                         marginBottom: '8px',
                         display: '-webkit-box',
@@ -322,7 +339,7 @@ export default function ArticleDetail({ identifier, onBack, onSelectArticle }) {
                     >
                       {rel.judul}
                     </h4>
-                    <span style={{ fontSize: '0.8rem', color: '#16a34a', fontWeight: '700', marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <span style={{ fontSize: '0.8rem', color: '#2E7D32', fontWeight: '700', marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '4px' }}>
                       Baca <ArrowRight size={12} />
                     </span>
                   </div>

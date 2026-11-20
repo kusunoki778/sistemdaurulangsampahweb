@@ -15,22 +15,22 @@ export default function Toast({ message, type = 'success', onClose, duration = 4
 
   const typeConfig = {
     success: {
-      bg: '#f0fdf4',
-      border: '#bbf7d0',
-      text: '#15803d',
-      icon: <CheckCircle2 size={20} color="#16a34a" />,
+      bg: '#F3F5F2',
+      border: '#CFE3CF',
+      text: '#256E2B',
+      icon: <CheckCircle2 size={20} color="#2E7D32" />,
     },
     error: {
-      bg: '#fef2f2',
-      border: '#fecaca',
-      text: '#b91c1c',
-      icon: <AlertCircle size={20} color="#ef4444" />,
+      bg: '#FBEDEC',
+      border: '#F3D3CE',
+      text: '#A93226',
+      icon: <AlertCircle size={20} color="#C0392B" />,
     },
     info: {
-      bg: '#f0f9ff',
-      border: '#bae6fd',
-      text: '#0369a1',
-      icon: <Info size={20} color="#0284c7" />,
+      bg: '#EAF3FA',
+      border: '#CBE1F0',
+      text: '#0369A1',
+      icon: <Info size={20} color="#0369A1" />,
     },
   };
 
@@ -64,7 +64,7 @@ export default function Toast({ message, type = 'success', onClose, duration = 4
         style={{
           background: 'none',
           border: 'none',
-          color: '#94a3b8',
+          color: '#9AAB9D',
           cursor: 'pointer',
           padding: '4px',
           display: 'flex',

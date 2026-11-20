@@ -1,8 +1,8 @@
 /**
  * Livora Web Frontend - API Client
- * Connects to Laravel Backend API at http://127.0.0.1:8000/api
+ * Menghubungkan frontend ke Laravel API.
  * (Mode dev memakai path relatif '/api' yang diteruskan Vite proxy ke
- *  backend — aman dibuka dari HP di LAN yang sama.)
+ *  backend, aman dibuka dari HP di LAN yang sama.)
  *
  * Sesi admin & user dipisah menjadi dua penyimpanan token berbeda:
  *  - livora_admin_token -> khusus request area admin  (path /admin/*)
@@ -10,8 +10,8 @@
  * Scope bisa ditimpa eksplisit lewat options.scope ('admin' | 'user').
  */
 
-// Dev: '/api' via Vite proxy (kompatibel dibuka dari HP/LAN). Produksi: alamat backend langsung.
-const API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : 'http://127.0.0.1:8000/api');
+// Dev: '/api' via Vite proxy. Produksi: VITE_API_URL, dengan cadangan backend Render.
+const API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : 'https://livora-backend-txpl.onrender.com/api');
 
 const TOKEN_KEYS = {
   admin: 'livora_admin_token',
@@ -47,7 +47,7 @@ export async function apiClient(endpoint, options = {}) {
   // scope bukan bagian dari fetch config (hanya penentu token)
   delete config.scope;
 
-  // PHP hanya mem-parsing multipart pada POST — method lain dengan FormData
+  // PHP hanya mem-parsing multipart pada POST, method lain dengan FormData
   // dikirim sebagai POST + _method (method spoofing standar Laravel).
   if (isFormData && config.method && config.method.toUpperCase() !== 'POST') {
     config.body.append('_method', config.method.toUpperCase());

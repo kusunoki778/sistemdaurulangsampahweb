@@ -14,14 +14,14 @@ export default function EmptyState({ icon, title, message, children }) {
         textAlign: 'center',
         padding: '56px 24px',
         backgroundColor: '#ffffff',
-        border: '1px dashed #cbd5e1',
+        border: '1px dashed #C2CEC5',
         borderRadius: '16px',
       }}
     >
       {icon && (
         <div
           style={{
-            color: '#94a3b8',
+            color: '#9AAB9D',
             display: 'flex',
             justifyContent: 'center',
             marginBottom: '14px',
@@ -30,12 +30,12 @@ export default function EmptyState({ icon, title, message, children }) {
           {icon}
         </div>
       )}
-      <h3 style={{ fontSize: '1.05rem', fontWeight: '700', color: '#0f172a' }}>{title}</h3>
+      <h3 style={{ fontSize: '1.05rem', fontWeight: '700', color: '#17291A' }}>{title}</h3>
       {message && (
         <p
           style={{
             fontSize: '0.9rem',
-            color: '#64748b',
+            color: '#76877A',
             marginTop: '8px',
             maxWidth: '46ch',
             marginLeft: 'auto',

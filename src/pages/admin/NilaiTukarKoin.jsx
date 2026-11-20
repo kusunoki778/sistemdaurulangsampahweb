@@ -1,34 +1,20 @@
 import { useState, useEffect } from 'react';
-import { RefreshCw, Save, Coins } from 'lucide-react';
+import { RefreshCw, Save, Coins, ArrowLeftRight } from 'lucide-react';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
+import DataTable from '../../components/admin/DataTable';
 import { getAdminJenisApi, getAdminKategoriApi, updateJenisApi } from '../../api/admin';
 import AdminPageHeader from './AdminPageHeader';
 
-const WRAPPER = {
-  backgroundColor: '#ffffff',
-  borderRadius: '16px',
-  border: '1px solid #e2e8f0',
-  overflowX: 'auto',
-};
-const TABLE = { width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' };
-const HEAD_ROW = {
-  backgroundColor: '#f8fafc',
-  borderBottom: '1px solid #e2e8f0',
-  color: '#64748b',
-  fontSize: '0.8rem',
-  textTransform: 'uppercase',
-};
-
 /**
- * Master Data: Nilai Tukar Koin — /admin/master/nilai-tukar
+ * Master Data: Nilai Tukar Koin, /admin/master/nilai-tukar
  *
  * Tampilan ringkas untuk mengubah `poin_per_satuan` tiap jenis sampah
- * (berapa Koin Eco per kg/liter/pcs). Data & endpoint sama dengan
- * Master Jenis Sampah — halaman ini hanya fokus ke nilai tukarnya saja,
+ * (berapa koin per kg/liter/pcs). Data & endpoint sama dengan
+ * Master Jenis Sampah, halaman ini hanya fokus ke nilai tukarnya saja,
  * sesuai pemisahan menu pada desain CMS.
  */
-export default function NilaiTukarKoin({ showToast }) {
+export default function NilaiTukarKoin({ showToast, showSuccess }) {
   const [items, setItems] = useState([]);
   const [kategoriList, setKategoriList] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -84,8 +70,8 @@ export default function NilaiTukarKoin({ showToast }) {
         poin_per_satuan: nilai,
         deskripsi: item.deskripsi || '',
       });
-      if (showToast) {
-        showToast(`Nilai tukar "${item.nama_jenis}" berhasil diperbarui.`, 'success');
+      if (showSuccess) {
+        showSuccess('Berhasil Diperbarui', `Nilai tukar "${item.nama_jenis}" tersimpan.`);
       }
       loadData();
     } catch (err) {
@@ -95,14 +81,113 @@ export default function NilaiTukarKoin({ showToast }) {
     }
   };
 
-  const kategoriName = (id) => kategoriList.find((k) => k.id === id)?.nama_kategori || '—';
+  const kategoriName = (id) => kategoriList.find((k) => k.id === id)?.nama_kategori || '-';
+
+  const columns = [
+    {
+      key: 'no',
+      label: 'No',
+      width: '56px',
+      render: (item) => {
+        const index = items.findIndex((i) => i.id === item.id);
+        return (
+          <span style={{ color: '#9AAB9D', fontSize: '0.85rem' }}>
+            {String(index + 1).padStart(2, '0')}
+          </span>
+        );
+      },
+    },
+    {
+      key: 'nama_jenis',
+      label: 'Jenis Sampah',
+      minWidth: '180px',
+      render: (item) => (
+        <span style={{ fontWeight: 700, color: '#17291A' }}>{item.nama_jenis}</span>
+      ),
+    },
+    {
+      key: 'kategori',
+      label: 'Kategori',
+      minWidth: '150px',
+      render: (item) => (
+        <Badge variant="green" size="sm">
+          {kategoriName(item.kategori_id)}
+        </Badge>
+      ),
+    },
+    {
+      key: 'satuan',
+      label: 'Satuan',
+      width: '110px',
+      render: (item) => (
+        <span style={{ color: '#3C4A3E', fontSize: '0.88rem' }}>per {item.satuan}</span>
+      ),
+    },
+    {
+      key: 'poin_per_satuan',
+      label: 'Nilai Tukar (koin)',
+      width: '230px',
+      align: 'right',
+      numeric: true,
+      render: (item) => {
+        const draftValue = drafts[item.id] ?? String(item.poin_per_satuan);
+        const dirty = isDirty(item);
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' }}>
+            <input
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={draftValue}
+              onChange={(e) => handleDraftChange(item.id, e.target.value)}
+              style={{
+                width: '110px',
+                padding: '8px 10px',
+                borderRadius: '8px',
+                border: `1.5px solid ${dirty ? '#2E7D32' : '#C2CEC5'}`,
+                fontSize: '0.9rem',
+                fontWeight: 700,
+                color: '#17291A',
+                outline: 'none',
+                boxSizing: 'border-box',
+              }}
+            />
+            <span style={{ fontSize: '0.78rem', color: '#76877A', whiteSpace: 'nowrap' }}>
+              koin/{item.satuan}
+            </span>
+          </div>
+        );
+      },
+    },
+    {
+      key: 'aksi',
+      label: 'Aksi',
+      width: '120px',
+      align: 'right',
+      render: (item) => {
+        const dirty = isDirty(item);
+        return (
+          <Button
+            variant={dirty ? 'primary' : 'outline'}
+            size="sm"
+            disabled={!dirty}
+            loading={savingId === item.id}
+            onClick={() => handleSave(item)}
+            leftIcon={savingId === item.id ? undefined : <Save size={14} />}
+          >
+            Simpan
+          </Button>
+        );
+      },
+    },
+  ];
 
   return (
-    <div style={{ backgroundColor: '#f0fdf4', minHeight: '85vh', paddingBottom: '80px' }}>
+    <div style={{ backgroundColor: '#F3F5F2', minHeight: '85vh', paddingBottom: '80px' }}>
       <AdminPageHeader
         badges={[{ text: 'Master Data', variant: 'green' }]}
         title="Nilai Tukar Koin"
-        subtitle="Berapa Koin Eco yang diterima member per satuan (kg/liter/pcs) pada tiap jenis sampah. Ubah angkanya, lalu klik Simpan di barisnya."
+        subtitle="Berapa koin yang diterima member per satuan (kg/liter/pcs) pada tiap jenis sampah. Ubah angkanya, lalu klik Simpan di barisnya."
         actions={
           <Button
             variant="secondary"
@@ -116,114 +201,28 @@ export default function NilaiTukarKoin({ showToast }) {
       />
 
       <div className="container" style={{ marginTop: '24px' }}>
-        <div style={WRAPPER}>
-          <table style={TABLE}>
-            <thead>
-              <tr style={HEAD_ROW}>
-                <th style={{ padding: '12px 16px', width: '48px' }}>No</th>
-                <th style={{ padding: '12px 16px' }}>Jenis Sampah</th>
-                <th style={{ padding: '12px 16px' }}>Kategori</th>
-                <th style={{ padding: '12px 16px', width: '120px' }}>Satuan</th>
-                <th style={{ padding: '12px 16px', width: '230px' }}>Nilai Tukar (Koin Eco)</th>
-                <th style={{ padding: '12px 16px', width: '120px' }}>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    style={{ padding: '34px', textAlign: 'center', color: '#94a3b8' }}
-                  >
-                    Memuat data nilai tukar…
-                  </td>
-                </tr>
-              ) : items.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    style={{ padding: '34px', textAlign: 'center', color: '#94a3b8' }}
-                  >
-                    Belum ada jenis sampah. Tambahkan lewat menu Jenis Sampah.
-                  </td>
-                </tr>
-              ) : (
-                items.map((item, index) => {
-                  const draftValue = drafts[item.id] ?? String(item.poin_per_satuan);
-                  const dirty = isDirty(item);
-                  return (
-                    <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '12px 16px', color: '#94a3b8', fontSize: '0.85rem' }}>
-                        {String(index + 1).padStart(2, '0')}
-                      </td>
-                      <td style={{ padding: '12px 16px', fontWeight: 700, color: '#0f172a' }}>
-                        {item.nama_jenis}
-                      </td>
-                      <td style={{ padding: '12px 16px' }}>
-                        <Badge variant="green" size="sm">
-                          {kategoriName(item.kategori_id)}
-                        </Badge>
-                      </td>
-                      <td style={{ padding: '12px 16px', color: '#334155', fontSize: '0.88rem' }}>
-                        per {item.satuan}
-                      </td>
-                      <td style={{ padding: '8px 16px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <input
-                            type="number"
-                            min="0.01"
-                            step="0.01"
-                            value={draftValue}
-                            onChange={(e) => handleDraftChange(item.id, e.target.value)}
-                            style={{
-                              width: '110px',
-                              padding: '8px 10px',
-                              borderRadius: '8px',
-                              border: `1.5px solid ${dirty ? '#16a34a' : '#cbd5e1'}`,
-                              fontSize: '0.9rem',
-                              fontWeight: 700,
-                              color: '#0f172a',
-                              outline: 'none',
-                              boxSizing: 'border-box',
-                            }}
-                          />
-                          <span style={{ fontSize: '0.78rem', color: '#64748b' }}>
-                            koin/{item.satuan}
-                          </span>
-                        </div>
-                      </td>
-                      <td style={{ padding: '12px 16px' }}>
-                        <Button
-                          variant={dirty ? 'primary' : 'outline'}
-                          size="sm"
-                          disabled={!dirty}
-                          loading={savingId === item.id}
-                          onClick={() => handleSave(item)}
-                          leftIcon={savingId === item.id ? undefined : <Save size={14} />}
-                        >
-                          Simpan
-                        </Button>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={columns}
+          rows={items}
+          loading={loading}
+          maxHeight="560px"
+          emptyIcon={<ArrowLeftRight size={40} />}
+          emptyTitle="Belum ada nilai tukar koin"
+          emptyMessage="Belum ada jenis sampah yang bisa diberi nilai tukar. Tambahkan lewat menu Jenis Sampah."
+        />
 
         <p
           style={{
             marginTop: '14px',
             fontSize: '0.8rem',
-            color: '#64748b',
+            color: '#76877A',
             lineHeight: 1.6,
             display: 'flex',
             alignItems: 'flex-start',
             gap: '6px',
           }}
         >
-          <span style={{ marginTop: '1px', color: '#16a34a', flexShrink: 0 }}>
+          <span style={{ marginTop: '1px', color: '#2E7D32', flexShrink: 0 }}>
             <Coins size={14} />
           </span>
           Nilai tukar dipakai pada perhitungan koin untuk setoran baru. Riwayat setoran

@@ -1,7 +1,7 @@
 import { Recycle, Phone, Mail, MapPin, Clock } from 'lucide-react';
 
 /**
- * Footer public — tata letak mengikuti desain Figma (4 kolom):
+ * Footer public, tata letak mengikuti desain Figma (4 kolom):
  * identitas · Navigasi Cepat · Kategori Sampah Populer · Kontak & Informasi.
  * Tanpa emoji; link "Unduh Aplikasi" mengarah ke berkas APK (Google Drive).
  */
@@ -14,7 +14,7 @@ export default function Footer({ onNavigate }) {
   const handleLink = (pageId) => {
     if (pageId === '__apk') {
       window.open(
-        'https://drive.google.com/file/d/1LIVORA_APK_PLACEHOLDER/view?usp=sharing',
+        'https://drive.google.com/file/d/1FrLFW4ifPWK6S2_bcisQLk1Ro3HSZihV/view?usp=sharing',
         '_blank',
         'noopener,noreferrer'
       );
@@ -27,6 +27,7 @@ export default function Footer({ onNavigate }) {
     { id: 'home', label: 'Beranda' },
     { id: 'artikel', label: 'Artikel Edukasi' },
     { id: 'katalog-sampah', label: 'Katalog Sampah' },
+    { id: 'panduan', label: 'Panduan Aplikasi' },
     { id: 'kontak', label: 'Hubungi Kami' },
     { id: 'tentang', label: 'Tentang Kami' },
     { id: '__apk', label: 'Unduh Aplikasi' },
@@ -34,13 +35,13 @@ export default function Footer({ onNavigate }) {
 
   const dropPointInfo = [
     'Setor langsung di drop point',
-    'Buka Senin–Sabtu, 08.00–16.00 WIB',
+    'Buka Senin-Sabtu, 08.00-17.00 WIB',
     'Menerima plastik, kertas, logam, dan kaca',
     'Koin masuk setelah verifikasi admin',
   ];
 
   const contactItems = [
-    { Icon: Mail, text: 'support@livora.id' },
+    { Icon: Mail, text: 'livora.system@gmail.com' },
     { Icon: Phone, text: '+62 812-3456-7890 (Call & WA)' },
     {
       Icon: MapPin,
@@ -60,7 +61,7 @@ export default function Footer({ onNavigate }) {
   const linkBtnStyle = {
     background: 'none',
     border: 'none',
-    color: '#cbd5e1',
+    color: '#C2CEC5',
     fontSize: '0.9rem',
     padding: 0,
     textAlign: 'left',
@@ -72,7 +73,7 @@ export default function Footer({ onNavigate }) {
     <footer
       style={{
         backgroundColor: '#1c3527',
-        color: '#a7f3d0',
+        color: '#A9CBA9',
         paddingTop: '64px',
         paddingBottom: '32px',
         borderTop: '1px solid rgba(255, 255, 255, 0.06)',
@@ -98,7 +99,7 @@ export default function Footer({ onNavigate }) {
                   width: '36px',
                   height: '36px',
                   borderRadius: '10px',
-                  backgroundColor: '#16a34a',
+                  backgroundColor: '#2E7D32',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -108,7 +109,7 @@ export default function Footer({ onNavigate }) {
                 <Recycle size={20} />
               </span>
               <span style={{ fontSize: '1.3rem', fontWeight: '800', color: '#ffffff' }}>
-                Livora<span style={{ color: '#4ade80' }}>.</span>
+                Livora<span style={{ color: '#4C9A50' }}>.</span>
               </span>
             </div>
 
@@ -116,12 +117,12 @@ export default function Footer({ onNavigate }) {
               style={{
                 fontSize: '0.9rem',
                 lineHeight: 1.65,
-                color: '#a7f3d0',
+                color: '#A9CBA9',
                 marginBottom: '18px',
               }}
             >
               Bank sampah di Jakarta Barat. Bawa sampah terpilah ke drop point,
-              ditimbang, koin langsung masuk akun Anda.
+              ditimbang, koin masuk setelah verifikasi admin.
             </p>
 
             <div
@@ -131,14 +132,14 @@ export default function Footer({ onNavigate }) {
                 gap: '8px',
                 fontSize: '0.8rem',
                 fontWeight: '700',
-                color: '#86efac',
+                color: '#A9CBA9',
                 border: '1px solid rgba(134, 239, 172, 0.4)',
                 borderRadius: '9999px',
                 padding: '7px 14px',
               }}
             >
               <Clock size={14} />
-              Buka Senin–Sabtu, 08.00–16.00 WIB
+              Buka Senin-Sabtu, 08.00-17.00 WIB
             </div>
           </div>
 
@@ -162,10 +163,10 @@ export default function Footer({ onNavigate }) {
                     onClick={() => handleLink(link.id)}
                     style={linkBtnStyle}
                     onMouseOver={(e) => {
-                      e.currentTarget.style.color = '#4ade80';
+                      e.currentTarget.style.color = '#4C9A50';
                     }}
                     onMouseOut={(e) => {
-                      e.currentTarget.style.color = '#cbd5e1';
+                      e.currentTarget.style.color = '#C2CEC5';
                     }}
                   >
                     {link.label}
@@ -189,7 +190,7 @@ export default function Footer({ onNavigate }) {
               }}
             >
               {dropPointInfo.map((item) => (
-                <li key={item} style={{ fontSize: '0.9rem', color: '#cbd5e1', lineHeight: 1.55 }}>
+                <li key={item} style={{ fontSize: '0.9rem', color: '#C2CEC5', lineHeight: 1.55 }}>
                   {item}
                 </li>
               ))}
@@ -216,10 +217,10 @@ export default function Footer({ onNavigate }) {
                   >
                     <Icon
                       size={16}
-                      color="#4ade80"
+                      color="#4C9A50"
                       style={{ flexShrink: 0, marginTop: '3px' }}
                     />
-                    <span style={{ color: '#cbd5e1', lineHeight: 1.55 }}>{item.text}</span>
+                    <span style={{ color: '#C2CEC5', lineHeight: 1.55 }}>{item.text}</span>
                   </div>
                 );
               })}
@@ -240,11 +241,11 @@ export default function Footer({ onNavigate }) {
             fontSize: '0.85rem',
           }}
         >
-          <div style={{ color: '#cbd5e1' }}>
+          <div style={{ color: '#C2CEC5' }}>
             Copyright {new Date().getFullYear()} Livora Indonesia. Seluruh hak cipta
             dilindungi.
           </div>
-          <div style={{ color: '#86efac', textAlign: 'right', maxWidth: '520px', lineHeight: 1.6 }}>
+          <div style={{ color: '#A9CBA9', textAlign: 'right', maxWidth: '520px', lineHeight: 1.6 }}>
             Setor sampah langsung di drop point. Katalog hadiah & penukaran koin ada
             di Aplikasi Mobile Livora.
           </div>

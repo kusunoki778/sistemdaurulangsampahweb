@@ -8,6 +8,7 @@ import ChipFilter from '../components/common/ChipFilter';
 import EmptyState from '../components/common/EmptyState';
 import { getArticlesApi } from '../api/article';
 import { formatDate, getArticleImage, estimateReadingMinutes } from '../utils/helpers';
+import { setHalamanMeta } from '../utils/pageMeta';
 
 // Kategori = pilihan yang tersedia di CMS KelolaArtikel (satu sumber daftar).
 const CATEGORY_OPTIONS = [
@@ -18,8 +19,8 @@ const CATEGORY_OPTIONS = [
   'Isu Lingkungan',
 ].map((name) => ({ id: name, label: name }));
 
-// Font serif untuk judul display (Playfair Display sudah dimuat di index.html).
-const DISPLAY_FONT = "'Playfair Display', Georgia, 'Times New Roman', serif";
+// Satu bahasa huruf dengan sisa situs & aplikasi mobile: Plus Jakarta Sans.
+const DISPLAY_FONT = "'Plus Jakarta Sans', sans-serif";
 
 // Waktu publikasi sebagai timestamp untuk pengurutan terbaru di atas.
 function publishedTimestamp(article) {
@@ -43,8 +44,16 @@ export default function Articles({ onSelectArticle }) {
   const [articles, setArticles] = useState([]);
   const [totalArticles, setTotalArticles] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState('semua');
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    setHalamanMeta(
+      'Artikel Edukasi',
+      'Kumpulan artikel edukasi lingkungan dari Livora: daur ulang, pengelolaan sampah, dan gaya hidup hijau.'
+    );
+  }, []);
 
   // Daftar artikel sesuai filter aktif (kategori & pencarian dikirim ke API).
   useEffect(() => {
@@ -52,6 +61,7 @@ export default function Articles({ onSelectArticle }) {
     async function loadArticles() {
       try {
         setLoading(true);
+        setLoadError(null);
         const data = await getArticlesApi({
           kategori: selectedCategory === 'semua' ? null : selectedCategory,
           search: searchQuery,
@@ -59,6 +69,9 @@ export default function Articles({ onSelectArticle }) {
         if (active) setArticles(data);
       } catch (err) {
         console.error('Failed to load articles:', err);
+        if (active) {
+          setLoadError('Artikel gagal dimuat dari server. Periksa koneksi internet lalu coba lagi.');
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -103,13 +116,13 @@ export default function Articles({ onSelectArticle }) {
   return (
     <div style={{ backgroundColor: '#ffffff', minHeight: '85vh' }}>
       {/* =====================================================================
-          HERO — judul display, badge kecil, pencarian, dan chip kategori
+          HERO, judul display, badge kecil, pencarian, dan chip kategori
          ===================================================================== */}
       <section
         className="reveal stagger"
         style={{
           backgroundColor: '#ffffff',
-          borderBottom: '1px solid #e2e8f0',
+          borderBottom: '1px solid #E4EAE3',
           padding: '40px 0 36px',
         }}
       >
@@ -120,7 +133,7 @@ export default function Articles({ onSelectArticle }) {
               fontWeight: '700',
               letterSpacing: '0.16em',
               textTransform: 'uppercase',
-              color: '#16a34a',
+              color: '#2E7D32',
               marginBottom: '14px',
             }}
           >
@@ -143,7 +156,7 @@ export default function Articles({ onSelectArticle }) {
                   fontSize: 'clamp(2.1rem, 4.6vw, 3.1rem)',
                   fontWeight: '800',
                   lineHeight: 1.14,
-                  color: '#0f172a',
+                  color: '#17291A',
                   marginBottom: '14px',
                 }}
               >
@@ -153,7 +166,7 @@ export default function Articles({ onSelectArticle }) {
                 style={{
                   fontSize: '1rem',
                   lineHeight: 1.7,
-                  color: '#64748b',
+                  color: '#76877A',
                   maxWidth: '62ch',
                 }}
               >
@@ -167,9 +180,9 @@ export default function Articles({ onSelectArticle }) {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
-                backgroundColor: '#f0fdf4',
-                border: '1px solid #bbf7d0',
-                color: '#15803d',
+                backgroundColor: '#F3F5F2',
+                border: '1px solid #CFE3CF',
+                color: '#256E2B',
                 borderRadius: '9999px',
                 padding: '9px 16px',
                 fontSize: '0.82rem',
@@ -205,13 +218,13 @@ export default function Articles({ onSelectArticle }) {
       </section>
 
       {/* =====================================================================
-          BAND HIJAU — artikel unggulan + katalog artikel terkini
+          BAND HIJAU, artikel unggulan + katalog artikel terkini
          ===================================================================== */}
       <section
         className="reveal stagger"
         style={{
-          backgroundColor: '#f0fdf4',
-          borderTop: '1px solid #dcfce7',
+          backgroundColor: '#F3F5F2',
+          borderTop: '1px solid #EBF3EB',
           padding: '48px 0 72px',
           minHeight: '50vh',
         }}
@@ -222,12 +235,18 @@ export default function Articles({ onSelectArticle }) {
               style={{
                 textAlign: 'center',
                 padding: '60px 0',
-                color: '#64748b',
+                color: '#76877A',
                 fontWeight: '600',
               }}
             >
               Memuat daftar artikel edukasi...
             </div>
+          ) : loadError ? (
+            <EmptyState
+              icon={<BookOpen size={40} />}
+              title="Artikel Gagal Dimuat"
+              message={loadError}
+            />
           ) : articles.length === 0 ? (
             <EmptyState
               icon={<BookOpen size={40} />}
@@ -246,7 +265,7 @@ export default function Articles({ onSelectArticle }) {
                   gridTemplateColumns: '1.02fr 0.98fr',
                   overflow: 'hidden',
                   borderRadius: '20px',
-                  border: '1px solid #bbf7d0',
+                  border: '1px solid #CFE3CF',
                   cursor: 'pointer',
                 }}
                 onClick={() => onSelectArticle(featured.slug || featured.id)}
@@ -295,7 +314,7 @@ export default function Articles({ onSelectArticle }) {
                       fontWeight: '800',
                       letterSpacing: '0.1em',
                       textTransform: 'uppercase',
-                      color: '#15803d',
+                      color: '#256E2B',
                       marginBottom: '14px',
                     }}
                   >
@@ -308,7 +327,7 @@ export default function Articles({ onSelectArticle }) {
                       fontSize: 'clamp(1.5rem, 2.4vw, 2.15rem)',
                       fontWeight: '800',
                       lineHeight: 1.2,
-                      color: '#0f172a',
+                      color: '#17291A',
                       marginBottom: '14px',
                     }}
                   >
@@ -319,7 +338,7 @@ export default function Articles({ onSelectArticle }) {
                     style={{
                       fontSize: '0.95rem',
                       lineHeight: 1.7,
-                      color: '#64748b',
+                      color: '#76877A',
                       marginBottom: '18px',
                     }}
                   >
@@ -332,19 +351,19 @@ export default function Articles({ onSelectArticle }) {
                       display: 'flex',
                       gap: '12px',
                       alignItems: 'flex-start',
-                      backgroundColor: '#f0fdf4',
-                      border: '1px solid #bbf7d0',
+                      backgroundColor: '#F3F5F2',
+                      border: '1px solid #CFE3CF',
                       borderRadius: '12px',
                       padding: '14px 16px',
                       marginBottom: '22px',
                     }}
                   >
-                    <BookOpen size={18} color="#16a34a" style={{ flexShrink: 0, marginTop: '2px' }} />
+                    <BookOpen size={18} color="#2E7D32" style={{ flexShrink: 0, marginTop: '2px' }} />
                     <div>
-                      <p style={{ fontSize: '0.85rem', fontWeight: '700', color: '#14532d' }}>
+                      <p style={{ fontSize: '0.85rem', fontWeight: '700', color: '#1E4B21' }}>
                         Ditulis oleh {featured.author?.name || 'Admin Livora'}
                       </p>
-                      <p style={{ fontSize: '0.8rem', color: '#15803d', marginTop: '2px' }}>
+                      <p style={{ fontSize: '0.8rem', color: '#256E2B', marginTop: '2px' }}>
                         Dipublikasikan {formatDate(featured.tanggal_publikasi)}
                       </p>
                     </div>
@@ -383,7 +402,7 @@ export default function Articles({ onSelectArticle }) {
                       width: '38px',
                       height: '38px',
                       borderRadius: '10px',
-                      backgroundColor: '#16a34a',
+                      backgroundColor: '#2E7D32',
                       color: '#ffffff',
                       display: 'flex',
                       alignItems: 'center',
@@ -398,13 +417,13 @@ export default function Articles({ onSelectArticle }) {
                       fontFamily: DISPLAY_FONT,
                       fontSize: 'clamp(1.4rem, 2.4vw, 1.8rem)',
                       fontWeight: '800',
-                      color: '#0f172a',
+                      color: '#17291A',
                     }}
                   >
                     Katalog Artikel Terkini
                   </h2>
                 </div>
-                <span style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: '600' }}>
+                <span style={{ fontSize: '0.85rem', color: '#76877A', fontWeight: '600' }}>
                   {resultCountLabel}
                 </span>
               </div>
@@ -465,7 +484,7 @@ export default function Articles({ onSelectArticle }) {
                           style={{
                             fontSize: '0.75rem',
                             fontWeight: '700',
-                            color: '#16a34a',
+                            color: '#2E7D32',
                             marginBottom: '10px',
                           }}
                         >
@@ -477,7 +496,7 @@ export default function Articles({ onSelectArticle }) {
                             fontFamily: DISPLAY_FONT,
                             fontSize: '1.05rem',
                             fontWeight: '700',
-                            color: '#0f172a',
+                            color: '#17291A',
                             lineHeight: 1.35,
                             marginBottom: '8px',
                             display: '-webkit-box',
@@ -492,7 +511,7 @@ export default function Articles({ onSelectArticle }) {
                         <p
                           style={{
                             fontSize: '0.875rem',
-                            color: '#64748b',
+                            color: '#76877A',
                             lineHeight: 1.6,
                             marginBottom: '16px',
                             flex: 1,
@@ -509,7 +528,7 @@ export default function Articles({ onSelectArticle }) {
                           style={{
                             marginTop: 'auto',
                             paddingTop: '14px',
-                            borderTop: '1px solid #f1f5f9',
+                            borderTop: '1px solid #EFF2EE',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
@@ -519,7 +538,7 @@ export default function Articles({ onSelectArticle }) {
                             style={{
                               fontSize: '0.82rem',
                               fontWeight: '700',
-                              color: '#16a34a',
+                              color: '#2E7D32',
                               display: 'flex',
                               alignItems: 'center',
                               gap: '6px',
@@ -527,7 +546,7 @@ export default function Articles({ onSelectArticle }) {
                           >
                             Baca Artikel <ArrowRight size={14} />
                           </span>
-                          <BookOpen size={15} color="#94a3b8" />
+                          <BookOpen size={15} color="#9AAB9D" />
                         </div>
                       </div>
                     </Card>
@@ -539,9 +558,9 @@ export default function Articles({ onSelectArticle }) {
                     marginTop: '24px',
                     padding: '24px',
                     backgroundColor: '#ffffff',
-                    border: '1px dashed #bbf7d0',
+                    border: '1px dashed #CFE3CF',
                     borderRadius: '12px',
-                    color: '#64748b',
+                    color: '#76877A',
                     fontSize: '0.9rem',
                     textAlign: 'center',
                   }}

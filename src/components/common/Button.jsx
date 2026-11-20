@@ -36,37 +36,37 @@ export default function Button({
 
   const variants = {
     primary: {
-      backgroundColor: '#16a34a',
+      backgroundColor: '#2E7D32',
       color: '#ffffff',
-      boxShadow: '0 2px 4px rgba(22, 163, 74, 0.2)',
+      boxShadow: '0 2px 4px rgba(46, 125, 50, 0.2)',
     },
     secondary: {
-      backgroundColor: '#f0fdf4',
-      color: '#15803d',
-      borderColor: '#bbf7d0',
+      backgroundColor: '#F3F5F2',
+      color: '#256E2B',
+      borderColor: '#CFE3CF',
     },
     coin: {
-      backgroundColor: '#f59e0b',
+      backgroundColor: '#F9A825',
       color: '#ffffff',
-      boxShadow: '0 2px 4px rgba(245, 158, 11, 0.25)',
+      boxShadow: '0 2px 4px rgba(249, 168, 37, 0.25)',
     },
     danger: {
-      backgroundColor: '#ef4444',
+      backgroundColor: '#C0392B',
       color: '#ffffff',
-      boxShadow: '0 2px 4px rgba(239, 68, 68, 0.2)',
+      boxShadow: '0 2px 4px rgba(192, 57, 43, 0.2)',
     },
     outline: {
       backgroundColor: 'transparent',
-      color: '#16a34a',
-      borderColor: '#16a34a',
+      color: '#2E7D32',
+      borderColor: '#2E7D32',
     },
     ghost: {
       backgroundColor: 'transparent',
-      color: '#475569',
+      color: '#5C6B5F',
     },
     white: {
       backgroundColor: '#ffffff',
-      color: '#16a34a',
+      color: '#2E7D32',
       boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
     },
   };

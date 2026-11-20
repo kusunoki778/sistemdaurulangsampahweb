@@ -6,11 +6,11 @@ import { useAuth } from '../hooks/useAuth';
 /**
  * Halaman login admin CMS (route: /admin | /admin/login).
  *
- * Area member di web sudah dihapus sesuai sprint.md — member dilayani
+ * Area member di web sudah dihapus sesuai sprint.md, member dilayani
  * penuh oleh Aplikasi Mobile Livora (Flutter). Tombol "Unduh Aplikasi"
  * tersedia di Navbar, Footer, Beranda, dan Tentang.
  */
-export default function Login({ onNavigate, showToast }) {
+export default function Login({ onNavigate, showToast, showSuccess }) {
   const { user, isAdmin, loading: authLoading } = useAuth();
 
   // Sudah masuk sebagai admin -> langsung arahkan ke panel CMS.
@@ -33,7 +33,11 @@ export default function Login({ onNavigate, showToast }) {
       return;
     }
 
-    if (showToast) {
+    // Login admin sukses -> pop-up sambutan (tetap dirender karena hidup
+    // di App, bukan di halaman ini), lalu masuk ke panel CMS.
+    if (showSuccess) {
+      showSuccess('Selamat Datang, Admin Livora!', 'Sesi administrator berhasil dibuat.');
+    } else if (showToast) {
       showToast('Selamat datang kembali, Admin Livora!', 'success');
     }
     onNavigate('admin');
@@ -43,8 +47,8 @@ export default function Login({ onNavigate, showToast }) {
   return (
     <div
       style={{
-        backgroundColor: '#f0fdf4',
-        minHeight: '85vh',
+        backgroundColor: '#F3F5F2',
+        minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -61,8 +65,8 @@ export default function Login({ onNavigate, showToast }) {
               width: '46px',
               height: '46px',
               borderRadius: '13px',
-              backgroundColor: '#14532d',
-              color: '#dcfce7',
+              backgroundColor: '#1E4B21',
+              color: '#EBF3EB',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -82,9 +86,9 @@ export default function Login({ onNavigate, showToast }) {
             fontWeight: 800,
             textTransform: 'uppercase',
             letterSpacing: '1.2px',
-            color: '#15803d',
-            backgroundColor: '#f0fdf4',
-            border: '1px solid #bbf7d0',
+            color: '#256E2B',
+            backgroundColor: '#F3F5F2',
+            border: '1px solid #CFE3CF',
             padding: '5px 12px',
             borderRadius: '999px',
           }}
@@ -96,7 +100,7 @@ export default function Login({ onNavigate, showToast }) {
           style={{
             fontSize: '1.55rem',
             fontWeight: '800',
-            color: '#0f172a',
+            color: '#17291A',
             marginTop: '14px',
             letterSpacing: '-0.4px',
           }}
@@ -106,7 +110,7 @@ export default function Login({ onNavigate, showToast }) {
         <p
           style={{
             fontSize: '0.88rem',
-            color: '#64748b',
+            color: '#76877A',
             marginTop: '8px',
             lineHeight: 1.6,
           }}
@@ -123,16 +127,16 @@ export default function Login({ onNavigate, showToast }) {
             gap: '9px',
             marginTop: '18px',
             padding: '11px 14px',
-            backgroundColor: '#f0fdf4',
-            border: '1px solid #dcfce7',
+            backgroundColor: '#F3F5F2',
+            border: '1px solid #EBF3EB',
             borderRadius: '10px',
             textAlign: 'left',
           }}
         >
-          <span style={{ color: '#16a34a', marginTop: '1px', flexShrink: 0 }}>
+          <span style={{ color: '#2E7D32', marginTop: '1px', flexShrink: 0 }}>
             <ShieldCheck size={15} />
           </span>
-          <span style={{ fontSize: '0.78rem', color: '#15803d', lineHeight: 1.55 }}>
+          <span style={{ fontSize: '0.78rem', color: '#256E2B', lineHeight: 1.55 }}>
             Sesi admin memakai token keamanan, dan seluruh tindakan pada panel ini
             tercatat di sistem.
           </span>
@@ -151,7 +155,7 @@ export default function Login({ onNavigate, showToast }) {
       <p
         style={{
           fontSize: '0.74rem',
-          color: '#94a3b8',
+          color: '#9AAB9D',
           textAlign: 'center',
           lineHeight: 1.6,
         }}

@@ -19,10 +19,10 @@ import {
   Bell,
   Scale,
   UserCog,
-  Wallet,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { getAdminStatsApi } from '../../api/admin';
+import Modal from '../common/Modal';
 
 /**
  * Layout area admin (semua route /admin/*).
@@ -42,14 +42,14 @@ const MENU = [
   {
     type: 'link',
     to: '/admin/verifikasi/setor',
-    label: 'Tukar Sampah',
+    label: 'Verifikasi Setor Sampah',
     icon: Recycle,
     countKey: 'pending_setor',
   },
   {
     type: 'link',
     to: '/admin/verifikasi/reward',
-    label: 'Tukar Reward',
+    label: 'Verifikasi Tukar Reward',
     icon: Gift,
     countKey: 'pending_reward',
   },
@@ -61,7 +61,6 @@ const MENU = [
   { type: 'link', to: '/admin/master/kategori', label: 'Kategori Sampah', icon: Folder },
   { type: 'link', to: '/admin/master/jenis', label: 'Jenis Sampah', icon: Layers },
   { type: 'link', to: '/admin/master/nilai-tukar', label: 'Nilai Tukar Koin', icon: Scale },
-  { type: 'link', to: '/admin/master/top-up', label: 'Top Up Koin', icon: Wallet },
   { type: 'link', to: '/admin/master/reward', label: 'Katalog Reward', icon: Package },
   { type: 'group', label: 'Komunikasi & Sistem' },
   {
@@ -75,23 +74,8 @@ const MENU = [
   { type: 'link', to: '/admin/profil', label: 'Profil Admin', icon: UserCog },
 ];
 
-/** Judul breadcrumb per rute CMS. */
-const BREADCRUMBS = {
-  '/admin/dashboard': 'Konsol Utama',
-  '/admin/verifikasi/setor': 'Verifikasi Tukar Sampah',
-  '/admin/verifikasi/reward': 'Verifikasi Tukar Reward',
-  '/admin/artikel': 'Manajemen Artikel',
-  '/admin/pesan': 'Pesan Kontak',
-  '/admin/master/kategori': 'Master Kategori Sampah',
-  '/admin/master/jenis': 'Master Jenis Sampah',
-  '/admin/master/nilai-tukar': 'Nilai Tukar Koin',
-  '/admin/master/top-up': 'Top Up Koin',
-  '/admin/master/reward': 'Katalog Reward',
-  '/admin/gamifikasi/kuis': 'Kuis Harian',
-  '/admin/gamifikasi/misi': 'Misi Member',
-  '/admin/pengguna': 'Pengguna / Member',
-  '/admin/profil': 'Profil Admin',
-};
+/** Label singkat untuk identitas CMS di topbar. */
+const CMS_NAME = 'Livora CMS';
 
 export default function AdminLayout() {
   const { user, isAdmin, logout } = useAuth();
@@ -100,6 +84,7 @@ export default function AdminLayout() {
 
   const [counts, setCounts] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
 
   const loadCounts = () =>
     getAdminStatsApi()
@@ -126,6 +111,7 @@ export default function AdminLayout() {
   const handleLogout = () => {
     // Logout selektif: hanya sesi admin yang dihapus (AuthContext).
     // Sesi member (kalau ada) tetap utuh.
+    setLogoutOpen(false);
     logout();
     navigate('/admin/login');
   };
@@ -133,7 +119,7 @@ export default function AdminLayout() {
   const totalPending =
     (counts?.pending_setor ?? 0) + (counts?.pending_reward ?? 0) + (counts?.pesan_belum_dibaca ?? 0);
 
-  const breadcrumbTitle = BREADCRUMBS[location.pathname] || 'Panel Admin';
+  // Judul halaman ditampilkan di konten, bukan di topbar.
 
   return (
     <div
@@ -141,18 +127,16 @@ export default function AdminLayout() {
         display: 'flex',
         flexDirection: 'column',
         minHeight: '100vh',
-        backgroundColor: '#f0fdf4',
+        backgroundColor: '#F3F5F2',
       }}
     >
       {/* ---------------- Topbar admin ---------------- */}
+      {/* Header IKUT scroll (tidak sticky/nyangkut) sesuai feedback admin. */}
       <header
         style={{
-          position: 'sticky',
-          top: 0,
-          zIndex: 100,
           backgroundColor: '#ffffff',
-          borderBottom: '1px solid #e2e8f0',
-          boxShadow: '0 2px 10px rgba(20, 83, 45, 0.06)',
+          borderBottom: '1px solid #E4EAE3',
+          boxShadow: '0 2px 10px rgba(23, 41, 26, 0.06)',
         }}
       >
         <div
@@ -165,7 +149,7 @@ export default function AdminLayout() {
             height: '64px',
           }}
         >
-          {/* Kiri: tombol menu (mobile) + breadcrumb + status operasi */}
+          {/* Kiri: tombol menu (mobile) + identitas CMS. Judul halaman ada di konten. */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
             {isAdmin && (
               <button
@@ -178,59 +162,23 @@ export default function AdminLayout() {
               </button>
             )}
 
-            <nav
-              aria-label="Breadcrumb admin"
+            <Link
+              to="/admin/dashboard"
+              aria-label="Livora CMS, buka dashboard"
               style={{
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px',
-                fontSize: '0.88rem',
-                fontWeight: 700,
-                color: '#0f172a',
                 minWidth: 0,
+                color: '#1E4B21',
+                fontSize: '0.92rem',
+                fontWeight: 800,
+                letterSpacing: '-0.2px',
+                textDecoration: 'none',
+                whiteSpace: 'nowrap',
               }}
             >
-              <span style={{ color: '#64748b', fontWeight: 700 }}>Livora Admin</span>
-              <span style={{ color: '#94a3b8' }}>/</span>
-              <span
-                style={{
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {isAdmin ? breadcrumbTitle : 'Masuk'}
-              </span>
-            </nav>
-
-            {isAdmin && (
-              <span
-                className="md-hidden"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '7px',
-                  fontSize: '0.76rem',
-                  fontWeight: 700,
-                  color: '#15803d',
-                  backgroundColor: '#f0fdf4',
-                  border: '1px solid #bbf7d0',
-                  padding: '6px 12px',
-                  borderRadius: '999px',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <span
-                  style={{
-                    width: '7px',
-                    height: '7px',
-                    borderRadius: '999px',
-                    backgroundColor: '#16a34a',
-                  }}
-                />
-                Titik Kumpul Terpusat
-              </span>
-            )}
+              {CMS_NAME}
+            </Link>
           </div>
 
           {/* Kanan: lonceng antrean + sesi admin + Keluar */}
@@ -253,9 +201,9 @@ export default function AdminLayout() {
                     width: '38px',
                     height: '38px',
                     borderRadius: '10px',
-                    border: '1px solid #e2e8f0',
+                    border: '1px solid #E4EAE3',
                     backgroundColor: '#ffffff',
-                    color: '#334155',
+                    color: '#3C4A3E',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -264,26 +212,40 @@ export default function AdminLayout() {
                 >
                   <Bell size={17} />
                   {totalPending > 0 && (
-                    <span
-                      style={{
-                        position: 'absolute',
-                        top: '-5px',
-                        right: '-5px',
-                        minWidth: '17px',
-                        height: '17px',
-                        padding: '0 4px',
-                        borderRadius: '999px',
-                        backgroundColor: '#dc2626',
-                        color: '#ffffff',
-                        fontSize: '0.65rem',
-                        fontWeight: 800,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      {totalPending}
-                    </span>
+                    <>
+                      {/* Cincin larik berdenyut: tanda ada tugas tertunda */}
+                      <span
+                        className="lonceng-denting"
+                        style={{
+                          position: 'absolute',
+                          inset: '-3px',
+                          borderRadius: '12px',
+                          border: '2px solid rgba(192, 57, 43, 0.55)',
+                          animation: 'loncengDenting 2s ease-out infinite',
+                          pointerEvents: 'none',
+                        }}
+                      />
+                      <span
+                        style={{
+                          position: 'absolute',
+                          top: '-5px',
+                          right: '-5px',
+                          minWidth: '17px',
+                          height: '17px',
+                          padding: '0 4px',
+                          borderRadius: '999px',
+                          backgroundColor: '#C0392B',
+                          color: '#ffffff',
+                          fontSize: '0.65rem',
+                          fontWeight: 800,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        {totalPending}
+                      </span>
+                    </>
                   )}
                 </button>
 
@@ -294,7 +256,7 @@ export default function AdminLayout() {
                     alignItems: 'center',
                     gap: '9px',
                     fontSize: '0.82rem',
-                    color: '#334155',
+                    color: '#3C4A3E',
                   }}
                 >
                   <span
@@ -302,8 +264,8 @@ export default function AdminLayout() {
                       width: '34px',
                       height: '34px',
                       borderRadius: '999px',
-                      backgroundColor: '#14532d',
-                      color: '#dcfce7',
+                      backgroundColor: '#1E4B21',
+                      color: '#EBF3EB',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -319,26 +281,26 @@ export default function AdminLayout() {
                       .toUpperCase()}
                   </span>
                   <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.25 }}>
-                    <strong style={{ fontWeight: 700, color: '#0f172a' }}>
+                    <strong style={{ fontWeight: 700, color: '#17291A' }}>
                       {user?.name || 'Administrator'}
                     </strong>
-                    <span style={{ fontSize: '0.72rem', color: '#64748b' }}>Admin</span>
+                    <span style={{ fontSize: '0.72rem', color: '#76877A' }}>Admin</span>
                   </span>
                 </span>
 
                 <button
                   type="button"
                   className="admin-topbar-btn"
-                  onClick={handleLogout}
+                  onClick={() => setLogoutOpen(true)}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
                     gap: '7px',
                     fontSize: '0.82rem',
                     fontWeight: 700,
-                    color: '#b91c1c',
+                    color: '#A93226',
                     backgroundColor: '#ffffff',
-                    border: '1px solid #fecaca',
+                    border: '1px solid #F3D3CE',
                     padding: '8px 15px',
                     borderRadius: '999px',
                     cursor: 'pointer',
@@ -379,8 +341,8 @@ export default function AdminLayout() {
                     width: '36px',
                     height: '36px',
                     borderRadius: '10px',
-                    backgroundColor: '#dcfce7',
-                    color: '#14532d',
+                    backgroundColor: '#EBF3EB',
+                    color: '#1E4B21',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -404,7 +366,7 @@ export default function AdminLayout() {
                     style={{
                       fontSize: '0.64rem',
                       fontWeight: 800,
-                      color: '#a7f3d0',
+                      color: '#A9CBA9',
                       textTransform: 'uppercase',
                       letterSpacing: '1px',
                     }}
@@ -456,14 +418,14 @@ export default function AdminLayout() {
                 style={{
                   marginTop: '26px',
                   paddingTop: '16px',
-                  borderTop: '1px solid #166534',
+                  borderTop: '1px solid #256E2B',
                   fontSize: '0.72rem',
-                  color: '#86efac',
+                  color: '#A9CBA9',
                   lineHeight: 1.7,
                 }}
               >
-                <div style={{ fontWeight: '700', color: '#dcfce7' }}>Livora CMS</div>
-                Bank sampah offline — satu titik kumpul
+                <div style={{ fontWeight: '700', color: '#EBF3EB' }}>Livora CMS</div>
+                Bank sampah offline, satu titik kumpul
                 <br />
                 yang dikelola admin.
               </div>
@@ -494,7 +456,7 @@ export default function AdminLayout() {
 
           <footer
             style={{
-              borderTop: '1px solid #e2e8f0',
+              borderTop: '1px solid #E4EAE3',
               backgroundColor: '#ffffff',
               padding: '16px 0',
             }}
@@ -508,15 +470,65 @@ export default function AdminLayout() {
                 flexWrap: 'wrap',
                 gap: '8px',
                 fontSize: '0.78rem',
-                color: '#94a3b8',
+                color: '#9AAB9D',
               }}
             >
-              <span>Hak Cipta 2026 Livora — Panel Administrator CMS</span>
+              <span>Hak Cipta 2026 Livora, Panel Administrator CMS</span>
               <span>Bank Sampah Offline · Daur Ulang Digital</span>
             </div>
           </footer>
         </div>
       </div>
+
+      {/* Konfirmasi keluar: cegah logout tidak sengaja saat mengelola data. */}
+      <Modal
+        isOpen={logoutOpen}
+        onClose={() => setLogoutOpen(false)}
+        title="Keluar dari CMS?"
+        subtitle="Sesi admin di perangkat ini akan berakhir."
+        maxWidth="430px"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setLogoutOpen(false)}
+              style={{
+                padding: '9px 18px',
+                borderRadius: '999px',
+                border: '1px solid #E4EAE3',
+                backgroundColor: '#ffffff',
+                color: '#4A5D4D',
+                fontSize: '0.84rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              style={{
+                padding: '9px 18px',
+                borderRadius: '999px',
+                border: 'none',
+                backgroundColor: '#A93226',
+                color: '#ffffff',
+                fontSize: '0.84rem',
+                fontWeight: 800,
+                cursor: 'pointer',
+              }}
+            >
+              Ya, keluar
+            </button>
+          </>
+        }
+      >
+        <p style={{ fontSize: '0.9rem', color: '#4A5D4D', lineHeight: 1.7, margin: 0 }}>
+          Kamu perlu masuk kembali dengan akun admin untuk mengelola Livora.
+          Pastikan semua perubahan sudah tersimpan sebelum keluar.
+        </p>
+      </Modal>
     </div>
   );
 }

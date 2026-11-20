@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 export default function Modal({
@@ -28,7 +29,10 @@ export default function Modal({
 
   if (!isOpen) return null;
 
-  return (
+  // Portal ke document.body: modal diangkat keluar dari DOM halaman sehingga
+  // position:fixed selalu mengacu viewport, tidak ikut "nyangkut" bila
+  // leluhur punya transform/filter/contain (bug modal QR nyangkut bawah).
+  return createPortal(
     <div
       style={{
         position: 'fixed',
@@ -38,7 +42,7 @@ export default function Modal({
         alignItems: 'center',
         justifyContent: 'center',
         padding: '16px',
-        backgroundColor: 'rgba(15, 23, 42, 0.65)',
+        backgroundColor: 'rgba(23, 41, 26, 0.65)',
         backdropFilter: 'blur(4px)',
         animation: 'fadeIn 0.2s ease-out',
       }}
@@ -65,16 +69,16 @@ export default function Modal({
         <div
           style={{
             padding: '20px 24px',
-            borderBottom: '1px solid #f1f5f9',
+            borderBottom: '1px solid #EFF2EE',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
           }}
         >
           <div>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#0f172a' }}>{title}</h3>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#17291A' }}>{title}</h3>
             {subtitle && (
-              <p style={{ fontSize: '0.875rem', color: '#64748b', marginTop: '2px' }}>{subtitle}</p>
+              <p style={{ fontSize: '0.875rem', color: '#76877A', marginTop: '2px' }}>{subtitle}</p>
             )}
           </div>
           <button
@@ -82,8 +86,8 @@ export default function Modal({
             style={{
               padding: '6px',
               borderRadius: '8px',
-              backgroundColor: '#f1f5f9',
-              color: '#64748b',
+              backgroundColor: '#EFF2EE',
+              color: '#76877A',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -91,8 +95,8 @@ export default function Modal({
               cursor: 'pointer',
               transition: 'background-color 0.2s',
             }}
-            onMouseOver={(e) => (e.currentTarget.style.backgroundColor = '#e2e8f0')}
-            onMouseOut={(e) => (e.currentTarget.style.backgroundColor = '#f1f5f9')}
+            onMouseOver={(e) => (e.currentTarget.style.backgroundColor = '#E4EAE3')}
+            onMouseOut={(e) => (e.currentTarget.style.backgroundColor = '#EFF2EE')}
             aria-label="Tutup"
           >
             <X size={20} />
@@ -115,8 +119,8 @@ export default function Modal({
           <div
             style={{
               padding: '16px 24px',
-              borderTop: '1px solid #f1f5f9',
-              backgroundColor: '#f8fafc',
+              borderTop: '1px solid #EFF2EE',
+              backgroundColor: '#F3F5F2',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'flex-end',
@@ -127,6 +131,7 @@ export default function Modal({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

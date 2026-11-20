@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     // Buka Vite ke jaringan lokal (LAN) supaya halaman bisa dibuka dari
-    // HP yang satu WiFi dengan PC saat demo — tanpa hosting.
+    // HP yang satu WiFi dengan PC saat demo, tanpa hosting.
     host: true,
     // Request /api diteruskan ke backend Laravel di mesin ini, sehingga
     // client.js cukup memakai path relatif '/api' (aman dari device mana pun).

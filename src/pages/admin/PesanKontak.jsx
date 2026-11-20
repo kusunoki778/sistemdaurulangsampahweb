@@ -1,17 +1,18 @@
 import { useState, useEffect } from 'react';
-import { Eye, Trash2, RefreshCw } from 'lucide-react';
+import { Eye, Trash2, RefreshCw, Inbox } from 'lucide-react';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
+import DataTable from '../../components/admin/DataTable';
 import { formatDate } from '../../utils/helpers';
 import { getAdminPesanApi, markPesanReadApi, deletePesanApi } from '../../api/admin';
 import { useConfirm } from '../../hooks/useConfirm';
 import AdminPageHeader from './AdminPageHeader';
 
 /**
- * Pesan Kontak dari pengunjung (form kontak halaman publik) — /admin/pesan
+ * Pesan Kontak dari pengunjung (form kontak halaman publik), /admin/pesan
  */
-export default function PesanKontak({ showToast }) {
+export default function PesanKontak({ showToast, showSuccess }) {
   const confirm = useConfirm();
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -68,7 +69,8 @@ export default function PesanKontak({ showToast }) {
     ) {
       try {
         await deletePesanApi(id);
-        if (showToast) showToast('Pesan berhasil dihapus.', 'success');
+        // Aksi mayor: tampilkan pop-up sukses alih-alih toast
+        if (showSuccess) showSuccess('Berhasil Dihapus', 'Pesan berhasil dihapus.');
         setMessages((prev) => prev.filter((m) => m.id !== id));
         if (selectedMessage?.id === id) setSelectedMessage(null);
         window.dispatchEvent(new Event('livora:stats-changed'));
@@ -78,8 +80,99 @@ export default function PesanKontak({ showToast }) {
     }
   };
 
+  // Kolom tabel baku: pengirim, subjek + pesan ringkas, waktu, status, dan aksi baris.
+  const columns = [
+    {
+      key: 'nama',
+      label: 'Pengirim',
+      minWidth: '200px',
+      render: (msg) => (
+        <div>
+          <div style={{ fontWeight: '700', color: '#17291A' }}>{msg.nama}</div>
+          <div style={{ fontSize: '0.78rem', color: '#76877A' }}>
+            {msg.email} • {msg.telepon}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'subjek',
+      label: 'Subjek & Pesan',
+      minWidth: '280px',
+      render: (msg) => (
+        <div>
+          <div
+            style={{
+              fontWeight: '600',
+              color: '#3C4A3E',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              maxWidth: '300px',
+            }}
+          >
+            {msg.subjek}
+          </div>
+          <div
+            style={{
+              fontSize: '0.8rem',
+              color: '#9AAB9D',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              maxWidth: '300px',
+            }}
+          >
+            {msg.pesan}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'tanggal_kirim',
+      label: 'Waktu',
+      nowrap: true,
+      render: (msg) => (
+        <span style={{ color: '#76877A', fontSize: '0.85rem' }}>
+          {formatDate(msg.tanggal_kirim || msg.created_at)}
+        </span>
+      ),
+    },
+    {
+      key: 'status_baca',
+      label: 'Status',
+      nowrap: true,
+      render: (msg) => (
+        <Badge variant={msg.status_baca === 'Belum Dibaca' ? 'danger' : 'gray'} size="sm">
+          {msg.status_baca}
+        </Badge>
+      ),
+    },
+    {
+      key: 'aksi',
+      label: 'Aksi',
+      align: 'right',
+      nowrap: true,
+      render: (msg) => (
+        <div style={{ display: 'inline-flex', gap: '8px' }}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => handleViewMessage(msg)}
+            leftIcon={<Eye size={14} />}
+          >
+            Baca
+          </Button>
+          <Button size="sm" variant="danger" onClick={() => handleDeleteMessage(msg.id)}>
+            <Trash2 size={14} />
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
   return (
-    <div style={{ backgroundColor: '#f0fdf4', minHeight: '85vh', paddingBottom: '80px' }}>
+    <div style={{ backgroundColor: '#F3F5F2', minHeight: '85vh', paddingBottom: '80px' }}>
       <AdminPageHeader
         badges={[{ text: 'Kotak Masuk', variant: 'blue' }]}
         title="Pesan Kontak Pengunjung"
@@ -98,146 +191,22 @@ export default function PesanKontak({ showToast }) {
 
       <div className="container" style={{ marginTop: '28px' }}>
         <div style={{ marginBottom: '20px' }}>
-          <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#0f172a' }}>
+          <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#17291A' }}>
             Pesan Masuk dari Pengunjung
           </h3>
-          <p style={{ fontSize: '0.85rem', color: '#64748b' }}>
+          <p style={{ fontSize: '0.85rem', color: '#76877A' }}>
             Klik &quot;Baca&quot; untuk melihat isi pesan (otomatis ditandai sudah dibaca).
           </p>
         </div>
 
-        {loading ? (
-          <div style={{ textAlign: 'center', padding: '40px 0', color: '#64748b' }}>
-            Memuat pesan...
-          </div>
-        ) : messages.length === 0 ? (
-          <div
-            style={{
-              textAlign: 'center',
-              padding: '40px',
-              backgroundColor: '#ffffff',
-              borderRadius: '16px',
-              border: '1px solid #e2e8f0',
-            }}
-          >
-            Belum ada pesan kontak masuk.
-          </div>
-        ) : (
-          <div
-            style={{
-              backgroundColor: '#ffffff',
-              borderRadius: '16px',
-              border: '1px solid #e2e8f0',
-              overflowX: 'auto',
-            }}
-          >
-            <table
-              style={{
-                width: '100%',
-                borderCollapse: 'collapse',
-                textAlign: 'left',
-                fontSize: '0.9rem',
-              }}
-            >
-              <thead>
-                <tr
-                  style={{
-                    backgroundColor: '#f8fafc',
-                    borderBottom: '1px solid #e2e8f0',
-                    color: '#64748b',
-                    fontSize: '0.8rem',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  <th style={{ padding: '14px 20px' }}>Pengirim</th>
-                  <th style={{ padding: '14px 16px' }}>Subjek</th>
-                  <th style={{ padding: '14px 16px' }}>Tanggal</th>
-                  <th style={{ padding: '14px 16px' }}>Status</th>
-                  <th style={{ padding: '14px 20px', textAlign: 'right' }}>Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {messages.map((msg) => (
-                  <tr
-                    key={msg.id}
-                    style={{
-                      borderBottom: '1px solid #f1f5f9',
-                      backgroundColor:
-                        msg.status_baca === 'Belum Dibaca' ? '#f0fdf4' : '#ffffff',
-                    }}
-                  >
-                    <td style={{ padding: '14px 20px' }}>
-                      <div style={{ fontWeight: '700', color: '#0f172a' }}>{msg.nama}</div>
-                      <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
-                        {msg.email} • {msg.telepon}
-                      </div>
-                    </td>
-                    <td style={{ padding: '14px 16px', maxWidth: '300px' }}>
-                      <div
-                        style={{
-                          fontWeight: '600',
-                          color: '#334155',
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        {msg.subjek}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: '0.8rem',
-                          color: '#94a3b8',
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        {msg.pesan}
-                      </div>
-                    </td>
-                    <td
-                      style={{
-                        padding: '14px 16px',
-                        color: '#64748b',
-                        fontSize: '0.85rem',
-                      }}
-                    >
-                      {formatDate(msg.tanggal_kirim || msg.created_at)}
-                    </td>
-                    <td style={{ padding: '14px 16px' }}>
-                      <Badge
-                        variant={msg.status_baca === 'Belum Dibaca' ? 'danger' : 'gray'}
-                        size="sm"
-                      >
-                        {msg.status_baca}
-                      </Badge>
-                    </td>
-                    <td style={{ padding: '14px 20px', textAlign: 'right' }}>
-                      <div style={{ display: 'inline-flex', gap: '8px' }}>
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => handleViewMessage(msg)}
-                          leftIcon={<Eye size={14} />}
-                        >
-                          Baca
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="danger"
-                          onClick={() => handleDeleteMessage(msg.id)}
-                        >
-                          <Trash2 size={14} />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <DataTable
+          columns={columns}
+          rows={messages}
+          loading={loading}
+          emptyIcon={<Inbox size={40} />}
+          emptyTitle="Belum ada pesan kontak masuk"
+          emptyMessage="Formulir kontak di halaman /kontak belum menerima pesan apa pun."
+        />
       </div>
 
       {/* Modal Detail Pesan */}
@@ -257,7 +226,7 @@ export default function PesanKontak({ showToast }) {
           <div>
             <div
               style={{
-                backgroundColor: '#f8fafc',
+                backgroundColor: '#F3F5F2',
                 padding: '14px',
                 borderRadius: '12px',
                 marginBottom: '16px',
@@ -283,7 +252,7 @@ export default function PesanKontak({ showToast }) {
               style={{
                 fontSize: '0.8rem',
                 fontWeight: '700',
-                color: '#64748b',
+                color: '#76877A',
                 textTransform: 'uppercase',
                 marginBottom: '6px',
               }}

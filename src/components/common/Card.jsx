@@ -13,7 +13,7 @@ export default function Card({
     backgroundColor: '#ffffff',
     borderRadius: '16px',
     padding: padding,
-    border: border ? '1px solid #e2e8f0' : 'none',
+    border: border ? '1px solid #E4EAE3' : 'none',
     boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05)',
     transition: 'transform 0.2s ease, box-shadow 0.2s ease',
     cursor: onClick ? 'pointer' : 'default',

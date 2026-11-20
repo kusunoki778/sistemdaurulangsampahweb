@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit3, Trash2, RefreshCw } from 'lucide-react';
+import { Plus, Edit3, Trash2, RefreshCw, Gift } from 'lucide-react';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import ImageField from '../../components/common/ImageField';
 import Input from '../../components/common/Input';
 import Modal from '../../components/common/Modal';
+import DataTable from '../../components/admin/DataTable';
 import { formatCoins } from '../../utils/helpers';
 import {
   getAdminKatalogRewardApi,
@@ -15,29 +16,14 @@ import {
 import { useConfirm } from '../../hooks/useConfirm';
 import AdminPageHeader from './AdminPageHeader';
 
-const WRAPPER = {
-  backgroundColor: '#ffffff',
-  borderRadius: '16px',
-  border: '1px solid #e2e8f0',
-  overflowX: 'auto',
-};
-const TABLE = { width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' };
-const HEAD_ROW = {
-  backgroundColor: '#f8fafc',
-  borderBottom: '1px solid #e2e8f0',
-  color: '#64748b',
-  fontSize: '0.8rem',
-  textTransform: 'uppercase',
-};
-
 const TIPE_LABEL = { barang: 'Barang', voucher: 'Voucher', saldo_digital: 'Saldo Digital' };
 const TIPE_VARIANT = { barang: 'blue', voucher: 'green', saldo_digital: 'coin' };
 
 /**
- * Master Data: Katalog Reward (CRUD) — /admin/master/reward
+ * Master Data: Katalog Reward (CRUD), /admin/master/reward
  * Item hadiah yang ditukar member dengan koin lewat Aplikasi Mobile Livora.
  */
-export default function MasterKatalogReward({ showToast }) {
+export default function MasterKatalogReward({ showToast, showSuccess }) {
   const confirm = useConfirm();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -125,10 +111,10 @@ export default function MasterKatalogReward({ showToast }) {
     try {
       if (editingId) {
         await updateKatalogRewardApi(editingId, payload);
-        if (showToast) showToast('Reward berhasil diperbarui!', 'success');
+        if (showSuccess) showSuccess('Berhasil Diperbarui', 'Reward berhasil diperbarui!');
       } else {
         await createKatalogRewardApi(payload);
-        if (showToast) showToast('Reward baru berhasil ditambahkan!', 'success');
+        if (showSuccess) showSuccess('Berhasil Ditambahkan', 'Reward baru berhasil ditambahkan!');
       }
       setModalOpen(false);
       loadData();
@@ -149,7 +135,7 @@ export default function MasterKatalogReward({ showToast }) {
     ) {
       try {
         await deleteKatalogRewardApi(id);
-        if (showToast) showToast('Reward berhasil dihapus.', 'success');
+        if (showSuccess) showSuccess('Berhasil Dihapus', 'Data tertulis kini tidak lagi tersedia di sistem.');
         loadData();
       } catch (err) {
         if (showToast) showToast(err.message || 'Gagal menghapus reward', 'error');
@@ -157,12 +143,135 @@ export default function MasterKatalogReward({ showToast }) {
     }
   };
 
+  const columns = [
+    {
+      key: 'nama_reward',
+      label: 'Reward',
+      minWidth: '240px',
+      render: (item) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          {/* Thumbnail reward: pakai gambar upload/URL, fallback ikon generik */}
+          {item.gambar ? (
+            <img
+              src={item.gambar}
+              alt={item.nama_reward}
+              style={{
+                width: '44px',
+                height: '44px',
+                borderRadius: '10px',
+                objectFit: 'cover',
+                flexShrink: 0,
+                border: '1px solid #E4EAE3',
+              }}
+            />
+          ) : (
+            <span
+              style={{
+                width: '44px',
+                height: '44px',
+                borderRadius: '10px',
+                backgroundColor: '#F3F5F2',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#9AAB9D',
+                flexShrink: 0,
+              }}
+            >
+              <Gift size={18} />
+            </span>
+          )}
+          <div style={{ minWidth: 0, maxWidth: '320px' }}>
+            <div style={{ fontWeight: '700', color: '#17291A' }}>{item.nama_reward}</div>
+            {item.deskripsi && (
+              <div
+                style={{
+                  fontSize: '0.78rem',
+                  color: '#9AAB9D',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                {item.deskripsi}
+              </div>
+            )}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'tipe',
+      label: 'Tipe',
+      width: '130px',
+      render: (item) => (
+        <Badge variant={TIPE_VARIANT[item.tipe] || 'blue'} size="sm">
+          {TIPE_LABEL[item.tipe] || item.tipe}
+        </Badge>
+      ),
+    },
+    {
+      key: 'koin_dibutuhkan',
+      label: 'Harga',
+      width: '130px',
+      align: 'right',
+      numeric: true,
+      nowrap: true,
+      render: (item) => (
+        <span style={{ fontWeight: '700', color: '#B26A00' }}>
+          {formatCoins(item.koin_dibutuhkan)} KOIN
+        </span>
+      ),
+    },
+    {
+      key: 'stok',
+      label: 'Stok',
+      width: '90px',
+      align: 'right',
+      numeric: true,
+      render: (item) => (
+        <span style={{ fontWeight: '700', color: '#17291A' }}>{item.stok}</span>
+      ),
+    },
+    {
+      key: 'status_aktif',
+      label: 'Status',
+      width: '110px',
+      render: (item) => (
+        <Badge variant={item.status_aktif ? 'green' : 'gray'} size="sm">
+          {item.status_aktif ? 'Aktif' : 'Nonaktif'}
+        </Badge>
+      ),
+    },
+    {
+      key: 'aksi',
+      label: 'Aksi',
+      width: '150px',
+      align: 'right',
+      render: (item) => (
+        <div style={{ display: 'inline-flex', gap: '8px' }}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => handleOpenEdit(item)}
+            leftIcon={<Edit3 size={14} />}
+          >
+            Edit
+          </Button>
+          <Button size="sm" variant="danger" onClick={() => handleDelete(item.id)}>
+            <Trash2 size={14} />
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
   return (
-    <div style={{ backgroundColor: '#f0fdf4', minHeight: '85vh', paddingBottom: '80px' }}>
+    <div style={{ backgroundColor: '#F3F5F2', minHeight: '85vh', paddingBottom: '80px' }}>
       <AdminPageHeader
         badges={[{ text: 'Master Data', variant: 'blue' }]}
         title="Katalog Reward"
-        subtitle="Item hadiah yang bisa ditukar member dengan koin: barang, voucher, atau saldo digital (simulasi payout)."
+        subtitle="Item hadiah yang bisa ditukar member dengan koin: barang, voucher, atau saldo digital."
         actions={
           <>
             <Button variant="secondary" size="sm" onClick={handleRefresh} leftIcon={<RefreshCw size={14} />}>
@@ -176,91 +285,17 @@ export default function MasterKatalogReward({ showToast }) {
       />
 
       <div className="container" style={{ marginTop: '28px' }}>
-        {loading ? (
-          <div style={{ textAlign: 'center', padding: '40px 0', color: '#64748b' }}>
-            Memuat katalog reward...
-          </div>
-        ) : items.length === 0 ? (
-          <div
-            style={{
-              textAlign: 'center',
-              padding: '40px',
-              backgroundColor: '#ffffff',
-              borderRadius: '16px',
-              border: '1px solid #e2e8f0',
-            }}
-          >
-            Katalog masih kosong. Klik &quot;Tambah Reward&quot; untuk mengisi hadiah pertama.
-          </div>
-        ) : (
-          <div style={WRAPPER}>
-            <table style={TABLE}>
-              <thead>
-                <tr style={HEAD_ROW}>
-                  <th style={{ padding: '14px 20px' }}>Reward</th>
-                  <th style={{ padding: '14px 16px' }}>Tipe</th>
-                  <th style={{ padding: '14px 16px' }}>Harga</th>
-                  <th style={{ padding: '14px 16px' }}>Stok</th>
-                  <th style={{ padding: '14px 16px' }}>Status</th>
-                  <th style={{ padding: '14px 20px', textAlign: 'right' }}>Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => (
-                  <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '14px 20px', maxWidth: '320px' }}>
-                      <div style={{ fontWeight: '700', color: '#0f172a' }}>{item.nama_reward}</div>
-                      {item.deskripsi && (
-                        <div
-                          style={{
-                            fontSize: '0.78rem',
-                            color: '#94a3b8',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
-                          {item.deskripsi}
-                        </div>
-                      )}
-                    </td>
-                    <td style={{ padding: '14px 16px' }}>
-                      <Badge variant={TIPE_VARIANT[item.tipe] || 'blue'} size="sm">
-                        {TIPE_LABEL[item.tipe] || item.tipe}
-                      </Badge>
-                    </td>
-                    <td style={{ padding: '14px 16px', fontWeight: '700', color: '#d97706' }}>
-                      {formatCoins(item.koin_dibutuhkan)} KOIN
-                    </td>
-                    <td style={{ padding: '14px 16px', fontWeight: '700', color: '#0f172a' }}>
-                      {item.stok}
-                    </td>
-                    <td style={{ padding: '14px 16px' }}>
-                      <Badge variant={item.status_aktif ? 'green' : 'gray'} size="sm">
-                        {item.status_aktif ? 'Aktif' : 'Nonaktif'}
-                      </Badge>
-                    </td>
-                    <td style={{ padding: '14px 20px', textAlign: 'right' }}>
-                      <div style={{ display: 'inline-flex', gap: '8px' }}>
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => handleOpenEdit(item)}
-                          leftIcon={<Edit3 size={14} />}
-                        >
-                          Edit
-                        </Button>
-                        <Button size="sm" variant="danger" onClick={() => handleDelete(item.id)}>
-                          <Trash2 size={14} />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <DataTable
+          columns={columns}
+          rows={items}
+          loading={loading}
+          maxHeight="560px"
+          emptyIcon={<Gift size={40} />}
+          emptyTitle="Katalog reward masih kosong"
+          emptyMessage='Klik "Tambah Reward" untuk mengisi hadiah pertama, lalu atur harga koin dan stoknya.'
+          onEmptyAction={handleOpenAdd}
+          emptyActionLabel="Tambah Reward"
+        />
       </div>
 
       <Modal
@@ -287,7 +322,6 @@ export default function MasterKatalogReward({ showToast }) {
               options={[
                 { value: 'barang', label: 'Barang' },
                 { value: 'voucher', label: 'Voucher' },
-                { value: 'saldo_digital', label: 'Saldo Digital' },
               ]}
               required
             />
@@ -333,7 +367,7 @@ export default function MasterKatalogReward({ showToast }) {
               value={form.nilai_rupiah}
               onChange={(e) => setForm({ ...form, nilai_rupiah: e.target.value })}
               placeholder="Contoh: 20000"
-              helperText="Nominal rupiah yang dicairkan (simulasi), tampil di struk payout."
+              helperText="Nominal rupiah yang dicairkan, tampil di struk pencairan."
             />
           )}
           <Input
@@ -342,7 +376,7 @@ export default function MasterKatalogReward({ showToast }) {
             rows={3}
             value={form.deskripsi}
             onChange={(e) => setForm({ ...form, deskripsi: e.target.value })}
-            placeholder="Contoh: Voucher digital dikirim ke nomor terdaftar (simulasi)"
+            placeholder="Contoh: Voucher digital dikirim ke nomor terdaftar"
           />
           <ImageField
             key={editingId ? `edit-${editingId}` : 'add'}

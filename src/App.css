@@ -56,12 +56,12 @@ main {
  * Topbar admin (AdminLayout) - hover tombol aksi
  * ------------------------------------------------------------------ */
 .admin-topbar-btn:hover {
-  background-color: #b91c1c !important;
+  background-color: #A93226 !important;
   color: #ffffff !important;
 }
 
 /* ------------------------------------------------------------------
- * Sidebar admin CMS (AdminLayout) — hijau tua identitas Livora
+ * Sidebar admin CMS (AdminLayout) - hijau tua identitas Livora
  * ------------------------------------------------------------------ */
 .admin-menu-btn {
   display: none;
@@ -70,12 +70,12 @@ main {
 .admin-sidebar {
   width: 250px;
   flex-shrink: 0;
-  background-color: #14532d;
-  border-right: 1px solid #166534;
+  background-color: #1E4B21;
+  border-right: 1px solid #256E2B;
   padding: 20px 14px;
   position: sticky;
-  top: 64px;
-  height: calc(100vh - 64px);
+  top: 0;
+  height: 100vh;
   overflow-y: auto;
 }
 
@@ -95,7 +95,7 @@ main {
   gap: 10px;
   padding: 10px 12px;
   border-radius: 10px;
-  color: #d1fae5;
+  color: #A9CBA9;
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
@@ -103,19 +103,19 @@ main {
 }
 
 .admin-menu-item:hover {
-  background-color: #166534;
+  background-color: #256E2B;
   color: #ffffff;
 }
 
 .admin-menu-item.active {
-  background-color: #dcfce7;
-  color: #14532d;
+  background-color: #EBF3EB;
+  color: #1E4B21;
   font-weight: 700;
 }
 
 .admin-menu-badge {
   margin-left: auto;
-  background-color: #f59e0b;
+  background-color: #F9A825;
   color: #ffffff;
   font-size: 0.7rem;
   font-weight: 800;
@@ -135,8 +135,8 @@ main {
     width: 38px;
     height: 38px;
     border-radius: 10px;
-    background-color: #166534;
-    color: #ecfdf5;
+    background-color: #1E4B21;
+    color: #EBF3EB;
     border: none;
   }
 
@@ -149,7 +149,7 @@ main {
     z-index: 95;
     transform: translateX(-100%);
     transition: transform 0.25s ease;
-    box-shadow: 0 10px 30px rgba(6, 78, 59, 0.45);
+    box-shadow: 0 10px 30px rgba(30, 75, 33, 0.45);
   }
 
   .admin-sidebar.is-open {
@@ -163,7 +163,7 @@ main {
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(6, 78, 59, 0.55);
+    background-color: rgba(30, 75, 33, 0.55);
     z-index: 94;
   }
 }
@@ -191,10 +191,10 @@ main {
   width: 100%;
   max-width: 440px;
   background-color: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #E4EAE3;
   border-radius: 20px;
   padding: 40px 36px 32px;
-  box-shadow: 0 24px 60px -44px rgba(20, 83, 45, 0.45);
+  box-shadow: 0 24px 60px -44px rgba(23, 41, 26, 0.45);
   text-align: center;
 }
 
@@ -203,7 +203,7 @@ main {
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #16a34a;
+  color: #2E7D32;
 }
 
 .admin-login-mono {
@@ -215,7 +215,7 @@ main {
 .admin-login-note {
   margin-top: 18px;
   font-size: 0.78rem;
-  color: #94a3b8;
+  color: #9AAB9D;
   text-align: center;
   line-height: 1.5;
 }
@@ -228,16 +228,16 @@ main {
   display: grid;
   grid-template-columns: minmax(260px, 44%) 1fr;
   background-color: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #E4EAE3;
   border-radius: 16px;
   overflow: hidden;
   min-height: 540px;
-  box-shadow: 0 24px 60px -50px rgba(15, 23, 42, 0.5);
+  box-shadow: 0 24px 60px -50px rgba(23, 41, 26, 0.5);
 }
 
 .member-login-side {
   position: relative;
-  background-color: #16a34a;
+  background-color: #2E7D32;
   color: #ffffff;
   padding: 44px 40px;
   display: flex;
@@ -246,7 +246,7 @@ main {
   gap: 40px;
 }
 
-/* Garis grid halus di atas bidang hijau solid — tanpa gradasi */
+/* Garis grid halus di atas bidang hijau solid - tanpa gradasi */
 .member-login-side::before {
   content: '';
   position: absolute;
@@ -318,7 +318,7 @@ main {
   grid-template-columns: 1fr 1fr;
   gap: 4px;
   padding: 4px;
-  background-color: #f1f5f9;
+  background-color: #EFF2EE;
   border-radius: 12px;
   margin-bottom: 20px;
 }
@@ -328,7 +328,7 @@ main {
   border: none;
   border-radius: 9px;
   background-color: transparent;
-  color: #64748b;
+  color: #76877A;
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
@@ -336,17 +336,17 @@ main {
 }
 
 .auth-tab button:hover {
-  color: #0f172a;
+  color: #17291A;
 }
 
 .auth-tab button.auth-tab-active {
   background-color: #ffffff;
-  color: #15803d;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+  color: #256E2B;
+  box-shadow: 0 1px 3px rgba(23, 41, 26, 0.12);
 }
 
 .auth-tab button:focus-visible {
-  outline: 2px solid #16a34a;
+  outline: 2px solid #2E7D32;
   outline-offset: 1px;
 }
 
@@ -358,6 +358,125 @@ main {
 /* ------------------------------------------------------------------
  * CMS: transisi halus konten, hover kartu & baris aksi
  * ------------------------------------------------------------------ */
+@keyframes denyutSkeleton {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * CMS: pop-up sukses pasca aksi (SuccessPopup) - pop/konfeti Livora
+ * ------------------------------------------------------------------ */
+@keyframes popupBackdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes popupPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.82) translateY(14px);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.03) translateY(0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes lingkaranPop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+
+  70% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes checkDraw {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes konfetiBurst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg) scale(0.5);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) rotate(var(--rz)) scale(1);
+  }
+}
+
+@keyframes popupTimer {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
+
+/* Hormati preferensi gerak minim: pop-up tampil tanpa animasi */
+@media (prefers-reduced-motion: reduce) {
+  .popup-tanpa-gerak,
+  .popup-tanpa-gerak * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Lonceng antrean admin: cincin merah berdenyut saat ada tugas tertunda */
+@keyframes loncengDenting {
+  0% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lonceng-denting {
+    animation: none !important;
+  }
+}
+
 .admin-content {
   animation: adminFadeUp 0.3s ease both;
 }
@@ -384,13 +503,13 @@ main {
 
 .admin-stat-card:hover {
   transform: translateY(-2px);
-  border-color: #bbf7d0;
-  box-shadow: 0 12px 24px -18px rgba(20, 83, 45, 0.45);
+  border-color: #CFE3CF;
+  box-shadow: 0 12px 24px -18px rgba(23, 41, 26, 0.45);
 }
 
 .admin-quick-row:hover {
   background-color: #ffffff !important;
-  border-color: #bbf7d0 !important;
+  border-color: #CFE3CF !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

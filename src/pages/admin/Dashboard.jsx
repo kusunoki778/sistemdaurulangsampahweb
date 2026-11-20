@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
+import KpiCard from '../../components/admin/KpiCard';
+import GrafikTren from '../../components/admin/GrafikTren';
 import { formatCoins, formatNumber } from '../../utils/helpers';
 import { getAdminStatsApi, getAdminKategoriApi } from '../../api/admin';
 import AdminPageHeader from './AdminPageHeader';
@@ -60,34 +62,51 @@ export default function Dashboard({ showToast }) {
     if (data && showToast) showToast('Statistik berhasil disegarkan.', 'success');
   };
 
+  // Deret tren dari backend (null aman saat pemuatan/backward compatible).
+  const trenHarian = stats?.tren?.harian;
+  const naikTurun = stats?.tren?.naik_turun ?? {};
+  const pilihKolom = (kolom) => (trenHarian ? trenHarian.map((h) => h[kolom] ?? 0) : undefined);
+
   const statCards = [
     {
-      label: 'Total Anggota',
-      color: '#0284c7',
+      label: 'Total Member',
+      warna: '#0369A1',
+      warnaLatar: '#EAF3FA',
       Icon: Users,
       value: stats ? formatNumber(stats.total_members) : '…',
       unit: 'user',
+      delta: trenHarian ? naikTurun.member ?? undefined : undefined,
+      spark: pilihKolom('member'),
     },
     {
       label: 'Sampah Terkumpul',
-      color: '#16a34a',
+      warna: '#2E7D32',
+      warnaLatar: '#EBF3EB',
       Icon: Recycle,
       value: stats ? formatNumber(stats.total_sampah_kg) : '…',
       unit: 'kg',
+      delta: trenHarian ? naikTurun.sampah_kg ?? undefined : undefined,
+      spark: pilihKolom('sampah_kg'),
     },
     {
       label: 'Minyak Terdaur',
-      color: '#d97706',
+      warna: '#3C4A3E',
+      warnaLatar: '#EFF2EE',
       Icon: Droplets,
       value: stats ? formatNumber(stats.total_minyak_liter) : '…',
       unit: 'liter',
+      delta: trenHarian ? naikTurun.minyak_liter ?? undefined : undefined,
+      spark: pilihKolom('minyak_liter'),
     },
     {
-      label: 'Koin Eco Beredar',
-      color: '#b91c1c',
+      label: 'Koin Beredar',
+      warna: '#B26A00',
+      warnaLatar: '#FFF2D2',
       Icon: Gift,
       value: stats ? formatCoins(stats.total_koin_beredar) : '…',
       unit: 'koin',
+      delta: trenHarian ? naikTurun.koin ?? undefined : undefined,
+      spark: pilihKolom('koin'),
     },
   ];
 
@@ -97,40 +116,41 @@ export default function Dashboard({ showToast }) {
       count: stats?.pending_setor ?? 0,
       to: '/admin/verifikasi/setor',
       icon: Recycle,
-      color: '#16a34a',
-      bg: '#dcfce7',
+      color: '#2E7D32',
+      bg: '#EBF3EB',
     },
     {
       label: 'Verifikasi Tukar Reward',
       count: stats?.pending_reward ?? 0,
       to: '/admin/verifikasi/reward',
       icon: Gift,
-      color: '#d97706',
-      bg: '#fef3c7',
+      color: '#B26A00',
+      bg: '#FFF2D2',
     },
     {
       label: 'Pesan Kontak Baru',
       count: stats?.pesan_belum_dibaca ?? 0,
       to: '/admin/pesan',
       icon: Mail,
-      color: '#b91c1c',
-      bg: '#fee2e2',
+      color: '#A93226',
+      bg: '#FBEDEC',
     },
   ];
 
   const maxJenis = Math.max(...kategoriList.map((k) => k.jenis_sampah_count ?? 0), 1);
 
   return (
-    <div style={{ backgroundColor: '#f0fdf4', minHeight: '85vh', paddingBottom: '80px' }}>
+    <div style={{ backgroundColor: '#F3F5F2', minHeight: '85vh', paddingBottom: '80px' }}>
       <AdminPageHeader
         title="Ringkasan CMS"
-        subtitle="Statistik live dari database Livora — angka antrean di bawah membuka langsung halaman verifikasinya."
+        subtitle="Statistik live dari database Livora, angka antrean di bawah membuka langsung halaman verifikasinya."
         actions={
           <Button
             variant="secondary"
             size="sm"
             onClick={handleRefresh}
             leftIcon={<RefreshCw size={14} />}
+            style={{ whiteSpace: 'nowrap' }}
           >
             Segarkan Data
           </Button>
@@ -146,46 +166,14 @@ export default function Dashboard({ showToast }) {
             gap: '16px',
           }}
         >
-          {statCards.map((card) => {
-            const Icon = card.Icon;
-            return (
-              <div
-                key={card.label}
-                className="admin-stat-card"
-                style={{
-                  backgroundColor: '#ffffff',
-                  padding: '18px 20px',
-                  borderRadius: '16px',
-                  border: '1px solid #e2e8f0',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span
-                    style={{
-                      fontSize: '0.78rem',
-                      fontWeight: '700',
-                      color: card.color,
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    {card.label}
-                  </span>
-                  <Icon size={18} color={card.color} />
-                </div>
-                <div
-                  style={{
-                    fontSize: '1.85rem',
-                    fontWeight: '800',
-                    color: '#0f172a',
-                    marginTop: '6px',
-                  }}
-                >
-                  {card.value}{' '}
-                  <span style={{ fontSize: '0.85rem', color: '#64748b' }}>{card.unit}</span>
-                </div>
-              </div>
-            );
-          })}
+          {statCards.map((card) => (
+            <KpiCard key={card.label} {...card} />
+          ))}
+        </div>
+
+        {/* Grafik tren aliran hari ini: metrik bisa diganti, periode 7/14 hari */}
+        <div style={{ marginTop: '24px' }}>
+          <GrafikTren harian={stats?.tren?.harian} />
         </div>
 
         {/* Antrean tindakan + grafik sebaran kategori */}
@@ -198,13 +186,13 @@ export default function Dashboard({ showToast }) {
               style={{
                 fontSize: '1.15rem',
                 fontWeight: '800',
-                color: '#0f172a',
+                color: '#17291A',
                 marginBottom: '4px',
               }}
             >
               Menunggu Tindakan Admin
             </h3>
-            <p style={{ fontSize: '0.83rem', color: '#64748b', marginBottom: '14px' }}>
+            <p style={{ fontSize: '0.83rem', color: '#76877A', marginBottom: '14px' }}>
               Klik salah satu untuk langsung membuka halaman verifikasinya.
             </p>
 
@@ -225,8 +213,8 @@ export default function Dashboard({ showToast }) {
                       width: '100%',
                       padding: '13px 15px',
                       borderRadius: '12px',
-                      border: `1px solid ${hasTask ? '#e2e8f0' : '#f1f5f9'}`,
-                      backgroundColor: hasTask ? '#ffffff' : '#f8fafc',
+                      border: `1px solid ${hasTask ? '#E4EAE3' : '#EFF2EE'}`,
+                      backgroundColor: hasTask ? '#ffffff' : '#F3F5F2',
                       cursor: 'pointer',
                       textAlign: 'left',
                       transition: 'border-color 0.15s ease',
@@ -237,8 +225,8 @@ export default function Dashboard({ showToast }) {
                         width: '36px',
                         height: '36px',
                         borderRadius: '10px',
-                        backgroundColor: hasTask ? item.bg : '#f1f5f9',
-                        color: hasTask ? item.color : '#94a3b8',
+                        backgroundColor: hasTask ? item.bg : '#EFF2EE',
+                        color: hasTask ? item.color : '#9AAB9D',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -252,7 +240,7 @@ export default function Dashboard({ showToast }) {
                         flex: 1,
                         fontSize: '0.9rem',
                         fontWeight: '700',
-                        color: '#0f172a',
+                        color: '#17291A',
                       }}
                     >
                       {item.label}
@@ -272,13 +260,13 @@ export default function Dashboard({ showToast }) {
                       </span>
                     ) : (
                       <span
-                        style={{ display: 'flex', color: '#16a34a' }}
+                        style={{ display: 'flex', color: '#2E7D32' }}
                         title="Tidak ada antrean"
                       >
                         <CheckCircle2 size={17} />
                       </span>
                     )}
-                    <ArrowRight size={16} color="#94a3b8" />
+                    <ArrowRight size={16} color="#9AAB9D" />
                   </button>
                 );
               })}
@@ -300,18 +288,18 @@ export default function Dashboard({ showToast }) {
               style={{
                 fontSize: '1.15rem',
                 fontWeight: '800',
-                color: '#0f172a',
+                color: '#17291A',
                 marginBottom: '4px',
               }}
             >
               Sebaran Jenis Sampah per Kategori
             </h3>
-            <p style={{ fontSize: '0.83rem', color: '#64748b', marginBottom: '16px' }}>
+            <p style={{ fontSize: '0.83rem', color: '#76877A', marginBottom: '16px' }}>
               Jumlah item master pada tiap kategori (sumber: Master Data).
             </p>
 
             {kategoriList.length === 0 ? (
-              <p style={{ fontSize: '0.87rem', color: '#94a3b8' }}>
+              <p style={{ fontSize: '0.87rem', color: '#9AAB9D' }}>
                 Belum ada kategori sampah. Tambahkan lewat menu Kategori Sampah.
               </p>
             ) : (
@@ -330,14 +318,14 @@ export default function Dashboard({ showToast }) {
                           marginBottom: '6px',
                         }}
                       >
-                        <span style={{ fontSize: '0.85rem', fontWeight: '600', color: '#334155' }}>
+                        <span style={{ fontSize: '0.85rem', fontWeight: '600', color: '#3C4A3E' }}>
                           {k.nama_kategori}
                         </span>
                         <span
                           style={{
                             fontSize: '0.82rem',
                             fontWeight: '700',
-                            color: '#0f172a',
+                            color: '#17291A',
                             fontVariantNumeric: 'tabular-nums',
                           }}
                         >
@@ -347,7 +335,7 @@ export default function Dashboard({ showToast }) {
                       <div
                         style={{
                           height: '8px',
-                          backgroundColor: '#e2e8f0',
+                          backgroundColor: '#E4EAE3',
                           borderRadius: '4px',
                           overflow: 'hidden',
                         }}
@@ -356,7 +344,7 @@ export default function Dashboard({ showToast }) {
                           style={{
                             width: `${widthPct}%`,
                             height: '100%',
-                            backgroundColor: '#16a34a',
+                            backgroundColor: '#2E7D32',
                             borderRadius: '4px',
                             transition: 'width 0.6s ease',
                           }}

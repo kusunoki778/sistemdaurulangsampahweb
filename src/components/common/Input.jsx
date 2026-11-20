@@ -24,9 +24,9 @@ export default function Input({
     width: '100%',
     padding: leftIcon ? '10px 14px 10px 38px' : '10px 14px',
     borderRadius: '10px',
-    border: `1.5px solid ${error ? '#ef4444' : '#cbd5e1'}`,
-    backgroundColor: disabled ? '#f8fafc' : '#ffffff',
-    color: '#0f172a',
+    border: `1.5px solid ${error ? '#C0392B' : '#C2CEC5'}`,
+    backgroundColor: disabled ? '#F3F5F2' : '#ffffff',
+    color: '#17291A',
     fontSize: '0.95rem',
     outline: 'none',
     transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
@@ -41,11 +41,11 @@ export default function Input({
             display: 'block',
             fontSize: '0.875rem',
             fontWeight: '600',
-            color: '#334155',
+            color: '#3C4A3E',
             marginBottom: '6px',
           }}
         >
-          {label} {required && <span style={{ color: '#ef4444' }}>*</span>}
+          {label} {required && <span style={{ color: '#C0392B' }}>*</span>}
         </label>
       )}
 
@@ -57,7 +57,7 @@ export default function Input({
               left: '12px',
               top: '50%',
               transform: 'translateY(-50%)',
-              color: '#94a3b8',
+              color: '#9AAB9D',
               display: 'flex',
               alignItems: 'center',
               pointerEvents: 'none',
@@ -78,10 +78,10 @@ export default function Input({
             disabled={disabled}
             style={{ ...baseInputStyle, resize: 'vertical' }}
             onFocus={(e) => {
-              if (!error) e.target.style.borderColor = '#16a34a';
+              if (!error) e.target.style.borderColor = '#2E7D32';
             }}
             onBlur={(e) => {
-              if (!error) e.target.style.borderColor = '#cbd5e1';
+              if (!error) e.target.style.borderColor = '#C2CEC5';
             }}
             {...props}
           />
@@ -94,10 +94,10 @@ export default function Input({
             disabled={disabled}
             style={baseInputStyle}
             onFocus={(e) => {
-              if (!error) e.target.style.borderColor = '#16a34a';
+              if (!error) e.target.style.borderColor = '#2E7D32';
             }}
             onBlur={(e) => {
-              if (!error) e.target.style.borderColor = '#cbd5e1';
+              if (!error) e.target.style.borderColor = '#C2CEC5';
             }}
             {...props}
           >
@@ -118,10 +118,10 @@ export default function Input({
             disabled={disabled}
             style={baseInputStyle}
             onFocus={(e) => {
-              if (!error) e.target.style.borderColor = '#16a34a';
+              if (!error) e.target.style.borderColor = '#2E7D32';
             }}
             onBlur={(e) => {
-              if (!error) e.target.style.borderColor = '#cbd5e1';
+              if (!error) e.target.style.borderColor = '#C2CEC5';
             }}
             {...props}
           />
@@ -142,12 +142,12 @@ export default function Input({
       </div>
 
       {error && (
-        <p style={{ fontSize: '0.8rem', color: '#ef4444', marginTop: '4px', fontWeight: '500' }}>
+        <p style={{ fontSize: '0.8rem', color: '#C0392B', marginTop: '4px', fontWeight: '500' }}>
           {error}
         </p>
       )}
       {!error && helperText && (
-        <p style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '4px' }}>{helperText}</p>
+        <p style={{ fontSize: '0.8rem', color: '#76877A', marginTop: '4px' }}>{helperText}</p>
       )}
     </div>
   );

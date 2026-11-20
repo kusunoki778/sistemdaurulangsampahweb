@@ -3,7 +3,7 @@
  */
 
 /**
- * Angka umum (statistik) — maksimal 2 angka desimal, format Indonesia.
+ * Angka umum (statistik), maksimal 2 angka desimal, format Indonesia.
  */
 export function formatNumber(num) {
   if (num === null || num === undefined) return '0';
@@ -12,7 +12,7 @@ export function formatNumber(num) {
 
 /**
  * Koin disimpan desimal 2 angka (tanpa pembulatan), jadi tampilkan
- * maksimal 2 angka desimal — mis. 33,75 koin.
+ * maksimal 2 angka desimal, mis. 33,75 koin.
  */
 export function formatCoins(amount) {
   if (amount === null || amount === undefined) return '0';
@@ -89,36 +89,36 @@ export function getRewardImage(path, category = '') {
 export function getWasteTypeVisual(jenis) {
   const map = {
     'Minyak Jelantah': {
-      color: '#f59e0b',
-      bgColor: '#fef3c7',
+      color: '#F9A825',
+      bgColor: '#FFF2D2',
       label: 'Minyak Jelantah',
       satuan: 'Liter',
       img: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80'
     },
     'Botol Plastik': {
-      color: '#0284c7',
+      color: '#0369A1',
       bgColor: '#e0f2fe',
       label: 'Plastik PET',
       satuan: 'Kg',
       img: 'https://images.unsplash.com/photo-1530587191325-3db32d826c18?auto=format&fit=crop&w=600&q=80'
     },
     'Kardus': {
-      color: '#b45309',
-      bgColor: '#fef3c7',
+      color: '#8A5B00',
+      bgColor: '#FFF2D2',
       label: 'Kardus & Karton',
       satuan: 'Kg',
       img: 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=600&q=80'
     },
     'Kaleng Aluminium': {
-      color: '#64748b',
-      bgColor: '#f1f5f9',
+      color: '#76877A',
+      bgColor: '#EFF2EE',
       label: 'Kaleng Logam',
       satuan: 'Kg',
       img: 'https://images.unsplash.com/photo-1582408921715-18e7806365c1?auto=format&fit=crop&w=600&q=80'
     },
     'Kertas Bekas': {
       color: '#059669',
-      bgColor: '#d1fae5',
+      bgColor: '#A9CBA9',
       label: 'Kertas HVS/Koran',
       satuan: 'Kg',
       img: 'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?auto=format&fit=crop&w=600&q=80'
@@ -126,8 +126,8 @@ export function getWasteTypeVisual(jenis) {
   };
 
   return map[jenis] || {
-    color: '#16a34a',
-    bgColor: '#dcfce7',
+    color: '#2E7D32',
+    bgColor: '#EBF3EB',
     label: jenis,
     satuan: 'Kg',
     img: 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=600&q=80'

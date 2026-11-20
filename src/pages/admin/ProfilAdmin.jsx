@@ -8,14 +8,14 @@ import { getMeApi, updateProfileApi } from '../../api/auth';
 import AdminPageHeader from './AdminPageHeader';
 
 /**
- * Profil & Pengaturan Admin — /admin/profil
+ * Profil & Pengaturan Admin, /admin/profil
  *
  * Perbarui nama & kata sandi akun admin yang sedang masuk.
  * Memakai endpoint yang sudah ada: POST /auth/profile dengan token admin
  * (tanpa perubahan backend). Username/email ditampilkan read-only karena
  * tidak tersedia perubahan pada endpoint tersebut.
  */
-export default function ProfilAdmin({ showToast }) {
+export default function ProfilAdmin({ showSuccess }) {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -65,7 +65,8 @@ export default function ProfilAdmin({ showToast }) {
       if (form.password) payload.password = form.password;
 
       await updateProfileApi(payload, 'admin');
-      if (showToast) showToast('Profil admin berhasil diperbarui.', 'success');
+      // Aksi mayor: tampilkan pop-up sukses alih-alih toast
+      if (showSuccess) showSuccess('Profil Diperbarui', 'Perubahan tersimpan di akun administrator.');
       setForm((prev) => ({ ...prev, password: '', password_confirmation: '' }));
       loadProfile();
     } catch (err) {
@@ -83,7 +84,7 @@ export default function ProfilAdmin({ showToast }) {
     .toUpperCase();
 
   return (
-    <div style={{ backgroundColor: '#f0fdf4', minHeight: '85vh', paddingBottom: '80px' }}>
+    <div style={{ backgroundColor: '#F3F5F2', minHeight: '85vh', paddingBottom: '80px' }}>
       <AdminPageHeader
         badges={[{ text: 'Sistem', variant: 'green' }]}
         title="Profil Admin"
@@ -100,7 +101,7 @@ export default function ProfilAdmin({ showToast }) {
               gap: '14px',
               paddingBottom: '20px',
               marginBottom: '22px',
-              borderBottom: '1px solid #f1f5f9',
+              borderBottom: '1px solid #EFF2EE',
             }}
           >
             <span
@@ -108,8 +109,8 @@ export default function ProfilAdmin({ showToast }) {
                 width: '52px',
                 height: '52px',
                 borderRadius: '14px',
-                backgroundColor: '#14532d',
-                color: '#dcfce7',
+                backgroundColor: '#1E4B21',
+                color: '#EBF3EB',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -129,8 +130,8 @@ export default function ProfilAdmin({ showToast }) {
                   flexWrap: 'wrap',
                 }}
               >
-                <strong style={{ fontSize: '1.02rem', color: '#0f172a' }}>
-                  {loading ? 'Memuat profil…' : profile?.name || '—'}
+                <strong style={{ fontSize: '1.02rem', color: '#17291A' }}>
+                  {loading ? 'Memuat profil…' : profile?.name || '-'}
                 </strong>
                 <Badge variant="green" size="sm">
                   Admin
@@ -142,17 +143,17 @@ export default function ProfilAdmin({ showToast }) {
                   gap: '14px',
                   flexWrap: 'wrap',
                   fontSize: '0.8rem',
-                  color: '#64748b',
+                  color: '#76877A',
                   marginTop: '4px',
                 }}
               >
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                   <Hash size={12} />
-                  {profile?.username || '—'}
+                  {profile?.username || '-'}
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                   <AtSign size={12} />
-                  {profile?.email || '—'}
+                  {profile?.email || '-'}
                 </span>
               </div>
             </div>
@@ -162,10 +163,10 @@ export default function ProfilAdmin({ showToast }) {
             <div
               style={{
                 backgroundColor: '#fef2f2',
-                border: '1px solid #fecaca',
+                border: '1px solid #F3D3CE',
                 borderRadius: '10px',
                 padding: '10px 14px',
-                color: '#b91c1c',
+                color: '#A93226',
                 fontSize: '0.85rem',
                 marginBottom: '16px',
               }}
@@ -218,7 +219,7 @@ export default function ProfilAdmin({ showToast }) {
             style={{
               marginTop: '18px',
               fontSize: '0.78rem',
-              color: '#94a3b8',
+              color: '#9AAB9D',
               lineHeight: 1.6,
             }}
           >

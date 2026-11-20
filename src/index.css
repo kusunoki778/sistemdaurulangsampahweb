@@ -1,42 +1,45 @@
 :root {
-  --primary: #16a34a;
-  --primary-hover: #15803d;
-  --primary-active: #166534;
-  --primary-light: #f0fdf4;
-  --primary-border: #bbf7d0;
-  --primary-dark: #14532d;
+  /* Palet Livora (satu bahasa dengan tema flat aplikasi mobile):
+     hijau aksi #2E7D32, hijau header #256E2B-ish, kartu-dalam-header
+     #1E4B21, hijau muda #EBF3EB, koin #F9A825, latar #F3F5F2. */
+  --primary: #2E7D32;
+  --primary-hover: #256E2B;
+  --primary-active: #1E4B21;
+  --primary-light: #EBF3EB;
+  --primary-border: #CFE3CF;
+  --primary-dark: #1E4B21;
   
-  --secondary: #0ea5e9;
-  --secondary-light: #f0f9ff;
+  --secondary: #0369A1;
+  --secondary-light: #EAF3FA;
   
-  --accent-coin: #f59e0b;
-  --accent-coin-hover: #d97706;
-  --accent-coin-light: #fef3c7;
-  --accent-coin-border: #fde68a;
-  --accent-coin-dark: #92400e;
+  --accent-coin: #F9A825;
+  --accent-coin-hover: #D8890E;
+  --accent-coin-light: #FFF2D2;
+  --accent-coin-border: #F3DEA9;
+  --accent-coin-dark: #8A5B00;
   
-  --danger: #ef4444;
-  --danger-light: #fef2f2;
-  --danger-border: #fecaca;
+  --danger: #C0392B;
+  --danger-light: #FBEDEC;
+  --danger-border: #F3D3CE;
   
-  --success: #10b981;
-  --warning: #f59e0b;
-  --info: #0284c7;
+  --success: #2E7D32;
+  --warning: #F9A825;
+  --info: #0369A1;
 
-  --text-main: #0f172a;
-  --text-body: #334155;
-  --text-muted: #64748b;
-  --text-light: #94a3b8;
+  --text-main: #17291A;
+  --text-body: #33413A;
+  --text-muted: #76877A;
+  --text-light: #9AAB9D;
   --text-white: #ffffff;
 
-  --bg-page: #f8fafc;
+  --bg-page: #F3F5F2;
   --bg-card: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --bg-dark: #0f172a;
-  --bg-dark-card: #1e293b;
+  --bg-subtle: #EFF2EE;
+  --bg-dark: #17291A;
+  --bg-dark-card: #22392A;
   
-  --border-color: #e2e8f0;
-  --border-color-light: #f1f5f9;
+  --border-color: #E4EAE3;
+  --border-color-light: #EFF2EE;
   
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.07);
@@ -76,14 +79,14 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #EFF2EE;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #C2CEC5;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #9AAB9D;
 }
 
 /* Typography Headings */
@@ -214,19 +217,19 @@ input, textarea, select {
 .badge-blue {
   background-color: var(--secondary-light);
   color: #0369a1;
-  border: 1px solid #bae6fd;
+  border: 1px solid #CBE1F0;
 }
 
 .badge-danger {
   background-color: var(--danger-light);
-  color: #b91c1c;
+  color: #A93226;
   border: 1px solid var(--danger-border);
 }
 
 .badge-gray {
-  background-color: #f1f5f9;
-  color: #475569;
-  border: 1px solid #e2e8f0;
+  background-color: #EFF2EE;
+  color: #5C6B5F;
+  border: 1px solid #E4EAE3;
 }
 
 /* Animations */
@@ -249,7 +252,7 @@ input, textarea, select {
 }
 
 /* ================================================================
-   MICRO-INTERACTIONS — umpan balik tekan tombol, hover card,
+   MICRO-INTERACTIONS - umpan balik tekan tombol, hover card,
    reveal saat scroll, dan transisi antar halaman (tanpa library).
    ================================================================ */
 
@@ -275,7 +278,7 @@ button:active:not(:disabled) {
 /* Card dengan prop hover (katalog dll.) */
 .hover-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 16px 32px -12px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 16px 32px -12px rgba(23, 41, 26, 0.16);
 }
 
 /* Utility angkat untuk kartu statis (tanpa prop Card) */
@@ -285,10 +288,10 @@ button:active:not(:disabled) {
 
 .hover-lift:hover {
   transform: translateY(-5px);
-  box-shadow: 0 18px 36px -14px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 18px 36px -14px rgba(23, 41, 26, 0.18);
 }
 
-/* Reveal bertahap saat scroll — diaktifkan IntersectionObserver di App.jsx */
+/* Reveal bertahap saat scroll - diaktifkan IntersectionObserver di App.jsx */
 .reveal {
   opacity: 0;
   transform: translateY(24px);
@@ -301,7 +304,7 @@ button:active:not(:disabled) {
 }
 
 /* Stagger otomatis: anak kontainer muncul berurutan (jeda 90ms bertingkat).
-   Pasang "stagger" bersama "reveal" pada section — anak langsung kontainer
+   Pasang "stagger" bersama "reveal" pada section - anak langsung kontainer
    yang dianimasikan. "stagger-deep" untuk konten berkolom (anak level dua).
    Bole juga dipasang langsung pada div kontainer (container/container-narrow). */
 .reveal.stagger > [class*='container'] > *,
@@ -350,7 +353,7 @@ button:active:not(:disabled) {
   transition-delay: 0.4s;
 }
 
-/* Transisi halaman — dipasang di <main key={pathname}> */
+/* Transisi halaman - dipasang di <main key={pathname}> */
 @keyframes pageIn {
   from {
     opacity: 0;

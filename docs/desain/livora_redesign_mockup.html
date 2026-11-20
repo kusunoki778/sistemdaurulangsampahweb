@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livora - Redesign Mockup (Flat Edition)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --hijau:#2E7D32; --hijau-tua:#1E4B21; --hijau-hero:#23632A;
+  --hue-coin:#F9A825; --hue-coin-d:#8A5B00;
+  --bg:#F3F5F2; --kartu:#FFFFFF; --teks:#17291A; --teks-lembut:#76877A;
+  --garis:#E4EAE3; --radius:24px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#E8EBE6;padding:48px 24px 80px}
+h1.grid-title{color:#17291A;font-size:26px;font-weight:800;letter-spacing:-.5px;text-align:center}
+p.grid-sub{color:#5F6E60;text-align:center;font-size:14px;margin:8px 0 40px}
+.frames{display:flex;flex-wrap:wrap;gap:36px;justify-content:center}
+.frame{display:flex;flex-direction:column;gap:14px;width:375px;flex:0 0 375px}
+.frame-label{color:#17291A;font-size:15px;font-weight:700}
+.frame-note{color:#5F6E60;font-size:12.5px;line-height:1.5;margin-top:-6px}
+.phone{background:#17291A;border-radius:44px;padding:10px;box-shadow:0 24px 60px rgba(23,41,26,.28)}
+.screen{background:var(--bg);border-radius:36px;overflow:hidden;height:740px;display:flex;flex-direction:column;position:relative}
+
+/* ===== 1. BERANDA - hero warna solid ===== */
+.hero{background:var(--hijau-hero);padding:22px 20px 84px;position:relative}
+.hero-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.greet small{display:block;color:#A9CBA9;font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase}
+.greet strong{color:#fff;font-size:17px;font-weight:700}
+.avatar{width:40px;height:40px;border-radius:14px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+.avatar.bell{position:relative}
+.dot{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;background:#fff;color:var(--hijau-hero);font-size:10px;font-weight:800;border-radius:99px;display:flex;align-items:center;justify-content:center;border:2px solid var(--hijau-hero)}
+.saldo-kartu{background:#1E4B21;border-radius:var(--radius);padding:18px;display:flex;align-items:center;justify-content:space-between}
+.saldo-kartu small{color:#A9CBA9;font-size:11px;font-weight:600}
+.saldo-kartu .angka{color:#fff;font-size:28px;font-weight:800;letter-spacing:-1px;margin-top:2px}
+.coin-ic{width:46px;height:46px;border-radius:16px;background:var(--hue-coin);display:flex;align-items:center;justify-content:center;font-size:22px}
+.aksi{display:flex;gap:10px;margin-top:14px}
+.chip-aksi{flex:1;background:#1E4B21;border-radius:18px;padding:12px 4px;text-align:center;color:#fff}
+.chip-aksi span{font-size:20px;display:block}
+.chip-aksi small{font-size:10.5px;font-weight:600;color:#BFD9BF;display:block;margin-top:4px}
+.tmpt-cta{margin:-62px 20px 0;background:#fff;border-radius:var(--radius);padding:16px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 10px 26px rgba(23,41,26,.10)}
+.tmpt-cta .ic{width:46px;height:46px;border-radius:16px;background:#EBF3EB;display:flex;align-items:center;justify-content:center;font-size:20px}
+.tmpt-cta b{font-size:14.5px;color:var(--teks);display:block}
+.tmpt-cta small{color:var(--teks-lembut);font-size:11.5px}
+.tmpt-cta .go{margin-left:auto;background:var(--hijau);color:#fff;font-size:12px;font-weight:700;padding:10px 14px;border-radius:12px}
+.sect{padding:20px 20px 10px;display:flex;justify-content:space-between;align-items:baseline}
+.sect b{font-size:15px;color:var(--teks)}
+.sect span{color:var(--hijau);font-size:12px;font-weight:700}
+.rw-row{display:flex;gap:12px;padding:12px 20px 18px;overflow:hidden}
+.rw-card{flex:1;background:#fff;border-radius:20px;padding:10px;box-shadow:0 4px 12px rgba(23,41,26,.05)}
+.rw-img{height:70px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px}
+.rw-card b{font-size:12.5px;display:block;margin-top:8px;color:var(--teks);line-height:1.3}
+.rw-price .cost{display:inline-block;background:#FFF2D2;color:var(--hue-coin-d);font-size:10.5px;font-weight:700;border-radius:8px;padding:4px 7px;margin-top:6px}
+.prog-kartu{margin:0 20px 20px;background:#fff;border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 12px rgba(23,41,26,.05)}
+.prog-kartu b{color:var(--teks);font-size:12.5px}
+.prog-kartu small{color:var(--teks-lembut);font-size:10.5px}
+.bar{height:6px;background:#EDF1EC;border-radius:99px;margin-top:8px;width:190px;overflow:hidden}
+.bar i{display:block;height:100%;width:64%;background:var(--hijau);border-radius:99px}
+.helper{margin-left:auto;font-size:20px}
+.nav{margin-top:auto;background:#fff;border-top:1px solid var(--garis);display:flex;padding:10px 8px 14px;border-radius:0 0 36px 36px}
+.nav a{flex:1;text-align:center;color:#9AAB9D;font-size:10px;font-weight:600;text-decoration:none}
+.nav a i{display:block;font-size:20px;font-style:normal;margin-bottom:3px}
+.nav a.on{color:var(--hijau)}
+
+/* ===== 2. KUPON STRUK ===== */
+.kupon-wrap{padding:26px 18px;background:var(--hijau-hero);height:100%;display:flex;flex-direction:column;align-items:center}
+.struk{width:100%;background:#fff;padding-top:8px;border-radius:0 0 16px 16px;position:relative;box-shadow:0 18px 36px rgba(0,0,0,.28)}
+.struk::before{content:"";position:absolute;top:-8px;left:0;right:0;height:8px;
+  background:radial-gradient(circle at 8px 8px,#fff 4.5px,transparent 5px);background-size:16px 8px;background-position:8px 0}
+.struk-head{text-align:center;padding:14px 20px 16px;border-bottom:2px dashed #E3E8E2}
+.brand-line{display:flex;align-items:center;gap:8px;justify-content:center;color:var(--hijau-tua);font-weight:800;font-size:14px}
+.brand-line small{font-weight:600;color:var(--teks-lembut)}
+.status{margin-top:10px;display:inline-block;background:#E9F4E9;color:var(--hijau-tua);font-size:10.5px;font-weight:800;padding:5px 12px;border-radius:99px;letter-spacing:.4px}
+.struk-body{padding:16px 20px}
+.item{display:flex;justify-content:space-between;font-size:12.5px;color:var(--teks-lembut);padding:5px 0}
+.item b{color:var(--teks);font-weight:600}
+.kode-kotak{margin-top:12px;text-align:center;background:#F5F7F4;border:1.5px dashed #CFD9CE;border-radius:14px;padding:14px}
+.kode-kotak small{color:var(--teks-lembut);font-size:10px;font-weight:700;letter-spacing:1px}
+.kode-kotak b{display:block;font-size:22px;letter-spacing:3px;color:var(--teks);font-weight:800;margin-top:4px}
+.barcode{height:44px;margin:14px 20px 6px;background:repeating-linear-gradient(90deg,#17291A 0 2px,transparent 2px 4px,#17291A 4px 7px,transparent 7px 9px,#17291A 9px 10px,transparent 10px 14px)}
+.barcode-cap{text-align:center;color:var(--teks-lembut);font-size:9.5px;letter-spacing:2px}
+.struk::after{content:"";display:block;height:10px;margin-top:14px;
+  background:radial-gradient(circle at 7px -2px,transparent 6px,#fff 6.5px);background-size:14px 10px;background-position:-4px 0}
+.catatan{width:100%;margin-top:16px;background:#1E4B21;border-radius:16px;padding:12px 14px;color:#CFE0CF;font-size:11px;line-height:1.55}
+.catatan b{color:#fff}
+
+/* ===== 3. MISI ===== */
+.misi-body{padding:18px 18px 16px;height:100%}
+.hari-kartu{background:var(--hijau-hero);border-radius:var(--radius);padding:18px;color:#fff}
+.hari-kartu small{color:#A9CBA9;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.hari-kartu b{display:block;font-size:17px;margin-top:4px}
+.streak-row{display:flex;gap:6px;margin:14px 0}
+.streak{flex:1;background:#1E4B21;border-radius:12px;padding:8px 0;text-align:center;font-size:16px;opacity:.5}
+.streak.done{background:var(--hue-coin);opacity:1}
+.streak.hari-ini{outline:2px solid rgba(255,255,255,.75);opacity:1}
+.klaim-btn{width:100%;margin-top:12px;background:#fff;color:var(--hijau-tua);font-weight:800;font-size:14px;padding:14px;border-radius:16px;border:none;cursor:pointer}
+.misi-judul{font-size:15px;color:var(--teks);padding:18px 2px 0}
+.misi-item{background:#fff;border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center;margin-top:12px;box-shadow:0 4px 12px rgba(23,41,26,.05)}
+.m-ic{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:19px}
+.misi-item b{font-size:13px;display:block;color:var(--teks)}
+.misi-item small{font-size:10.5px;color:var(--teks-lembut)}
+.misi-item .reward{margin-left:auto;text-align:right}
+.misi-item .reward span{background:#FFF2D2;color:var(--hue-coin-d);font-size:10.5px;font-weight:800;border-radius:8px;padding:4px 8px}
+.mbar{height:5px;background:#EDF1EC;border-radius:99px;margin-top:8px;width:110px}
+.mbar i{display:block;height:100%;border-radius:99px;background:var(--hijau)}
+.nav-flat{margin:18px -18px -16px;background:#fff;border-top:1px solid var(--garis);display:flex;padding:10px 8px 14px;height:64px}
+.nav-flat a{flex:1;text-align:center;color:#9AAB9D;font-size:10px;font-weight:600;text-decoration:none}
+.nav-flat a i{display:block;font-size:20px;font-style:normal;margin-bottom:3px}
+.nav-flat a.on{color:var(--hijau)}
+.grn-i{background:#EBF3EB}.coin-i{background:#FFF2D2}.kot-i{background:#FBEDEC}.info-i{background:#EBF0F7}
+
+/* ===== 4. NOTIFIKASI ===== */
+.notif-head{background:var(--hijau-hero);padding:22px 20px 18px}
+.notif-head b{color:#fff;font-size:17px}
+.notif-head .actions{display:flex;gap:8px;margin-top:12px}
+.pill{background:#1E4B21;color:#CFE0CF;font-size:11px;font-weight:700;border-radius:99px;padding:7px 12px}
+.pill.onn{background:#fff;color:var(--hijau-tua)}
+.notif-list{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.grup{color:var(--teks-lembut);font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin:4px 2px 0}
+.notif{background:#fff;border-radius:18px;padding:13px 14px;display:flex;gap:12px;box-shadow:0 4px 10px rgba(23,41,26,.04);align-items:flex-start}
+.notif.read{opacity:.55}
+.n-ic{width:38px;height:38px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.notif b{font-size:12.5px;color:var(--teks);display:block}
+.notif small{font-size:11px;color:var(--teks-lembut);line-height:1.45;display:block;margin-top:2px}
+.notif .jam{margin-left:auto;font-size:10px;color:var(--teks-lembut);white-space:nowrap}
+.pulse-dot{width:8px;height:8px;background:var(--hijau);border-radius:99px;display:inline-block;margin-left:6px}
+.kot-i{background:#FBEDEC}.info-i{background:#EBF0F7}
+</style>
+</head>
+<body>
+<h1 class="grid-title">Livora Redesign - Flat Edition</h1>
+<p class="grid-sub">Warna solid satu rumpun hijau, tanpa gradius. Koin kuning jadi <b>satu-satunya aksen</b>. Baru 1 teknis gradius sisa: pola barcode struk (bukan dekorasi).</p>
+<div class="frames">
+
+<!-- ============ BERANDA ============ -->
+<div class="frame">
+  <div class="frame-label">1️⃣ Beranda</div>
+  <div class="frame-note">Hero hijau solid satu warna. Kartu saldo = hijau lebih tua (bukan transparan blur). Bel kanan-atas dengan badge putih.</div>
+  <div class="phone"><div class="screen">
+    <div class="hero">
+      <div class="hero-top">
+        <div class="greet"><small>Selamat sore ☀️</small><strong>Lepi Bomatsu</strong></div>
+        <div class="avatar bell">🔔<span class="dot">3</span></div>
+      </div>
+      <div class="saldo-kartu">
+        <div><small>SALDO KOIN</small><div class="angka">12.215</div></div>
+        <div class="coin-ic">🪙</div>
+      </div>
+      <div class="aksi">
+        <div class="chip-aksi"><span>♻️</span><small>Setor</small></div>
+        <div class="chip-aksi"><span>🎯</span><small>Misi</small></div>
+        <div class="chip-aksi"><span>🎁</span><small>Reward</small></div>
+        <div class="chip-aksi"><span>⚡</span><small>Kuis</small></div>
+      </div>
+    </div>
+    <div class="tmpt-cta">
+      <div class="ic">🗑️</div>
+      <div><b>Setor sampah sekarang</b><small>Scan QR di kantor bank sampah</small></div>
+      <div class="go">Mulai →</div>
+    </div>
+    <div class="sect"><b>Reward pilihan</b><span>Lihat semua</span></div>
+    <div class="rw-row">
+      <div class="rw-card"><div class="rw-img" style="background:#EBF3EB">🥤</div><b>Tumbler Eco</b><span class="cost">1.500 koin</span></div>
+      <div class="rw-card"><div class="rw-img" style="background:#FFF2D2">💸</div><b>Saldo Dana Rp10rb</b><span class="cost">1.000 koin</span></div>
+      <div class="rw-card"><div class="rw-img" style="background:#EBF0F7">🧺</div><b>Keranjang Bui</b><span class="cost">800 koin</span></div>
+    </div>
+    <div class="prog-kartu">
+      <div><b>107 kg terkumpul</b><br><small>Naik 12 kg bulan ini ✌️</small>
+      <div class="bar"><i></i></div></div>
+      <div class="helper">🏅</div>
+    </div>
+    <div class="nav">
+      <a class="on"><i>⌂</i>Beranda</a><a><i>♻️</i>Setor</a><a><i>🎁</i>Reward</a><a><i>👤</i>Profil</a>
+    </div>
+  </div></div>
+</div>
+
+<!-- ============ KUPON STRUK ============ -->
+<div class="frame">
+  <div class="frame-label">2️⃣ Kupon Reward - “Tampilan Struk”</div>
+  <div class="frame-note">Latar ciamik hijau solid; kupon putih struk: gerigi atas-bawah, garis putus-putus, kode besar, barcode. Tanpa QR.</div>
+  <div class="phone"><div class="screen">
+    <div class="kupon-wrap">
+      <div class="struk">
+        <div class="struk-head">
+          <div class="brand-line">♻️ <span>LIVORA</span> <small>· kupon reward</small></div>
+          <div class="status">✓ MENUNGGU AMBIL</div>
+        </div>
+        <div class="struk-body">
+          <div class="item"><span>Reward</span><b>Tumbler Eco Hijau</b></div>
+          <div class="item"><span>Harga kupon</span><b>1.500 koin</b></div>
+          <div class="item"><span>Tanggal tukar</span><b>09 Nov 2026 · 14:20</b></div>
+          <div class="item"><span>Ambil di</span><b>Bank Sampah Melati</b></div>
+          <div class="kode-kotak">
+            <small>KODE KUPON</small>
+            <b>LIV-8F3K2</b>
+          </div>
+        </div>
+        <div class="barcode"></div>
+        <div class="barcode-cap">2 2 2 6 · 8 8 4 3 · 1 0 9 2</div>
+        <div style="height:1px"></div>
+      </div>
+      <div class="catatan">💬 Tampilkan kode ini ke admin. Admin mencocokkan lalu menampilkan <b>QR di layar admin</b> - kamu scan, reward langsung diterima ✌️</div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ============ MISI ============ -->
+<div class="frame">
+  <div class="frame-label">3️⃣ Misi - Klaim Harian Bekerja</div>
+  <div class="frame-note">Kartu klaim hijau solid; streak koin-koin kuning = hari sukses, abu = di depan. Tombol klaim putih jumbo - teks kontras tinggi.</div>
+  <div class="phone"><div class="screen">
+    <div class="misi-body">
+      <div class="hari-kartu">
+        <small>KLAIM HARIAN</small>
+        <b>Streak 4 hari - klaim H+5: 25 koin</b>
+        <div class="streak-row">
+          <div class="streak done">✅</div><div class="streak done">✅</div><div class="streak done">✅</div><div class="streak done">🔥</div><div class="streak hari-ini">4</div><div class="streak">5</div><div class="streak">★</div>
+        </div>
+        <button class="klaim-btn">🎁 Klaim 15 koin hari ini</button>
+      </div>
+      <div class="misi-judul" style="padding-left:2px"><b>Misi aktif</b></div>
+      <div class="misi-item">
+        <div class="m-ic grn-i">♻️</div>
+        <div><b>Setor 5 kg hari ini</b><small>3 / 5 kg</small><div class="mbar"><i style="width:60%"></i></div></div>
+        <div class="reward"><span>+30 🪙</span></div>
+      </div>
+      <div class="misi-item">
+        <div class="m-ic coin-i">📝</div>
+        <div><b>Jawab kuis harian</b><small>Belum dikerjakan</small><div class="mbar"><i style="width:0%"></i></div></div>
+        <div class="reward"><span>+20 🪙</span></div>
+      </div>
+      <div class="misi-item">
+        <div class="m-ic kot-i">🎁</div>
+        <div><b>Tukar 1 reward bulan ini</b><small>Selesai 🎉</small><div class="mbar"><i style="width:100%;background:var(--hue-coin)"></i></div></div>
+        <div class="reward"><span>+50 🪙</span></div>
+      </div>
+      <div class="nav-flat">
+        <a><i>⌂</i>Beranda</a><a><i>♻️</i>Setor</a><a><i>🎁</i>Reward</a><a class="on"><i>🎯</i>Misi</a>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ============ NOTIFIKASI ============ -->
+<div class="frame">
+  <div class="frame-label">4️⃣ Halaman Notifikasi (bel 🔔)</div>
+  <div class="frame-note">Header hijau solid + chip filter flat. Grup waktu; item baru = garis hijau di kiri (bukan shadow lembut hijau). Item old pudar 55%.</div>
+  <div class="phone"><div class="screen">
+    <div class="notif-head">
+      <b>🔔 Notifikasi</b>
+      <div class="actions">
+        <div class="pill onn">Semua</div><div class="pill">Transaksi</div><div class="pill">Reward</div><div class="pill">Misi</div>
+      </div>
+    </div>
+    <div class="notif-list">
+      <div class="grup">Hari ini</div>
+      <div class="notif" style="border-left:3px solid #2E7D32">
+        <div class="n-ic grn-i">♻️</div>
+        <div><b>Setoran kamu disetujui <span class="pulse-dot"></span></b><small>Plastik 2 kg + kardus 1 kg → <b>+45 koin</b> masuk wallet.</small></div>
+        <div class="jam">10 mnt</div>
+      </div>
+      <div class="notif" style="border-left:3px solid #2E7D32">
+        <div class="n-ic coin-i">💸</div>
+        <div><b>Reward Dana tercatut <span class="pulse-dot"></span></b><small>Rp 50.000 siap diproses - cek layar payout.</small></div>
+        <div class="jam">1 jam</div>
+      </div>
+      <div class="grup">Kemarin</div>
+      <div class="notif read">
+        <div class="n-ic grn-i">🎁</div>
+        <div><b>Kupon kamu siap diambil</b><small>Tumbler Eco · kode <b>LIV-8F3K2</b> · Bank Sampah Melati.</small></div>
+        <div class="jam">1 hari</div>
+      </div>
+      <div class="notif read">
+        <div class="n-ic kot-i">⏰</div>
+        <div><b>Kupon kedaluwarsa</b><small>Keranjang Bui LIV-1A2B3 tidak diambil - koin sudah kembali 800.</small></div>
+        <div class="jam">1 hari</div>
+      </div>
+      <div class="notif read">
+        <div class="n-ic info-i">⚡</div>
+        <div><b>Kuis harian baru tersedia</b><small>Kerjakan sebelum tengah malam → +20 koin.</small></div>
+        <div class="jam">2 hari</div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ============ ALUR SCAN ============ -->
+<div class="frame">
+  <div class="frame-label">5️⃣ Konfirmasi Reward - User Scan QR Admin</div>
+  <div class="frame-note">Layar scan hijau-abu gelap SAMA SATU rumpun warna. Kartu info kode kupon di bawah supaya user tahu kuponnya apa pas scan.</div>
+  <div class="phone"><div class="screen" style="background:#17291A">
+    <div style="height:100%;display:flex;flex-direction:column;background:#17291A">
+      <div style="padding:22px;color:#fff">
+        <small style="color:#8FAB90;font-weight:700;letter-spacing:1px;font-size:11px">KONFIRMASI AMBIL REWARD</small>
+        <div style="font-size:17px;font-weight:800;margin-top:4px">Pindai QR admin</div>
+      </div>
+      <div style="margin:12px 26px">
+        <div style="border-radius:22px;padding:16px;background:#1F2E20;border:1px solid rgba(255,255,255,.08)">
+          <div style="aspect-ratio:1/1;border-radius:14px;background:#182519;display:flex;align-items:center;justify-content:center;position:relative;border:1px dashed rgba(255,255,255,.12)">
+            <div style="position:absolute;width:52px;height:52px;top:14px;left:14px;border-top:3px solid #F9A825;border-left:3px solid #F9A825;border-radius:8px 0 0 0"></div>
+            <div style="position:absolute;width:52px;height:52px;top:14px;right:14px;border-top:3px solid #F9A825;border-right:3px solid #F9A825;border-radius:0 8px 0 0"></div>
+            <div style="position:absolute;width:52px;height:52px;bottom:14px;left:14px;border-bottom:3px solid #F9A825;border-left:3px solid #F9A825;border-radius:0 0 0 8px"></div>
+            <div style="position:absolute;width:52px;height:52px;bottom:14px;right:14px;border-bottom:3px solid #F9A825;border-right:3px solid #F9A825;border-radius:0 0 8px 0"></div>
+            <div style="width:118%;height:2.5px;background:#43A047;box-shadow:0 0 12px rgba(67,160,71,.8);border-radius:2px"></div>
+          </div>
+          <div style="color:#79927B;font-size:11px;text-align:center;margin-top:12px">Arahkan ke QR di layar admin</div>
+        </div>
+      </div>
+      <div style="margin:2px 26px;background:#223323;border-radius:18px;padding:14px;color:#C4D4C5;font-size:12px;line-height:1.6">
+        <b style="color:#fff">💡 Pastikan kuponmu cocok</b><br>
+        Kode kupun: <b style="color:#F9A825">LIV-8F3K2</b> · Tumbler Eco. Kalau QR gagal / beda kode, jangan pindai - lapor admin.
+      </div>
+      <div style="margin:auto auto 18px;text-align:center">
+        <div style="color:#79927B;font-size:11px;margin-bottom:10px">reward: Tumbler Eco Hijau</div>
+        <div style="display:inline-block;background:#43A047;color:#fff;font-weight:800;padding:12px 22px;border-radius:14px;font-size:13px">✓ QR valid - Ambil Sekarang</div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+</div>
+
+<!-- ============ CATATAN GAYA ============ -->
+<div style="max-width:1000px;margin:56px auto 0;color:#3E4A40;background:#fff;border-radius:24px;padding:28px 30px;box-shadow:0 8px 30px rgba(23,41,26,.08)">
+  <h2 style="font-size:19px;color:#17291A;margin-bottom:12px">Aturan Warna Flat Edition</h2>
+  <li style="margin:7px 0 7px 18px;line-height:1.6;font-size:13.5px"><b>4 warna di seluruh app</b>: hijau solid <code style="background:#EBF3EB;padding:1px 6px;border-radius:6px">#23632A</code> (header/CTA), hijau tua <code style="background:#EBF3EB;padding:1px 6px;border-radius:6px">#1E4B21</code> (kartu dalam header), abu-abu terang bg <code style="background:#EBF3EB;padding:1px 6px;border-radius:6px">#F3F5F2</code>, aksen kuning koin <code style="background:#FFF2D2;padding:1px 6px;border-radius:6px">#F9A825</code>. Nggak ada warna kelima.</li>
+  <li style="margin:7px 0 7px 18px;line-height:1.6;font-size:13.5px"><b>Hierarki dari terang vs gelap</b> - bukan dari gradient: teks besar Bold > label kecil abu, kartu putih di atas bg abu terang.</li>
+  <li style="margin:7px 0 7px 18px;line-height:1.6;font-size:13.5px"><b>Gradius cuma 1 sisa</b>: pola gerigi/barcode struk (fungsi visual, bukan dekorasi).</li>
+  <li style="margin:7px 0 7px 18px;line-height:1.6;font-size:13.5px"><b>Bel 🔔 + grup notifikasi</b>, <b>struk kupon</b>, <b>klaim harian jumbo</b>, <b>scan admin</b> - semua feedback kamu kanan hadir di frame.</li>
+</div>
+
+</body>
+</html>

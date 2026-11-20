@@ -9,29 +9,29 @@ export default function Badge({
 }) {
   const variants = {
     green: {
-      backgroundColor: '#f0fdf4',
-      color: '#15803d',
-      borderColor: '#bbf7d0',
+      backgroundColor: '#F3F5F2',
+      color: '#256E2B',
+      borderColor: '#CFE3CF',
     },
     coin: {
-      backgroundColor: '#fef3c7',
-      color: '#92400e',
-      borderColor: '#fde68a',
+      backgroundColor: '#FFF2D2',
+      color: '#8A5B00',
+      borderColor: '#F3DEA9',
     },
     blue: {
-      backgroundColor: '#f0f9ff',
+      backgroundColor: '#EAF3FA',
       color: '#0369a1',
-      borderColor: '#bae6fd',
+      borderColor: '#CBE1F0',
     },
     danger: {
       backgroundColor: '#fef2f2',
-      color: '#b91c1c',
-      borderColor: '#fecaca',
+      color: '#A93226',
+      borderColor: '#F3D3CE',
     },
     gray: {
-      backgroundColor: '#f1f5f9',
-      color: '#475569',
-      borderColor: '#e2e8f0',
+      backgroundColor: '#EFF2EE',
+      color: '#5C6B5F',
+      borderColor: '#E4EAE3',
     },
     purple: {
       backgroundColor: '#faf5ff',

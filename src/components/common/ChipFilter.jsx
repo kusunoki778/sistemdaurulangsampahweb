@@ -1,5 +1,5 @@
 /**
- * Baris chip filter (kategori/tipe) — dipakai Katalog & Artikel.
+ * Baris chip filter (kategori/tipe), dipakai Katalog & Artikel.
  *
  * Props:
  *  - options : [{ id, label }]
@@ -25,9 +25,9 @@ export default function ChipFilter({ options, value, onChange, allLabel = 'Semua
               borderRadius: '9999px',
               fontSize: '0.85rem',
               fontWeight: '700',
-              border: active ? '1px solid #16a34a' : '1px solid #e2e8f0',
-              backgroundColor: active ? '#f0fdf4' : '#ffffff',
-              color: active ? '#15803d' : '#475569',
+              border: active ? '1px solid #2E7D32' : '1px solid #E4EAE3',
+              backgroundColor: active ? '#F3F5F2' : '#ffffff',
+              color: active ? '#256E2B' : '#5C6B5F',
               cursor: 'pointer',
               transition: 'all 0.15s ease',
             }}

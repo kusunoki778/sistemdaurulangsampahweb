@@ -8,6 +8,7 @@ import Footer from './components/layout/Footer';
 import AdminLayout from './components/layout/AdminLayout';
 import ConfirmProvider from './components/common/ConfirmProvider';
 import Toast from './components/common/Toast';
+import SuccessPopup from './components/admin/SuccessPopup';
 import Login from './pages/Login';
 import './App.css';
 
@@ -17,6 +18,7 @@ import Articles from './pages/Articles';
 import ArticleDetail from './pages/ArticleDetail';
 import Contact from './pages/Contact';
 import About from './pages/About';
+import Panduan from './pages/Panduan';
 import AdminDashboard from './pages/admin/Dashboard';
 import KelolaArtikel from './pages/admin/KelolaArtikel';
 import AdminPesanKontak from './pages/admin/PesanKontak';
@@ -29,7 +31,6 @@ import GamifikasiKuis from './pages/admin/GamifikasiKuis';
 import GamifikasiMisi from './pages/admin/GamifikasiMisi';
 import Pengguna from './pages/admin/Pengguna';
 import NilaiTukarKoin from './pages/admin/NilaiTukarKoin';
-import KelolaTopUp from './pages/admin/KelolaTopUp';
 import ProfilAdmin from './pages/admin/ProfilAdmin';
 
 /**
@@ -56,6 +57,7 @@ function pagePath(pageId) {
     artikel: '/artikel',
     kontak: '/kontak',
     tentang: '/tentang',
+    panduan: '/panduan',
     'admin-login': '/admin/login',
     admin: '/admin/dashboard',
   };
@@ -73,7 +75,7 @@ function SessionLoading() {
         alignItems: 'center',
         justifyContent: 'center',
         gap: '16px',
-        backgroundColor: '#f0fdf4',
+        backgroundColor: '#F3F5F2',
       }}
     >
       <div
@@ -81,7 +83,7 @@ function SessionLoading() {
           width: '64px',
           height: '64px',
           borderRadius: '18px',
-          backgroundColor: '#16a34a',
+          backgroundColor: '#2E7D32',
           color: '#ffffff',
           display: 'flex',
           alignItems: 'center',
@@ -93,7 +95,7 @@ function SessionLoading() {
       >
         L
       </div>
-      <p style={{ color: '#15803d', fontWeight: '700', fontSize: '1.05rem' }}>
+      <p style={{ color: '#256E2B', fontWeight: '700', fontSize: '1.05rem' }}>
         Memuat Livora...
       </p>
     </div>
@@ -123,7 +125,7 @@ function RequireAdmin({ children }) {
  * Halaman login admin (/admin & /admin/login).
  * Sudah login sebagai admin → langsung ke panel CMS.
  */
-function AdminLoginRoute({ onNavigate, showToast }) {
+function AdminLoginRoute({ onNavigate, showToast, showSuccess }) {
   const { loading, isAdmin, sessions, activateSession } = useAuth();
 
   useEffect(() => {
@@ -134,7 +136,7 @@ function AdminLoginRoute({ onNavigate, showToast }) {
   if (isAdmin) return <Navigate to="/admin/dashboard" replace />;
   if (sessions.admin) return <SessionLoading />;
 
-  return <Login mode="admin" onNavigate={onNavigate} showToast={showToast} />;
+  return <Login mode="admin" onNavigate={onNavigate} showToast={showToast} showSuccess={showSuccess} />;
 }
 
 /** Detail artikel: slug diambil dari URL /artikel/:slug */
@@ -149,12 +151,21 @@ function AppShell() {
   const location = useLocation();
 
   const [toast, setToast] = useState(null);
+  const [popupSukses, setPopupSukses] = useState(null);
 
   const showToast = useCallback((message, type = 'success') => {
     setToast({ id: Date.now(), message, type });
   }, []);
 
   const closeToast = useCallback(() => setToast(null), []);
+
+  // Pop-up sukses pasca aksi mayor (simpan/hapus/verifikasi/terbit),
+  // dipakai bersama seluruh halaman admin dengan pola sama.
+  const showSuccess = useCallback((title, subtitle) => {
+    setPopupSukses({ id: Date.now(), title, subtitle });
+  }, []);
+
+  const closePopupSukses = useCallback(() => setPopupSukses(null), []);
 
   const handleNavigate = useCallback(
     (pageId) => {
@@ -226,7 +237,7 @@ function AppShell() {
     amati();
 
     // Elemen .reveal yang baru muncul belakangan (mis. artikel selesai
-    // di-fetch) tetap diamati — pemindaian ulang dibatasi 1x per frame.
+    // di-fetch) tetap diamati, pemindaian ulang dibatasi 1x per frame.
     let terjadwal = false;
     const watchdog = new MutationObserver(() => {
       if (terjadwal) return;
@@ -284,70 +295,87 @@ function AppShell() {
               />
             }
           />
-          <Route path="/kontak" element={<Contact showToast={showToast} />} />
+          <Route path="/kontak" element={<Contact showToast={showToast} onNavigate={handleNavigate} />} />
           <Route path="/tentang" element={<About onNavigate={handleNavigate} />} />
+          <Route path="/panduan" element={<Panduan onNavigate={handleNavigate} />} />
 
-          {/* Area admin: AdminLayout (topbar + sidebar), login di /admin & /admin/login */}
+          {/* Login admin tampil mandiri: tanpa topbar/sidebar CMS, supaya
+              halaman masuk terasa seperti portal perusahaan. */}
+          <Route
+            path="/admin"
+            element={
+              <AdminLoginRoute onNavigate={handleNavigate} showToast={showToast} showSuccess={showSuccess} />
+            }
+          />
+          <Route
+            path="/admin/login"
+            element={
+              <AdminLoginRoute onNavigate={handleNavigate} showToast={showToast} showSuccess={showSuccess} />
+            }
+          />
+
+          {/* Area CMS: AdminLayout (topbar + sidebar), wajib sesi admin */}
           <Route element={<AdminLayout />}>
-            <Route
-              path="/admin"
-              element={
-                <AdminLoginRoute onNavigate={handleNavigate} showToast={showToast} />
-              }
-            />
-            <Route
-              path="/admin/login"
-              element={
-                <AdminLoginRoute onNavigate={handleNavigate} showToast={showToast} />
-              }
-            />
-
-            {/* Halaman CMS — wajib sesi admin (guard dipakai sekali untuk grup ini) */}
+            {/* Halaman CMS, wajib sesi admin (guard dipakai sekali untuk grup ini) */}
             <Route element={<RequireAdmin><Outlet /></RequireAdmin>}>
-              <Route path="/admin/dashboard" element={<AdminDashboard showToast={showToast} />} />
+              <Route
+                path="/admin/dashboard"
+                element={<AdminDashboard showToast={showToast} showSuccess={showSuccess} />}
+              />
               <Route
                 path="/admin/verifikasi/setor"
-                element={<VerifikasiSetor showToast={showToast} />}
+                element={<VerifikasiSetor showToast={showToast} showSuccess={showSuccess} />}
               />
               <Route
                 path="/admin/verifikasi/reward"
-                element={<VerifikasiReward showToast={showToast} />}
+                element={<VerifikasiReward showToast={showToast} showSuccess={showSuccess} />}
               />
-              <Route path="/admin/artikel" element={<KelolaArtikel showToast={showToast} />} />
-              <Route path="/admin/pesan" element={<AdminPesanKontak showToast={showToast} />} />
+              <Route
+                path="/admin/artikel"
+                element={<KelolaArtikel showToast={showToast} showSuccess={showSuccess} />}
+              />
+              <Route
+                path="/admin/pesan"
+                element={<AdminPesanKontak showToast={showToast} showSuccess={showSuccess} />}
+              />
 
               {/* Master Data */}
               <Route
                 path="/admin/master/kategori"
-                element={<MasterKategoriSampah showToast={showToast} />}
+                element={<MasterKategoriSampah showToast={showToast} showSuccess={showSuccess} />}
               />
               <Route
                 path="/admin/master/jenis"
-                element={<MasterJenisSampah showToast={showToast} />}
+                element={<MasterJenisSampah showToast={showToast} showSuccess={showSuccess} />}
               />
               <Route
                 path="/admin/master/reward"
-                element={<MasterKatalogReward showToast={showToast} />}
+                element={<MasterKatalogReward showToast={showToast} showSuccess={showSuccess} />}
               />
               <Route
                 path="/admin/master/nilai-tukar"
-                element={<NilaiTukarKoin showToast={showToast} />}
+                element={<NilaiTukarKoin showToast={showToast} showSuccess={showSuccess} />}
               />
-              <Route path="/admin/master/top-up" element={<KelolaTopUp showToast={showToast} />} />
 
               {/* Gamifikasi */}
               <Route
                 path="/admin/gamifikasi/kuis"
-                element={<GamifikasiKuis showToast={showToast} />}
+                element={<GamifikasiKuis showToast={showToast} showSuccess={showSuccess} />}
               />
               <Route
                 path="/admin/gamifikasi/misi"
-                element={<GamifikasiMisi showToast={showToast} />}
+                element={<GamifikasiMisi showToast={showToast} showSuccess={showSuccess} />}
               />
 
               {/* Sistem */}
-              <Route path="/admin/pengguna" element={<Pengguna showToast={showToast} />} />
-              <Route path="/admin/profil" element={<ProfilAdmin showToast={showToast} />} />
+              <Route
+                path="/admin/pengguna"
+                element={<Pengguna showToast={showToast} showSuccess={showSuccess} />}
+              />
+              <Route
+                path="/admin/profil"
+                element={<ProfilAdmin showToast={showToast} showSuccess={showSuccess} />}
+              />
             </Route>
 
             {/* /admin/xxx yang tidak dikenal -> dashboard (guard yang arahkan) */}
@@ -369,6 +397,16 @@ function AppShell() {
           message={toast.message}
           type={toast.type}
           onClose={closeToast}
+        />
+      )}
+
+      {popupSukses && (
+        <SuccessPopup
+          key={popupSukses.id}
+          title={popupSukses.title}
+          subtitle={popupSukses.subtitle}
+          onClose={closePopupSukses}
+          seed={popupSukses.id}
         />
       )}
     </>

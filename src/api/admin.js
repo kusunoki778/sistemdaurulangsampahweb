@@ -132,7 +132,7 @@ export async function getAdminRewardKuponApi(kode) {
 }
 
 /**
- * Terbitkan QR pickup untuk kupon reward fisik.
+ * Terbitkan QR Pengambilan Hadiah untuk kupon reward fisik.
  * Respons: { permintaan, qr: { token, payload, expires_at, expires_in } }.
  */
 export async function terbitkanRewardQrApi(id) {
@@ -146,7 +146,7 @@ export async function terbitkanRewardQrApi(id) {
 
 /**
  * Selesaikan reward digital/legacy tanpa QR.
- * Reward fisik baru (punya hold koin) wajib lewat QR pickup.
+ * Reward fisik baru (punya hold koin) wajib lewat QR Pengambilan Hadiah.
  */
 export async function selesaikanRewardApi(id, catatan = '') {
   const res = await apiClient(`/admin/permintaan-reward/${id}/selesai`, {
@@ -156,7 +156,7 @@ export async function selesaikanRewardApi(id, catatan = '') {
   return { ...res, data: normalizeReward(res.data) };
 }
 
-/** Mulai proses payout digital (pending -> diproses). */
+/** Mulai proses pencairan digital (pending -> diproses). */
 export async function prosesRewardApi(id) {
   const res = await apiClient(`/admin/permintaan-reward/${id}/proses`, { method: 'POST' });
   return { ...res, data: normalizeReward(res.data) };
@@ -174,33 +174,6 @@ export async function gagalRewardApi(id, catatan) {
 /** Struk reward (endpoint user, diakses admin dengan scope admin). */
 export async function getRewardStrukApi(id) {
   const res = await apiClient(`/permintaan-reward/${id}/struk`, { scope: 'admin' });
-  return res.data;
-}
-
-/**
- * Riwayat top-up semua member (Midtrans Sandbox).
- * opts: { status?, page? }
- */
-export async function getAdminTopUpApi(opts = {}) {
-  const params = new URLSearchParams();
-  if (opts.status) params.set('status', opts.status);
-  if (opts.page) params.set('page', String(opts.page));
-  const qs = params.toString();
-  const res = await apiClient(`/admin/top-up${qs ? `?${qs}` : ''}`);
-  return res.data;
-}
-
-/** Pengaturan top up (kurs rupiah per koin & minimum nominal). */
-export async function getTopUpPengaturanApi() {
-  const res = await apiClient('/admin/top-up/pengaturan', { scope: 'admin' });
-  return res.data;
-}
-
-export async function updateTopUpPengaturanApi({ kurs_rupiah, minimum_rupiah }) {
-  const res = await apiClient('/admin/top-up/pengaturan', {
-    method: 'PUT',
-    body: JSON.stringify({ kurs_rupiah, minimum_rupiah }),
-  });
   return res.data;
 }
 
@@ -346,6 +319,31 @@ export async function updateKuisApi(id, data) {
 
 export async function deleteKuisApi(id) {
   return await apiClient(`/admin/quizzes/${id}`, { method: 'DELETE' });
+}
+
+// Soal Kuis (bersarang di kuis): daftar soal ikut dari getKuisDetailApi.
+// Catatan: detail kuis berbentuk objek, bukan list, jadi unwrap() tidak dipakai.
+export async function getKuisDetailApi(id) {
+  const res = await apiClient(`/admin/quizzes/${id}`);
+  return res.data ?? null;
+}
+
+export async function createSoalApi(kuisId, data) {
+  return await apiClient(`/admin/quizzes/${kuisId}/soal`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function updateSoalApi(kuisId, soalId, data) {
+  return await apiClient(`/admin/quizzes/${kuisId}/soal/${soalId}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteSoalApi(kuisId, soalId) {
+  return await apiClient(`/admin/quizzes/${kuisId}/soal/${soalId}`, { method: 'DELETE' });
 }
 
 // Misi (daily / weekly)

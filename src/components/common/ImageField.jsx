@@ -71,7 +71,7 @@ export default function ImageField({
           display: 'block',
           fontSize: '0.875rem',
           fontWeight: '600',
-          color: '#334155',
+          color: '#3C4A3E',
           marginBottom: '6px',
         }}
       >
@@ -85,9 +85,9 @@ export default function ImageField({
             alignItems: 'center',
             gap: '12px',
             padding: '10px',
-            border: '1.5px solid #cbd5e1',
+            border: '1.5px solid #C2CEC5',
             borderRadius: '10px',
-            backgroundColor: '#f8fafc',
+            backgroundColor: '#F3F5F2',
           }}
         >
           <img
@@ -101,7 +101,7 @@ export default function ImageField({
               flexShrink: 0,
             }}
           />
-          <div style={{ flex: 1, fontSize: '0.8rem', color: '#64748b' }}>
+          <div style={{ flex: 1, fontSize: '0.8rem', color: '#76877A' }}>
             {fileValue ? fileValue.name : 'Gambar dari URL'}
           </div>
           <button
@@ -114,9 +114,9 @@ export default function ImageField({
               gap: '6px',
               padding: '6px 10px',
               borderRadius: '8px',
-              border: '1px solid #cbd5e1',
+              border: '1px solid #C2CEC5',
               backgroundColor: '#ffffff',
-              color: '#334155',
+              color: '#3C4A3E',
               fontSize: '0.8rem',
               fontWeight: '600',
               cursor: 'pointer',
@@ -133,9 +133,9 @@ export default function ImageField({
               alignItems: 'center',
               padding: '6px',
               borderRadius: '8px',
-              border: '1px solid #fecaca',
+              border: '1px solid #F3D3CE',
               backgroundColor: '#fef2f2',
-              color: '#ef4444',
+              color: '#C0392B',
               cursor: 'pointer',
             }}
           >
@@ -152,10 +152,10 @@ export default function ImageField({
             gap: '10px',
             width: '100%',
             padding: '14px',
-            border: '1.5px dashed #cbd5e1',
+            border: '1.5px dashed #C2CEC5',
             borderRadius: '10px',
-            backgroundColor: '#f8fafc',
-            color: '#64748b',
+            backgroundColor: '#F3F5F2',
+            color: '#76877A',
             fontSize: '0.875rem',
             cursor: 'pointer',
             boxSizing: 'border-box',
@@ -188,7 +188,7 @@ export default function ImageField({
             marginTop: '8px',
             padding: '8px 12px',
             borderRadius: '8px',
-            border: '1px solid #cbd5e1',
+            border: '1px solid #C2CEC5',
             fontSize: '0.85rem',
             boxSizing: 'border-box',
           }}
@@ -196,12 +196,12 @@ export default function ImageField({
       )}
 
       {error ? (
-        <p style={{ fontSize: '0.8rem', color: '#ef4444', marginTop: '4px', fontWeight: '500' }}>
+        <p style={{ fontSize: '0.8rem', color: '#C0392B', marginTop: '4px', fontWeight: '500' }}>
           {error}
         </p>
       ) : (
         helperText && (
-          <p style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '4px' }}>{helperText}</p>
+          <p style={{ fontSize: '0.8rem', color: '#76877A', marginTop: '4px' }}>{helperText}</p>
         )
       )}
     </div>

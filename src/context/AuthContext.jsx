@@ -167,9 +167,9 @@ export function AuthProvider({ children }) {
     });
   }, []);
 
-  const login = useCallback(async (loginInput, password) => {
+  const login = useCallback(async (loginInput, password, extra = {}) => {
     try {
-      const res = await loginApi({ login: loginInput, password });
+      const res = await loginApi({ login: loginInput, password, ...extra });
       if (res.status === 'success' && res.data) {
         const userData = res.data.user || res.data;
         const role = userData.role === 'admin' ? 'admin' : 'user';

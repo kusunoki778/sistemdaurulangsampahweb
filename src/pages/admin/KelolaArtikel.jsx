@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit3, Trash2, RefreshCw } from 'lucide-react';
+import { Plus, Edit3, Trash2, RefreshCw, Newspaper } from 'lucide-react';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
+import DataTable from '../../components/admin/DataTable';
 import ImageField from '../../components/common/ImageField';
 import Input from '../../components/common/Input';
 import Modal from '../../components/common/Modal';
@@ -16,9 +17,9 @@ import { useConfirm } from '../../hooks/useConfirm';
 import AdminPageHeader from './AdminPageHeader';
 
 /**
- * Kelola Artikel Edukasi (CMS konten /artikel) — /admin/artikel
+ * Kelola Artikel Edukasi (CMS konten /artikel), /admin/artikel
  */
-export default function KelolaArtikel({ showToast }) {
+export default function KelolaArtikel({ showToast, showSuccess }) {
   const confirm = useConfirm();
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -92,10 +93,11 @@ export default function KelolaArtikel({ showToast }) {
     try {
       if (editingArticleId) {
         await updateArticleApi(editingArticleId, payload);
-        if (showToast) showToast('Artikel berhasil diperbarui!', 'success');
+        // Aksi mayor: tampilkan pop-up sukses alih-alih toast
+        if (showSuccess) showSuccess('Berhasil Diperbarui', 'Artikel berhasil diperbarui!');
       } else {
         await createArticleApi(payload);
-        if (showToast) showToast('Artikel baru berhasil diterbitkan!', 'success');
+        if (showSuccess) showSuccess('Artikel Diterbitkan', 'Kini tayang di aplikasi member dan website.');
       }
       setArticleModalOpen(false);
       loadArticlesData();
@@ -115,7 +117,7 @@ export default function KelolaArtikel({ showToast }) {
     ) {
       try {
         await deleteArticleApi(id);
-        if (showToast) showToast('Artikel berhasil dihapus.', 'success');
+        if (showSuccess) showSuccess('Berhasil Dihapus', 'Artikel kini tidak lagi tayang.');
         loadArticlesData();
       } catch (err) {
         if (showToast) showToast(err.message || 'Gagal menghapus artikel', 'error');
@@ -123,8 +125,78 @@ export default function KelolaArtikel({ showToast }) {
     }
   };
 
+  // Kolom tabel baku: judul, kategori, penulis, tanggal, dan aksi baris.
+  const columns = [
+    {
+      key: 'judul',
+      label: 'Judul Artikel',
+      minWidth: '280px',
+      render: (art) => (
+        <div
+          style={{
+            fontWeight: '700',
+            color: '#17291A',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            maxWidth: '340px',
+          }}
+        >
+          {art.judul}
+        </div>
+      ),
+    },
+    {
+      key: 'kategori',
+      label: 'Kategori',
+      nowrap: true,
+      render: (art) => (
+        <Badge variant="green" size="sm">
+          {art.kategori}
+        </Badge>
+      ),
+    },
+    {
+      key: 'penulis',
+      label: 'Penulis',
+      nowrap: true,
+      render: (art) => (
+        <span style={{ color: '#76877A' }}>{art.author?.name?.split(' ')[0] || 'Admin'}</span>
+      ),
+    },
+    {
+      key: 'tanggal_publikasi',
+      label: 'Tanggal Publikasi',
+      nowrap: true,
+      render: (art) => (
+        <span style={{ color: '#76877A' }}>{formatDate(art.tanggal_publikasi)}</span>
+      ),
+    },
+    {
+      key: 'aksi',
+      label: 'Aksi',
+      align: 'right',
+      nowrap: true,
+      render: (art) => (
+        <div style={{ display: 'inline-flex', gap: '8px' }}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => handleOpenEditArticle(art)}
+            leftIcon={<Edit3 size={14} />}
+          >
+            Edit
+          </Button>
+          <Button size="sm" variant="danger" onClick={() => handleDeleteArticle(art.id)}>
+            <Trash2 size={14} />
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
   return (
-    <div style={{ backgroundColor: '#f0fdf4', minHeight: '85vh', paddingBottom: '80px' }}>
+    <div style={{ backgroundColor: '#F3F5F2', minHeight: '85vh', paddingBottom: '80px' }}>
       <AdminPageHeader
         badges={[{ text: 'Konten & Edukasi', variant: 'blue' }]}
         title="Kelola Artikel Edukasi"
@@ -153,10 +225,10 @@ export default function KelolaArtikel({ showToast }) {
           }}
         >
           <div>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#0f172a' }}>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#17291A' }}>
               Daftar Artikel Edukasi
             </h3>
-            <p style={{ fontSize: '0.85rem', color: '#64748b' }}>
+            <p style={{ fontSize: '0.85rem', color: '#76877A' }}>
               {articles.length} artikel terdaftar di CMS Livora
             </p>
           </div>
@@ -166,115 +238,16 @@ export default function KelolaArtikel({ showToast }) {
           </Button>
         </div>
 
-        {loading ? (
-          <div style={{ textAlign: 'center', padding: '40px 0', color: '#64748b' }}>
-            Memuat artikel...
-          </div>
-        ) : articles.length === 0 ? (
-          <div
-            style={{
-              textAlign: 'center',
-              padding: '40px',
-              backgroundColor: '#ffffff',
-              borderRadius: '16px',
-              border: '1px solid #e2e8f0',
-              color: '#64748b',
-            }}
-          >
-            Belum ada artikel. Klik &quot;Tambah Artikel Baru&quot; untuk menerbitkan konten
-            pertama.
-          </div>
-        ) : (
-          <div
-            style={{
-              backgroundColor: '#ffffff',
-              borderRadius: '16px',
-              border: '1px solid #e2e8f0',
-              overflowX: 'auto',
-            }}
-          >
-            <table
-              style={{
-                width: '100%',
-                borderCollapse: 'collapse',
-                textAlign: 'left',
-                fontSize: '0.9rem',
-              }}
-            >
-              <thead>
-                <tr
-                  style={{
-                    backgroundColor: '#f8fafc',
-                    borderBottom: '1px solid #e2e8f0',
-                    color: '#64748b',
-                    fontSize: '0.8rem',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  <th style={{ padding: '14px 20px' }}>Judul Artikel</th>
-                  <th style={{ padding: '14px 16px' }}>Kategori</th>
-                  <th style={{ padding: '14px 16px' }}>Penulis</th>
-                  <th style={{ padding: '14px 16px' }}>Tanggal Publikasi</th>
-                  <th style={{ padding: '14px 20px', textAlign: 'right' }}>Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {articles.map((art) => (
-                  <tr key={art.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td
-                      style={{
-                        padding: '14px 20px',
-                        fontWeight: '700',
-                        color: '#0f172a',
-                        maxWidth: '340px',
-                      }}
-                    >
-                      <div
-                        style={{
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        {art.judul}
-                      </div>
-                    </td>
-                    <td style={{ padding: '14px 16px' }}>
-                      <Badge variant="green" size="sm">
-                        {art.kategori}
-                      </Badge>
-                    </td>
-                    <td style={{ padding: '14px 16px', color: '#64748b' }}>
-                      {art.author?.name?.split(' ')[0] || 'Admin'}
-                    </td>
-                    <td style={{ padding: '14px 16px', color: '#64748b' }}>
-                      {formatDate(art.tanggal_publikasi)}
-                    </td>
-                    <td style={{ padding: '14px 20px', textAlign: 'right' }}>
-                      <div style={{ display: 'inline-flex', gap: '8px' }}>
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => handleOpenEditArticle(art)}
-                          leftIcon={<Edit3 size={14} />}
-                        >
-                          Edit
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="danger"
-                          onClick={() => handleDeleteArticle(art.id)}
-                        >
-                          <Trash2 size={14} />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <DataTable
+          columns={columns}
+          rows={articles}
+          loading={loading}
+          emptyIcon={<Newspaper size={40} />}
+          emptyTitle="Belum ada artikel edukasi"
+          emptyMessage={'Klik "Tambah Artikel Baru" untuk menerbitkan konten pertama.'}
+          onEmptyAction={handleOpenAddArticle}
+          emptyActionLabel="Tambah Artikel"
+        />
       </div>
 
       {/* Modal Add / Edit Artikel */}

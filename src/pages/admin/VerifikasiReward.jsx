@@ -20,34 +20,13 @@ import {
 } from '../../api/admin';
 import { useConfirm } from '../../hooks/useConfirm';
 import AdminPageHeader from './AdminPageHeader';
+import DataTable from '../../components/admin/DataTable';
 
 const CARD = {
   backgroundColor: '#ffffff',
   borderRadius: '16px',
-  border: '1px solid #e2e8f0',
+  border: '1px solid #E4EAE3',
   padding: '20px',
-};
-
-const TABLE_WRAPPER = {
-  backgroundColor: '#ffffff',
-  borderRadius: '16px',
-  border: '1px solid #e2e8f0',
-  overflowX: 'auto',
-};
-
-const TABLE = {
-  width: '100%',
-  borderCollapse: 'collapse',
-  textAlign: 'left',
-  fontSize: '0.9rem',
-};
-
-const HEAD_ROW = {
-  backgroundColor: '#f8fafc',
-  borderBottom: '1px solid #e2e8f0',
-  color: '#64748b',
-  fontSize: '0.8rem',
-  textTransform: 'uppercase',
 };
 
 const STATUS_VARIANT = {
@@ -61,9 +40,9 @@ const STATUS_VARIANT = {
 };
 
 const STATUS_LABEL = {
-  pending: 'Pending',
+  pending: 'Menunggu Verifikasi',
   siap_diambil: 'Siap Diambil',
-  diproses: 'Diproses',
+  diproses: 'Sedang Diproses',
   selesai: 'Selesai',
   ditolak: 'Ditolak',
   kedaluwarsa: 'Kedaluwarsa',
@@ -72,34 +51,47 @@ const STATUS_LABEL = {
 
 const STATUS_OPTIONS = [
   { label: 'Semua status', value: '' },
-  { label: 'Pending', value: 'pending' },
+  { label: 'Menunggu Verifikasi', value: 'pending' },
   { label: 'Siap diambil', value: 'siap_diambil' },
-  { label: 'Diproses', value: 'diproses' },
+  { label: 'Sedang Diproses', value: 'diproses' },
   { label: 'Selesai', value: 'selesai' },
   { label: 'Kedaluwarsa', value: 'kedaluwarsa' },
   { label: 'Dibatalkan', value: 'dibatalkan' },
 ];
 
 const TIPE_LABEL = {
-  barang: 'Barang Fisik',
-  voucher: 'Voucher',
+  barang: 'Hadiah Fisik',
+  voucher: 'Voucher Digital',
   saldo_digital: 'Saldo Digital',
 };
 
 /**
- * Verifikasi Tukar Reward — /admin/verifikasi/reward
+ * Nomor e-wallet disamarkan di CMS (P0 audit): 4 digit depan + 4 digit
+ * belakang. Nomor lengkap hanya tampil di struk.
+ */
+function samarkanNomor(nomor) {
+  const bersih = String(nomor ?? '');
+
+  if (bersih.length === 0) return '';
+  if (bersih.length <= 8) return `${'•'.repeat(Math.max(2, bersih.length - 2))}${bersih.slice(-2)}`;
+
+  return `${bersih.slice(0, 4)}${'•'.repeat(Math.max(4, bersih.length - 8))}${bersih.slice(-4)}`;
+}
+
+/**
+ * Verifikasi Tukar Reward, /admin/verifikasi/reward
  *
- * Alur reward fisik (kupon + QR pickup):
+ * Alur reward fisik (kupon + QR Pengambilan Hadiah):
  * 1. Member tukar reward dari rumah -> koin DITAHAN (belum dipotong) dan
  *    kupon LV-XXXX-XXXX diterbitkan dengan masa berlaku (default 3 hari).
- * 2. Member datang ke titik pengambilan; admin memasukkan kode kupon di sini.
- * 3. Admin menampilkan QR pickup; member memindai lalu menekan Konfirmasi.
+ * 2. Member datang ke lokasi Livora; admin memasukkan kode kupon di sini.
+ * 3. Admin menampilkan QR Pengambilan Hadiah; member memindai lalu menekan Konfirmasi.
  * 4. Koin resmi dipotong, status selesai, barang diserahkan.
  *
  * Kupon yang lewat masa berlaku otomatis kedaluwarsa saat dibaca (lazy expiry):
  * koin hold dilepas dan stok dikembalikan tanpa perlu cron.
  */
-export default function VerifikasiReward({ showToast }) {
+export default function VerifikasiReward({ showToast, showSuccess }) {
   const confirm = useConfirm();
 
   const [rewardList, setRewardList] = useState([]);
@@ -120,8 +112,11 @@ export default function VerifikasiReward({ showToast }) {
 
   // { permintaan, qr, image, secondsLeft }
   const [qrState, setQrState] = useState(null);
+  // Id permintaan yang sedang dikirim ke server. Tombol aksi dinonaktifkan
+  // supaya klik ganda tidak memproses pencairan dua kali.
+  const [aksiId, setAksiId] = useState(null);
 
-  // Struk payout (data dari endpoint struk).
+  // Struk pencairan (data dari endpoint struk).
   const [strukState, setStrukState] = useState(null);
   const [strukLoading, setStrukLoading] = useState(false);
 
@@ -176,7 +171,7 @@ export default function VerifikasiReward({ showToast }) {
       image = await QRCode.toDataURL(qr.payload, {
         width: 320,
         margin: 1,
-        color: { dark: '#0f172a', light: '#ffffff' },
+        color: { dark: '#17291A', light: '#ffffff' },
       });
     } catch (err) {
       console.error(err);
@@ -235,6 +230,9 @@ export default function VerifikasiReward({ showToast }) {
   };
 
   const handleTerbitkanQr = async (permintaan) => {
+    if (aksiId) return;
+    setAksiId(permintaan.id);
+
     try {
       const res = await terbitkanRewardQrApi(permintaan.id);
       await openQr(res.permintaan, res.qr);
@@ -245,12 +243,15 @@ export default function VerifikasiReward({ showToast }) {
 
       loadRewardData();
     } catch (err) {
-      if (showToast) showToast(err.message || 'Gagal menerbitkan QR pickup.', 'error');
+      if (showToast) showToast(err.message || 'Gagal menerbitkan QR Pengambilan Hadiah.', 'error');
+    } finally {
+      setAksiId(null);
     }
   };
 
   const handleReissue = async () => {
-    if (!qrState) return;
+    if (!qrState || aksiId) return;
+    setAksiId(qrState.permintaan.id);
 
     try {
       const res = await terbitkanRewardQrApi(qrState.permintaan.id);
@@ -261,74 +262,85 @@ export default function VerifikasiReward({ showToast }) {
       }
 
       loadRewardData();
-      if (showToast) showToast('QR baru diterbitkan. Token lama tidak berlaku lagi.', 'success');
+      if (showSuccess) showSuccess('QR Diterbitkan', 'Token lama otomatis tidak berlaku.');
     } catch (err) {
       if (showToast) showToast(err.message || 'Gagal menerbitkan QR baru.', 'error');
+    } finally {
+      setAksiId(null);
     }
   };
 
   const handleSelesaikan = async (permintaan) => {
     const ok = await confirm({
-      title: 'Tandai payout selesai?',
+      title: 'Tandai pencairan selesai?',
       message:
-        'Pencairan disimulasikan: struk "Pencairan Berhasil - Simulasi" akan diterbitkan untuk member. Koin sudah dipotong saat klaim, tidak ada pemotongan tambahan.',
+        'Struk pencairan berhasil akan diterbitkan untuk member. Koin sudah dipotong saat klaim, tidak ada pemotongan tambahan.',
       confirmText: 'Tandai Selesai',
     });
 
-    if (!ok) return;
+    if (!ok || aksiId) return;
+    setAksiId(permintaan.id);
 
     try {
       await selesaikanRewardApi(permintaan.id);
       setQrState(null);
       loadRewardData();
       window.dispatchEvent(new Event('livora:stats-changed'));
-      if (showToast) showToast('Payout ditandai selesai. Struk tersedia di riwayat member.', 'success');
+      if (showSuccess) showSuccess('Pencairan Selesai', 'Pencairan ditandai selesai. Struk tersedia di riwayat member.');
     } catch (err) {
-      if (showToast) showToast(err.message || 'Gagal menyelesaikan payout.', 'error');
+      if (showToast) showToast(err.message || 'Gagal menyelesaikan pencairan.', 'error');
+    } finally {
+      setAksiId(null);
     }
   };
 
   const handleProses = async (permintaan) => {
     const ok = await confirm({
-      title: 'Proses payout digital?',
+      title: 'Proses pencairan digital?',
       message:
-        'Status berubah menjadi Diproses. Setelah ini tandai Selesai (berhasil) atau Gagal (refund otomatis).',
-      confirmText: 'Proses Payout',
+        'Status berubah menjadi Sedang Diproses. Setelah ini tandai Selesai (berhasil) atau Gagal (koin dikembalikan otomatis).',
+      confirmText: 'Proses Pencairan',
     });
 
-    if (!ok) return;
+    if (!ok || aksiId) return;
+    setAksiId(permintaan.id);
 
     try {
       await prosesRewardApi(permintaan.id);
       loadRewardData();
       window.dispatchEvent(new Event('livora:stats-changed'));
-      if (showToast) showToast('Payout sedang diproses (simulasi).', 'success');
+      if (showSuccess) showSuccess('Pencairan Diproses', 'Pencairan digital sedang diproses lewat Xendit.');
     } catch (err) {
-      if (showToast) showToast(err.message || 'Gagal memproses payout.', 'error');
+      if (showToast) showToast(err.message || 'Gagal memproses pencairan.', 'error');
+    } finally {
+      setAksiId(null);
     }
   };
 
   const handleGagal = async (permintaan) => {
     const alasan = await confirm({
-      title: 'Tandai payout gagal?',
+      title: 'Tandai pencairan gagal?',
       message: 'Koin member akan dikembalikan otomatis dan stok reward dikembalikan.',
       withInput: true,
       inputLabel: 'Alasan kegagalan',
       inputPlaceholder: 'Mis. nomor e-wallet tidak terdaftar...',
       defaultValue: 'Nomor e-wallet tidak terdaftar.',
-      confirmText: 'Tandai Gagal & Refund',
+      confirmText: 'Tandai Gagal & Kembalikan Koin',
       danger: true,
     });
 
-    if (!alasan) return;
+    if (!alasan || aksiId) return;
+    setAksiId(permintaan.id);
 
     try {
-      const res = await gagalRewardApi(permintaan.id, alasan.trim());
+      await gagalRewardApi(permintaan.id, alasan.trim());
       loadRewardData();
       window.dispatchEvent(new Event('livora:stats-changed'));
-      if (showToast) showToast(res.message || 'Payout gagal. Koin dikembalikan.', 'success');
+      if (showSuccess) showSuccess('Status Pencairan Diperbarui', 'Koin member telah dikembalikan.');
     } catch (err) {
-      if (showToast) showToast(err.message || 'Gagal menandai payout gagal.', 'error');
+      if (showToast) showToast(err.message || 'Gagal menandai pencairan gagal.', 'error');
+    } finally {
+      setAksiId(null);
     }
   };
 
@@ -354,7 +366,7 @@ export default function VerifikasiReward({ showToast }) {
       title: 'Batalkan kupon reward?',
       message: fisikBaru
         ? 'Koin yang ditahan akan dilepas (saldo member tidak berubah) dan stok reward dikembalikan.'
-        : 'Koin yang sudah dipotong akan dikembalikan ke wallet member dan stok dikembalikan.',
+        : 'Koin yang sudah dipotong akan dikembalikan ke saldo koin member dan stok dikembalikan.',
       withInput: true,
       inputLabel: 'Alasan pembatalan',
       inputPlaceholder: 'Tulis alasan yang jelas untuk member...',
@@ -363,7 +375,8 @@ export default function VerifikasiReward({ showToast }) {
       danger: true,
     });
 
-    if (!alasan) return;
+    if (!alasan || aksiId) return;
+    setAksiId(permintaan.id);
 
     try {
       const res = await batalkanRewardApi(permintaan.id, alasan.trim());
@@ -373,9 +386,11 @@ export default function VerifikasiReward({ showToast }) {
 
       loadRewardData();
       window.dispatchEvent(new Event('livora:stats-changed'));
-      if (showToast) showToast(res.message || 'Kupon dibatalkan.', 'success');
+      if (showSuccess) showSuccess('Verifikasi Selesai', 'Keputusan telah dicatat dan member mendapat pemberitahuan.');
     } catch (err) {
       if (showToast) showToast(err.message || 'Gagal membatalkan kupon.', 'error');
+    } finally {
+      setAksiId(null);
     }
   };
 
@@ -397,19 +412,32 @@ export default function VerifikasiReward({ showToast }) {
             size="sm"
             variant="primary"
             onClick={() => handleTerbitkanQr(item)}
+            disabled={aksiId === item.id}
             leftIcon={<QrCode size={14} />}
           >
-            QR Pickup
+            QR Pengambilan Hadiah
           </Button>
           <Button
             size="sm"
             variant="danger"
             onClick={() => handleBatalkan(item)}
+            disabled={aksiId === item.id}
             leftIcon={<XCircle size={14} />}
           >
             Batalkan
           </Button>
         </div>
+      );
+    }
+
+    // Pencairan saldo digital sepenuhnya diurus sistem lewat Xendit.
+    // Admin tidak memproses atau menandai selesai secara manual.
+    if (item.reward?.tipe === 'saldo_digital' && item.status_mentah !== 'selesai') {
+      const gagal = ['kedaluwarsa', 'dibatalkan', 'ditolak', 'gagal'].includes(item.status_mentah);
+      return (
+        <span style={{ fontSize: '0.8rem', color: gagal ? '#9AAB9D' : '#2E7D32', fontWeight: 600 }}>
+          {gagal ? 'Tidak bisa diproses' : 'Diproses otomatis lewat Xendit'}
+        </span>
       );
     }
 
@@ -420,6 +448,7 @@ export default function VerifikasiReward({ showToast }) {
             size="sm"
             variant="secondary"
             onClick={() => handleSelesaikan(item)}
+            disabled={aksiId === item.id}
             leftIcon={<CheckCircle2 size={14} />}
           >
             Tandai Selesai
@@ -428,6 +457,7 @@ export default function VerifikasiReward({ showToast }) {
             size="sm"
             variant="danger"
             onClick={() => handleBatalkan(item)}
+            disabled={aksiId === item.id}
             leftIcon={<XCircle size={14} />}
           >
             Batalkan
@@ -443,14 +473,16 @@ export default function VerifikasiReward({ showToast }) {
             size="sm"
             variant="primary"
             onClick={() => handleProses(item)}
+            disabled={aksiId === item.id}
             leftIcon={<PlayCircle size={14} />}
           >
-            Proses
+            Proses Pencairan
           </Button>
           <Button
             size="sm"
             variant="danger"
             onClick={() => handleBatalkan(item)}
+            disabled={aksiId === item.id}
             leftIcon={<XCircle size={14} />}
           >
             Batalkan
@@ -466,6 +498,7 @@ export default function VerifikasiReward({ showToast }) {
             size="sm"
             variant="secondary"
             onClick={() => handleSelesaikan(item)}
+            disabled={aksiId === item.id}
             leftIcon={<CheckCircle2 size={14} />}
           >
             Tandai Selesai
@@ -474,9 +507,10 @@ export default function VerifikasiReward({ showToast }) {
             size="sm"
             variant="danger"
             onClick={() => handleGagal(item)}
+            disabled={aksiId === item.id}
             leftIcon={<XOctagon size={14} />}
           >
-            Gagal & Refund
+            Tandai Gagal & Kembalikan Koin
           </Button>
         </div>
       );
@@ -496,7 +530,7 @@ export default function VerifikasiReward({ showToast }) {
     }
 
     return (
-      <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+      <span style={{ fontSize: '0.8rem', color: '#9AAB9D' }}>
         {['kedaluwarsa', 'dibatalkan', 'ditolak', 'gagal'].includes(item.status_mentah)
           ? 'Tidak bisa diproses'
           : 'Reward diserahkan'}
@@ -507,7 +541,7 @@ export default function VerifikasiReward({ showToast }) {
   const renderKuponCard = () => {
     if (kuponLoading) {
       return (
-        <div style={{ fontSize: '0.85rem', color: '#94a3b8', padding: '8px 0' }}>Mencari kupon...</div>
+        <div style={{ fontSize: '0.85rem', color: '#9AAB9D', padding: '8px 0' }}>Mencari kupon...</div>
       );
     }
 
@@ -518,8 +552,8 @@ export default function VerifikasiReward({ showToast }) {
             padding: '12px 14px',
             borderRadius: '12px',
             backgroundColor: '#fef2f2',
-            border: '1px solid #fecaca',
-            color: '#b91c1c',
+            border: '1px solid #F3D3CE',
+            color: '#A93226',
             fontSize: '0.85rem',
           }}
         >
@@ -538,16 +572,16 @@ export default function VerifikasiReward({ showToast }) {
           marginTop: '14px',
           padding: '16px',
           borderRadius: '12px',
-          backgroundColor: '#f8fafc',
-          border: '1px solid #e2e8f0',
+          backgroundColor: '#F3F5F2',
+          border: '1px solid #E4EAE3',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
           <div>
-            <div style={{ fontFamily: 'monospace', fontSize: '1.05rem', fontWeight: '800', color: '#0f172a' }}>
+            <div style={{ fontFamily: 'monospace', fontSize: '1.05rem', fontWeight: '800', color: '#17291A' }}>
               {item.kode_klaim}
             </div>
-            <div style={{ fontSize: '0.82rem', color: '#64748b', marginTop: '2px' }}>
+            <div style={{ fontSize: '0.82rem', color: '#76877A', marginTop: '2px' }}>
               {item.user?.name || 'Member'} · @{item.user?.username}
             </div>
           </div>
@@ -565,43 +599,43 @@ export default function VerifikasiReward({ showToast }) {
           }}
         >
           <div>
-            <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: '600' }}>REWARD</div>
-            <div style={{ fontSize: '0.88rem', fontWeight: '600', color: '#334155' }}>
+            <div style={{ fontSize: '0.72rem', color: '#9AAB9D', fontWeight: '600' }}>REWARD</div>
+            <div style={{ fontSize: '0.88rem', fontWeight: '600', color: '#3C4A3E' }}>
               {item.reward?.nama_reward || '-'}
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: '600' }}>TIPE</div>
-            <div style={{ fontSize: '0.88rem', fontWeight: '600', color: '#334155' }}>
+            <div style={{ fontSize: '0.72rem', color: '#9AAB9D', fontWeight: '600' }}>TIPE</div>
+            <div style={{ fontSize: '0.88rem', fontWeight: '600', color: '#3C4A3E' }}>
               {TIPE_LABEL[item.reward?.tipe] || item.reward?.tipe || '-'}
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: '600' }}>KOIN</div>
-            <div style={{ fontSize: '0.88rem', fontWeight: '700', color: '#b45309' }}>
+            <div style={{ fontSize: '0.72rem', color: '#9AAB9D', fontWeight: '600' }}>KOIN</div>
+            <div style={{ fontSize: '0.88rem', fontWeight: '700', color: '#8A5B00' }}>
               {formatCoins(item.koin_ditukar)} koin
               {Number(item.koin_ditahan) > 0 ? ' (ditahan)' : ''}
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: '600' }}>BERLAKU SAMPAI</div>
-            <div style={{ fontSize: '0.88rem', fontWeight: '600', color: '#334155' }}>
+            <div style={{ fontSize: '0.72rem', color: '#9AAB9D', fontWeight: '600' }}>BERLAKU SAMPAI</div>
+            <div style={{ fontSize: '0.88rem', fontWeight: '600', color: '#3C4A3E' }}>
               {item.expires_at ? formatDateTime(item.expires_at) : 'Tanpa batas (data lama)'}
             </div>
           </div>
         </div>
 
         {item.nomor_tujuan_digital && (
-          <div style={{ marginTop: '12px', fontSize: '0.82rem', color: '#334155' }}>
-            <span style={{ color: '#94a3b8', fontWeight: '600' }}>NO. E-WALLET: </span>
-            <span style={{ fontFamily: 'monospace' }}>{item.nomor_tujuan_digital}</span>
+          <div style={{ marginTop: '12px', fontSize: '0.82rem', color: '#3C4A3E' }}>
+            <span style={{ color: '#9AAB9D', fontWeight: '600' }}>NO. E-WALLET: </span>
+            <span style={{ fontFamily: 'monospace' }}>{samarkanNomor(item.nomor_tujuan_digital)}</span>
           </div>
         )}
 
         {isFisikAktif(item) && (
           <div style={{ display: 'flex', gap: '8px', marginTop: '16px', flexWrap: 'wrap' }}>
             <Button variant="primary" onClick={() => handleTerbitkanQr(item)} leftIcon={<QrCode size={15} />}>
-              Terbitkan QR Pickup
+              Terbitkan QR Pengambilan Hadiah
             </Button>
             <Button variant="danger" onClick={() => handleBatalkan(item)} leftIcon={<XCircle size={15} />}>
               Batalkan
@@ -609,7 +643,24 @@ export default function VerifikasiReward({ showToast }) {
           </div>
         )}
 
-        {!isFisikAktif(item) && item.status_mentah === 'pending' && (
+        {!isFisikAktif(item) && item.reward?.tipe === 'saldo_digital' && item.status_mentah !== 'selesai' && (
+          <div
+            style={{
+              marginTop: '16px',
+              padding: '10px 14px',
+              borderRadius: '12px',
+              backgroundColor: '#EDF6EE',
+              border: '1px solid #CFE7D3',
+              color: '#2E7D32',
+              fontSize: '0.82rem',
+              fontWeight: '600',
+            }}
+          >
+            Pencairan diproses otomatis lewat Xendit. Status dan notifikasi diperbarui sistem.
+          </div>
+        )}
+
+        {!isFisikAktif(item) && item.reward?.tipe !== 'saldo_digital' && item.status_mentah === 'pending' && (
           <div style={{ display: 'flex', gap: '8px', marginTop: '16px', flexWrap: 'wrap' }}>
             {isLegacyFisik(item) || item.reward?.tipe === 'voucher' ? (
               <Button variant="secondary" onClick={() => handleSelesaikan(item)} leftIcon={<CheckCircle2 size={15} />}>
@@ -617,7 +668,7 @@ export default function VerifikasiReward({ showToast }) {
               </Button>
             ) : (
               <Button variant="primary" onClick={() => handleProses(item)} leftIcon={<PlayCircle size={15} />}>
-                Proses Payout
+                Proses Pencairan
               </Button>
             )}
             <Button variant="danger" onClick={() => handleBatalkan(item)} leftIcon={<XCircle size={15} />}>
@@ -626,13 +677,13 @@ export default function VerifikasiReward({ showToast }) {
           </div>
         )}
 
-        {item.status_mentah === 'diproses' && (
+        {item.reward?.tipe !== 'saldo_digital' && item.status_mentah === 'diproses' && (
           <div style={{ display: 'flex', gap: '8px', marginTop: '16px', flexWrap: 'wrap' }}>
             <Button variant="secondary" onClick={() => handleSelesaikan(item)} leftIcon={<CheckCircle2 size={15} />}>
               Tandai Selesai
             </Button>
             <Button variant="danger" onClick={() => handleGagal(item)} leftIcon={<XOctagon size={15} />}>
-              Gagal & Refund
+              Tandai Gagal & Kembalikan Koin
             </Button>
           </div>
         )}
@@ -646,7 +697,7 @@ export default function VerifikasiReward({ showToast }) {
         )}
 
         {item.catatan_admin && (
-          <p style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '12px' }}>
+          <p style={{ fontSize: '0.78rem', color: '#76877A', marginTop: '12px' }}>
             Catatan: {item.catatan_admin}
           </p>
         )}
@@ -658,12 +709,94 @@ export default function VerifikasiReward({ showToast }) {
   const detik = qrState ? qrState.secondsLeft % 60 : 0;
   const sudahKedaluwarsa = qrState ? qrState.secondsLeft <= 0 : false;
 
+  // Kolom tabel riwayat penukaran reward.
+  const columns = [
+    {
+      key: 'member',
+      label: 'Member / Kupon',
+      minWidth: '240px',
+      render: (item) => (
+        <div>
+          <div style={{ fontWeight: '700', color: '#17291A' }}>{item.user?.name || 'Member'}</div>
+          <div style={{ fontSize: '0.78rem', color: '#76877A' }}>@{item.user?.username}</div>
+          <div
+            style={{
+              fontSize: '0.72rem',
+              color: '#9AAB9D',
+              fontFamily: 'monospace',
+              marginTop: '4px',
+            }}
+          >
+            {item.kode_klaim}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'reward',
+      label: 'Reward',
+      minWidth: '180px',
+      render: (item) => (
+        <div>
+          <div style={{ fontWeight: '600', color: '#3C4A3E' }}>{item.reward?.nama_reward || '-'}</div>
+          <div style={{ fontSize: '0.76rem', color: '#9AAB9D' }}>
+            {TIPE_LABEL[item.reward?.tipe] || item.reward?.tipe || '-'}
+          </div>
+          {item.nomor_tujuan_digital && (
+            <div style={{ fontSize: '0.72rem', color: '#76877A', fontFamily: 'monospace', marginTop: '2px' }}>
+              {samarkanNomor(item.nomor_tujuan_digital)}
+            </div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'koin',
+      label: 'Koin',
+      numeric: true,
+      nowrap: true,
+      minWidth: '110px',
+      render: (item) => (
+        <div style={{ fontWeight: '700', color: '#B26A00' }}>
+          {formatCoins(item.koin_ditukar)} koin
+          {Number(item.koin_ditahan) > 0 && (
+            <div style={{ fontSize: '0.72rem', color: '#9AAB9D', fontWeight: '500' }}>ditahan</div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      minWidth: '150px',
+      render: (item) => (
+        <div>
+          <Badge variant={STATUS_VARIANT[item.status_mentah] || 'gray'} size="sm">
+            {STATUS_LABEL[item.status_mentah] || item.status}
+          </Badge>
+          {item.expires_at && ['pending', 'siap_diambil'].includes(item.status_mentah) && (
+            <div style={{ fontSize: '0.72rem', color: '#9AAB9D', marginTop: '4px' }}>
+              Berlaku s.d. {formatDateTime(item.expires_at)}
+            </div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'aksi',
+      label: 'Aksi',
+      align: 'right',
+      nowrap: true,
+      render: (item) => renderAksi(item),
+    },
+  ];
+
   return (
-    <div style={{ backgroundColor: '#f0fdf4', minHeight: '85vh', paddingBottom: '80px' }}>
+    <div style={{ backgroundColor: '#F3F5F2', minHeight: '85vh', paddingBottom: '80px' }}>
       <AdminPageHeader
         badges={[{ text: 'Verifikasi Transaksi', variant: 'blue' }]}
         title="Verifikasi Tukar Reward"
-        subtitle="Member menukar reward dari rumah (koin ditahan), lalu menunjukkan kode kupon di titik pengambilan. Admin menerbitkan QR pickup dan member mengonfirmasi lewat aplikasi."
+        subtitle="Member menukar reward dari rumah (koin ditahan), lalu menunjukkan kode kupon di lokasi Livora. Admin menerbitkan QR Pengambilan Hadiah dan member mengonfirmasi lewat aplikasi."
         actions={
           <Button
             variant="secondary"
@@ -679,10 +812,10 @@ export default function VerifikasiReward({ showToast }) {
       <div className="container" style={{ marginTop: '28px' }}>
         {/* Pengaturan masa berlaku kupon */}
         <div style={{ ...CARD, marginBottom: '24px' }}>
-          <h2 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#0f172a' }}>
+          <h2 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#17291A' }}>
             Pengaturan Kupon
           </h2>
-          <p style={{ fontSize: '0.82rem', color: '#64748b', marginTop: '4px' }}>
+          <p style={{ fontSize: '0.82rem', color: '#76877A', marginTop: '4px' }}>
             Masa berlaku kupon reward fisik sejak diterbitkan. Kupon yang sudah terbit tidak ikut
             berubah; kupon kedaluwarsa otomatis mengembalikan koin dan stok.
           </p>
@@ -712,11 +845,11 @@ export default function VerifikasiReward({ showToast }) {
 
         {/* Pencarian kupon */}
         <div style={{ ...CARD, marginBottom: '24px' }}>
-          <h2 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#0f172a' }}>
+          <h2 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#17291A' }}>
             Validasi Kupon di Titik Pengambilan
           </h2>
-          <p style={{ fontSize: '0.82rem', color: '#64748b', marginTop: '4px' }}>
-            Minta member menyebutkan kode kuponnya (mis. LV-ABCD-2345), lalu terbitkan QR pickup
+          <p style={{ fontSize: '0.82rem', color: '#76877A', marginTop: '4px' }}>
+            Minta member menyebutkan kode kuponnya (mis. LV-ABCD-2345), lalu terbitkan QR Pengambilan Hadiah
             untuk dipindai member.
           </p>
 
@@ -749,11 +882,11 @@ export default function VerifikasiReward({ showToast }) {
 
         {/* Daftar permintaan reward */}
         <div style={{ marginBottom: '16px' }}>
-          <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#0f172a' }}>
+          <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#17291A' }}>
             Riwayat Penukaran Reward
           </h3>
-          <p style={{ fontSize: '0.85rem', color: '#64748b' }}>
-            Menampilkan {rewardList.length} permintaan. Reward fisik memakai QR pickup; reward
+          <p style={{ fontSize: '0.85rem', color: '#76877A' }}>
+            Menampilkan {rewardList.length} permintaan. Reward fisik memakai QR Pengambilan Hadiah; reward
             digital diproses tanpa QR.
           </p>
         </div>
@@ -788,114 +921,35 @@ export default function VerifikasiReward({ showToast }) {
           </div>
         </div>
 
-        {loading ? (
-          <div style={{ textAlign: 'center', padding: '40px 0', color: '#64748b' }}>
-            Memuat permintaan reward...
-          </div>
-        ) : rewardList.length === 0 ? (
-          <div
-            style={{
-              textAlign: 'center',
-              padding: '40px',
-              backgroundColor: '#ffffff',
-              borderRadius: '16px',
-              border: '1px solid #e2e8f0',
-            }}
-          >
-            Belum ada permintaan tukar reward.
-          </div>
-        ) : (
-          <div style={TABLE_WRAPPER}>
-            <table style={TABLE}>
-              <thead>
-                <tr style={HEAD_ROW}>
-                  <th style={{ padding: '14px 20px' }}>Member / Kupon</th>
-                  <th style={{ padding: '14px 16px' }}>Reward</th>
-                  <th style={{ padding: '14px 16px' }}>Koin</th>
-                  <th style={{ padding: '14px 16px' }}>Status</th>
-                  <th style={{ padding: '14px 20px', textAlign: 'right' }}>Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rewardList.map((item) => (
-                  <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '14px 20px', verticalAlign: 'top' }}>
-                      <div style={{ fontWeight: '700', color: '#0f172a' }}>
-                        {item.user?.name || 'Member'}
-                      </div>
-                      <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
-                        @{item.user?.username}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: '0.72rem',
-                          color: '#94a3b8',
-                          fontFamily: 'monospace',
-                          marginTop: '4px',
-                        }}
-                      >
-                        {item.kode_klaim}
-                      </div>
-                    </td>
-
-                    <td style={{ padding: '14px 16px', verticalAlign: 'top' }}>
-                      <div style={{ fontWeight: '600', color: '#334155' }}>
-                        {item.reward?.nama_reward || '-'}
-                      </div>
-                      <div style={{ fontSize: '0.76rem', color: '#94a3b8' }}>
-                        {TIPE_LABEL[item.reward?.tipe] || item.reward?.tipe || '-'}
-                      </div>
-                      {item.nomor_tujuan_digital && (
-                        <div style={{ fontSize: '0.72rem', color: '#64748b', fontFamily: 'monospace', marginTop: '2px' }}>
-                          {item.nomor_tujuan_digital}
-                        </div>
-                      )}
-                    </td>
-
-                    <td
-                      style={{
-                        padding: '14px 16px',
-                        verticalAlign: 'top',
-                        fontWeight: '700',
-                        color: '#d97706',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {formatCoins(item.koin_ditukar)} koin
-                      {Number(item.koin_ditahan) > 0 && (
-                        <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: '500' }}>
-                          ditahan
-                        </div>
-                      )}
-                    </td>
-
-                    <td style={{ padding: '14px 16px', verticalAlign: 'top' }}>
-                      <Badge variant={STATUS_VARIANT[item.status_mentah] || 'gray'} size="sm">
-                        {STATUS_LABEL[item.status_mentah] || item.status}
-                      </Badge>
-                      {item.expires_at && ['pending', 'siap_diambil'].includes(item.status_mentah) && (
-                        <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '4px' }}>
-                          Berlaku s.d. {formatDateTime(item.expires_at)}
-                        </div>
-                      )}
-                    </td>
-
-                    <td style={{ padding: '14px 20px', textAlign: 'right', verticalAlign: 'top' }}>
-                      {renderAksi(item)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <DataTable
+          columns={columns}
+          rows={rewardList}
+          keyField="id"
+          loading={loading}
+          emptyIcon={<Ticket size={40} />}
+          emptyTitle="Belum ada permintaan tukar reward"
+          emptyMessage="Permintaan tukar reward dari member akan tampil di sini."
+          maxHeight="560px"
+          foot={
+            <div
+              style={{
+                padding: '12px 16px',
+                borderTop: '1px solid #EFF2EE',
+                fontSize: '0.8rem',
+                color: '#76877A',
+              }}
+            >
+              Menampilkan {rewardList.length} permintaan.
+            </div>
+          }
+        />
       </div>
 
-      {/* Modal QR pickup */}
+      {/* Modal QR Pengambilan Hadiah */}
       <Modal
         isOpen={Boolean(qrState)}
         onClose={() => setQrState(null)}
-        title="QR Pickup Reward"
+        title="QR Pengambilan Hadiah"
         subtitle="Minta member memindai QR ini lalu menekan Konfirmasi di aplikasi."
         maxWidth="480px"
         footer={
@@ -917,11 +971,11 @@ export default function VerifikasiReward({ showToast }) {
               {qrState.image ? (
                 <img
                   src={qrState.image}
-                  alt="QR pickup reward"
+                  alt="QR Pengambilan Hadiah reward"
                   style={{
                     width: '220px',
                     height: '220px',
-                    border: '1px solid #e2e8f0',
+                    border: '1px solid #E4EAE3',
                     borderRadius: '12px',
                     padding: '8px',
                     backgroundColor: '#ffffff',
@@ -932,7 +986,7 @@ export default function VerifikasiReward({ showToast }) {
                   style={{
                     padding: '16px',
                     borderRadius: '12px',
-                    backgroundColor: '#f8fafc',
+                    backgroundColor: '#F3F5F2',
                     fontFamily: 'monospace',
                     fontSize: '0.78rem',
                     wordBreak: 'break-all',
@@ -956,8 +1010,8 @@ export default function VerifikasiReward({ showToast }) {
                 marginTop: '18px',
                 padding: '14px 16px',
                 borderRadius: '12px',
-                backgroundColor: '#f8fafc',
-                border: '1px solid #e2e8f0',
+                backgroundColor: '#F3F5F2',
+                border: '1px solid #E4EAE3',
               }}
             >
               <div
@@ -968,8 +1022,8 @@ export default function VerifikasiReward({ showToast }) {
                   marginBottom: '6px',
                 }}
               >
-                <span style={{ color: '#64748b', fontSize: '0.85rem' }}>Kupon</span>
-                <span style={{ fontFamily: 'monospace', fontSize: '0.85rem', color: '#0f172a' }}>
+                <span style={{ color: '#76877A', fontSize: '0.85rem' }}>Kupon</span>
+                <span style={{ fontFamily: 'monospace', fontSize: '0.85rem', color: '#17291A' }}>
                   {qrState.permintaan.kode_klaim}
                 </span>
               </div>
@@ -981,20 +1035,20 @@ export default function VerifikasiReward({ showToast }) {
                   marginBottom: '6px',
                 }}
               >
-                <span style={{ color: '#64748b', fontSize: '0.85rem' }}>Member</span>
-                <span style={{ fontWeight: '600', color: '#0f172a' }}>
+                <span style={{ color: '#76877A', fontSize: '0.85rem' }}>Member</span>
+                <span style={{ fontWeight: '600', color: '#17291A' }}>
                   {qrState.permintaan.user?.name || 'Member'}
                 </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
-                <span style={{ color: '#64748b', fontSize: '0.85rem' }}>Koin ditahan</span>
-                <span style={{ fontWeight: '800', color: '#b45309' }}>
+                <span style={{ color: '#76877A', fontSize: '0.85rem' }}>Koin ditahan</span>
+                <span style={{ fontWeight: '800', color: '#8A5B00' }}>
                   {formatCoins(qrState.permintaan.koin_ditukar)} koin
                 </span>
               </div>
             </div>
 
-            <p style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '12px', lineHeight: 1.5 }}>
+            <p style={{ fontSize: '0.8rem', color: '#76877A', marginTop: '12px', lineHeight: 1.5 }}>
               Koin baru resmi dipotong setelah member menekan Konfirmasi. Jika QR kedaluwarsa,
               tekan Terbitkan QR Baru agar member dapat memindai ulang.
             </p>
@@ -1002,7 +1056,7 @@ export default function VerifikasiReward({ showToast }) {
         )}
       </Modal>
 
-      {/* Modal struk payout/pickup */}
+      {/* Modal struk pencairan/pengambilan */}
       <Modal
         isOpen={strukLoading || Boolean(strukState)}
         onClose={() => setStrukState(null)}
@@ -1016,44 +1070,26 @@ export default function VerifikasiReward({ showToast }) {
         }
       >
         {strukLoading && (
-          <div style={{ textAlign: 'center', padding: '24px 0', color: '#64748b' }}>
+          <div style={{ textAlign: 'center', padding: '24px 0', color: '#76877A' }}>
             Memuat struk...
           </div>
         )}
 
         {strukState && (
           <div>
-            {strukState.simulasi && (
-              <div
-                style={{
-                  padding: '10px 14px',
-                  borderRadius: '12px',
-                  backgroundColor: '#fffbeb',
-                  border: '1px solid #fde68a',
-                  color: '#92400e',
-                  fontSize: '0.82rem',
-                  fontWeight: '700',
-                  textAlign: 'center',
-                  marginBottom: '14px',
-                }}
-              >
-                SIMULASI - TIDAK ADA PENCAIRAN UANG NYATA
-              </div>
-            )}
-
             <div
               style={{
                 padding: '16px',
                 borderRadius: '12px',
-                backgroundColor: '#f8fafc',
-                border: '1px solid #e2e8f0',
+                backgroundColor: '#F3F5F2',
+                border: '1px solid #E4EAE3',
               }}
             >
               <div style={{ textAlign: 'center', marginBottom: '14px' }}>
-                <div style={{ fontFamily: 'monospace', fontWeight: '800', color: '#0f172a' }}>
+                <div style={{ fontFamily: 'monospace', fontWeight: '800', color: '#17291A' }}>
                   {strukState.nomor_struk}
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                <div style={{ fontSize: '0.78rem', color: '#76877A' }}>
                   {formatDateTime(strukState.tanggal)}
                 </div>
               </div>
@@ -1081,11 +1117,11 @@ export default function VerifikasiReward({ showToast }) {
                     fontSize: '0.85rem',
                   }}
                 >
-                  <span style={{ color: '#64748b' }}>{label}</span>
+                  <span style={{ color: '#76877A' }}>{label}</span>
                   <span
                     style={{
                       fontWeight: 600,
-                      color: '#0f172a',
+                      color: '#17291A',
                       textAlign: 'right',
                       fontFamily: label === 'No. E-Wallet' || label === 'Kode Kupon' ? 'monospace' : undefined,
                     }}
@@ -1096,7 +1132,7 @@ export default function VerifikasiReward({ showToast }) {
               ))}
 
               {strukState.catatan && (
-                <p style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '10px', lineHeight: 1.5 }}>
+                <p style={{ fontSize: '0.78rem', color: '#76877A', marginTop: '10px', lineHeight: 1.5 }}>
                   {strukState.catatan}
                 </p>
               )}
