@@ -162,7 +162,7 @@ export default function Navbar({ activePage, onNavigate }) {
               onClick={(e) => {
                 e.preventDefault();
                 const a = document.createElement('a');
-                a.href = 'https://drive.google.com/file/d/1FrLFW4ifPWK6S2_bcisQLk1Ro3HSZihV/view?usp=sharing';
+                a.href = 'https://drive.google.com/drive/folders/1SOpN-Ck1jzN1rY5ZQchcQZo899VyOs6y?usp=drive_link';
                                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -226,7 +226,7 @@ export default function Navbar({ activePage, onNavigate }) {
             ))}
 
             <a
-              href="https://drive.google.com/file/d/1FrLFW4ifPWK6S2_bcisQLk1Ro3HSZihV/view?usp=sharing"
+              href="https://drive.google.com/drive/folders/1SOpN-Ck1jzN1rY5ZQchcQZo899VyOs6y?usp=drive_link"
               target="_blank"
               rel="noopener noreferrer"
               style={{

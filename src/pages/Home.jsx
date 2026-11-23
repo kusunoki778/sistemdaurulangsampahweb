@@ -1377,7 +1377,7 @@ export default function Home({ onNavigate }) {
                 variant="primary"
                 onClick={() =>
                   window.open(
-                    'https://drive.google.com/file/d/1FrLFW4ifPWK6S2_bcisQLk1Ro3HSZihV/view?usp=sharing',
+                    'https://drive.google.com/drive/folders/1SOpN-Ck1jzN1rY5ZQchcQZo899VyOs6y?usp=drive_link',
                     '_blank',
                     'noopener,noreferrer'
                   )

@@ -159,7 +159,7 @@ export default function Panduan({ onNavigate }) {
                   onClick={(e) => {
                 e.preventDefault();
                 const a = document.createElement('a');
-                a.href = 'https://drive.google.com/file/d/1FrLFW4ifPWK6S2_bcisQLk1Ro3HSZihV/view?usp=sharing';
+                a.href = 'https://drive.google.com/drive/folders/1SOpN-Ck1jzN1rY5ZQchcQZo899VyOs6y?usp=drive_link';
                                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -273,7 +273,7 @@ export default function Panduan({ onNavigate }) {
                   onClick={(e) => {
                 e.preventDefault();
                 const a = document.createElement('a');
-                a.href = 'https://drive.google.com/file/d/1FrLFW4ifPWK6S2_bcisQLk1Ro3HSZihV/view?usp=sharing';
+                a.href = 'https://drive.google.com/drive/folders/1SOpN-Ck1jzN1rY5ZQchcQZo899VyOs6y?usp=drive_link';
                                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -299,7 +299,7 @@ export default function Panduan({ onNavigate }) {
                   <span>Unduh APK Livora</span>
                   <span style={{ fontSize: '0.85rem', fontWeight: '500', opacity: 0.9 }}>~25 MB · arm64 · signed</span>
                 </button>
-                <p style={{ marginTop: '16px', color: '#5C6B5F', fontSize: '0.9rem' }}>Atau buka <a href="https://drive.google.com/file/d/1FrLFW4ifPWK6S2_bcisQLk1Ro3HSZihV/view?usp=sharing" target="_blank" rel="noopener noreferrer" style={{ color: '#2E7D32', fontWeight: '600' }}>link Google Drive ini</a> di browser ponsel.</p>
+                <p style={{ marginTop: '16px', color: '#5C6B5F', fontSize: '0.9rem' }}>Atau buka <a href="https://drive.google.com/drive/folders/1SOpN-Ck1jzN1rY5ZQchcQZo899VyOs6y?usp=drive_link" target="_blank" rel="noopener noreferrer" style={{ color: '#2E7D32', fontWeight: '600' }}>link Google Drive ini</a> di browser ponsel.</p>
               </div>
             </div>
           </section>

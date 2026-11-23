@@ -14,7 +14,7 @@ export default function Footer({ onNavigate }) {
   const handleLink = (pageId) => {
     if (pageId === '__apk') {
       window.open(
-        'https://drive.google.com/file/d/1FrLFW4ifPWK6S2_bcisQLk1Ro3HSZihV/view?usp=sharing',
+        'https://drive.google.com/drive/folders/1SOpN-Ck1jzN1rY5ZQchcQZo899VyOs6y?usp=drive_link',
         '_blank',
         'noopener,noreferrer'
       );
