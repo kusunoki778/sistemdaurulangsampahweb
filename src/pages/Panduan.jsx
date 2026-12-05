@@ -87,7 +87,7 @@ const faqs = [
   },
   {
     q: 'Apa itu Saldo Rupiah dan bedanya dengan e-wallet?',
-    a: 'Saldo Rupiah = uang di dalam aplikasi Livora (bisa dipakai beli hadiah lain). E-wallet = uang dikirim ke DANA/OVO/ShopeePay/LinkAja/AstraPay lewat Xendit.',
+    a: 'Saldo Rupiah = uang di dalam aplikasi Livora (bisa dipakai beli hadiah lain). E-wallet = uang dikirim ke DANA/OVO/ShopeePay lewat Xendit.',
   },
   {
     q: 'Berapa minimal pencairan ke e-wallet?',
@@ -416,7 +416,7 @@ export default function Panduan({ onNavigate }) {
                   <Smartphone size={20} /> Saldo Digital (E-wallet)
                 </h4>
                 <ul style={{ margin: 0, paddingLeft: '20px', color: '#1565C0', lineHeight: 1.8 }}>
-                  <li>DANA, OVO, ShopeePay, LinkAja, AstraPay.</li>
+                  <li>DANA, OVO, ShopeePay.</li>
                   <li>Isi nomor & nama pemilik akun e-wallet (satu kali saja).</li>
                   <li>Dikirim lewat Xendit. Koin ditahan dulu, dipotong setelah pencairan berhasil.</li>
                   <li>Kalau gagal, koin kembali utuh ke saldo.</li>
