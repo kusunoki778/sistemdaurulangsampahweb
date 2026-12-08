@@ -30,6 +30,7 @@ import {
 } from '../../api/admin';
 import { useConfirm } from '../../hooks/useConfirm';
 import { unduhStrukPdf } from '../../utils/struk';
+import PratinjauStruk from '../../components/admin/PratinjauStruk';
 import AdminPageHeader from './AdminPageHeader';
 
 const CARD = {
@@ -1054,6 +1055,7 @@ export default function VerifikasiSetor({ showToast, showSuccess }) {
         onClose={() => setStrukState(null)}
         title="Struk Setor Sampah"
         subtitle="Periksa rincian, lalu unduh sebagai PDF."
+        maxWidth="440px"
         footer={
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
             <Button variant="secondary" onClick={() => setStrukState(null)}>
@@ -1065,61 +1067,7 @@ export default function VerifikasiSetor({ showToast, showSuccess }) {
           </div>
         }
       >
-        {strukState && (
-          <div
-            style={{
-              fontFamily: "'Courier New', monospace",
-              fontSize: '0.85rem',
-              color: '#17291A',
-              border: '1px solid #E4EAE3',
-              borderRadius: '12px',
-              padding: '18px',
-              backgroundColor: '#FBFCFA',
-            }}
-          >
-            <div style={{ textAlign: 'center', marginBottom: '12px' }}>
-              <div style={{ fontSize: '1.05rem', fontWeight: '700', letterSpacing: '1px' }}>
-                LIVORA
-              </div>
-              <div style={{ fontSize: '0.8rem', color: '#76877A' }}>{strukState.judul}</div>
-            </div>
-
-            <div style={{ borderTop: '1px dashed #9AAB9D', margin: '10px 0' }} />
-
-            {strukState.baris.filter(Boolean).map(([label, nilai], i) => (
-              <div
-                key={`${label}-${i}`}
-                style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', marginBottom: '6px' }}
-              >
-                <span style={{ color: '#76877A' }}>{label}</span>
-                <span style={{ textAlign: 'right' }}>{nilai}</span>
-              </div>
-            ))}
-
-            {strukState.total && (
-              <>
-                <div style={{ borderTop: '1px dashed #9AAB9D', margin: '10px 0' }} />
-                <div
-                  style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', fontWeight: '700' }}
-                >
-                  <span>{strukState.total[0]}</span>
-                  <span>{strukState.total[1]}</span>
-                </div>
-              </>
-            )}
-
-            {strukState.catatan && (
-              <p style={{ marginTop: '10px', fontSize: '0.78rem', color: '#76877A', lineHeight: 1.5 }}>
-                {strukState.catatan}
-              </p>
-            )}
-
-            <div style={{ borderTop: '1px dashed #9AAB9D', margin: '10px 0' }} />
-            <p style={{ textAlign: 'center', fontSize: '0.78rem', color: '#76877A' }}>
-              Terima kasih telah menggunakan Livora
-            </p>
-          </div>
-        )}
+        {strukState && <PratinjauStruk data={strukState} />}
       </Modal>
     </div>
   );

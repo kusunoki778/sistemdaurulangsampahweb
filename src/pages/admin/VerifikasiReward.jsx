@@ -20,6 +20,7 @@ import {
 } from '../../api/admin';
 import { useConfirm } from '../../hooks/useConfirm';
 import { unduhStrukPdf } from '../../utils/struk';
+import PratinjauStruk from '../../components/admin/PratinjauStruk';
 import AdminPageHeader from './AdminPageHeader';
 import DataTable from '../../components/admin/DataTable';
 
@@ -588,7 +589,7 @@ export default function VerifikasiReward({ showToast, showSuccess }) {
           onClick={() => handleLihatStruk(item)}
           leftIcon={<ReceiptText size={14} />}
         >
-          Struk
+          Lihat Struk
         </Button>
       );
     }
@@ -1127,9 +1128,9 @@ export default function VerifikasiReward({ showToast, showSuccess }) {
         isOpen={strukLoading || Boolean(strukState)}
         onClose={() => setStrukState(null)}
         title={strukState?.judul || 'Struk Reward'}
-        subtitle="Pratinjau struk yang bisa diunduh member dari riwayat aplikasi."
+        subtitle="Periksa rincian, lalu unduh sebagai PDF."
         maxWidth="440px"
-          footer={
+        footer={
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
             <Button variant="secondary" onClick={() => setStrukState(null)}>
               Tutup
@@ -1146,70 +1147,7 @@ export default function VerifikasiReward({ showToast, showSuccess }) {
           </div>
         )}
 
-        {strukState && (
-          <div>
-            <div
-              style={{
-                padding: '16px',
-                borderRadius: '12px',
-                backgroundColor: '#F3F5F2',
-                border: '1px solid #E4EAE3',
-              }}
-            >
-              <div style={{ textAlign: 'center', marginBottom: '14px' }}>
-                <div style={{ fontFamily: 'monospace', fontWeight: '800', color: '#17291A' }}>
-                  {strukState.nomor_struk}
-                </div>
-                <div style={{ fontSize: '0.78rem', color: '#76877A' }}>
-                  {formatDateTime(strukState.tanggal)}
-                </div>
-              </div>
-
-              {[
-                ['Member', strukState.member?.nama || '-'],
-                ['Reward', strukState.reward?.nama || '-'],
-                ['Koin', `${formatCoins(strukState.koin)} koin`],
-                ...(strukState.reward?.nilai_rupiah
-                  ? [['Nilai', `Rp ${formatNumber(strukState.reward.nilai_rupiah)}`]]
-                  : []),
-                ...(strukState.nomor_tujuan
-                  ? [['No. E-Wallet', strukState.nomor_tujuan]]
-                  : []),
-                ['Metode', strukState.metode],
-                ['Kode Kupon', strukState.kode_klaim],
-              ].map(([label, nilai]) => (
-                <div
-                  key={label}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    gap: '12px',
-                    marginBottom: '6px',
-                    fontSize: '0.85rem',
-                  }}
-                >
-                  <span style={{ color: '#76877A' }}>{label}</span>
-                  <span
-                    style={{
-                      fontWeight: 600,
-                      color: '#17291A',
-                      textAlign: 'right',
-                      fontFamily: label === 'No. E-Wallet' || label === 'Kode Kupon' ? 'monospace' : undefined,
-                    }}
-                  >
-                    {nilai}
-                  </span>
-                </div>
-              ))}
-
-              {strukState.catatan && (
-                <p style={{ fontSize: '0.78rem', color: '#76877A', marginTop: '10px', lineHeight: 1.5 }}>
-                  {strukState.catatan}
-                </p>
-              )}
-            </div>
-          </div>
-        )}
+        {strukState && <PratinjauStruk data={strukReward()} />}
       </Modal>
     </div>
   );
