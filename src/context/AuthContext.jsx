@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { AuthContext } from './auth-context';
 import { loginApi, registerApi, getMeApi, logoutApi } from '../api/auth';
 
@@ -20,6 +20,7 @@ const STORAGE = {
   admin: { token: 'livora_admin_token', data: 'livora_admin' },
 };
 const ACTIVE_ROLE_KEY = 'livora_active_role';
+const ADMIN_IDLE_LIMIT_MS = 15 * 60 * 1000;
 
 /**
  * Migrasi session lama (single key: livora_token + livora_user[berisi semua role])
@@ -89,6 +90,7 @@ export function AuthProvider({ children }) {
   }));
   const [activeRole, setActiveRole] = useState(null);
   const [loading, setLoading] = useState(true);
+  const idleTimer = useRef(null);
 
   // Validasi semua sesi tersimpan ke backend saat aplikasi dibuka.
   useEffect(() => {
@@ -158,6 +160,31 @@ export function AuthProvider({ children }) {
       cancelled = true;
     };
   }, []);
+
+  // Sesi panel admin berakhir setelah tidak ada aktivitas selama 15 menit.
+  // Sesi member tetap terpisah dan tidak ikut terhapus.
+  useEffect(() => {
+    if (activeRole !== 'admin' || !sessions.admin) return undefined;
+
+    const resetIdleTimer = () => {
+      window.clearTimeout(idleTimer.current);
+      idleTimer.current = window.setTimeout(() => {
+        logoutApi('admin').catch(() => {});
+        clearSession('admin');
+        localStorage.removeItem(ACTIVE_ROLE_KEY);
+        setSessions((prev) => ({ ...prev, admin: null }));
+        setActiveRole(null);
+      }, ADMIN_IDLE_LIMIT_MS);
+    };
+    const events = ['pointerdown', 'keydown', 'mousemove', 'scroll', 'touchstart'];
+    events.forEach((event) => window.addEventListener(event, resetIdleTimer));
+    resetIdleTimer();
+
+    return () => {
+      window.clearTimeout(idleTimer.current);
+      events.forEach((event) => window.removeEventListener(event, resetIdleTimer));
+    };
+  }, [activeRole, sessions.admin]);
 
   const activateSession = useCallback((role) => {
     setActiveRole((prev) => {

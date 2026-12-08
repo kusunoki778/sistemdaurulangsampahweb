@@ -15,6 +15,7 @@ export default function Input({
   leftIcon,
   rightElement,
   className = '',
+  containerStyle,
   ...props
 }) {
   const isTextarea = type === 'textarea';
@@ -34,7 +35,7 @@ export default function Input({
   };
 
   return (
-    <div style={{ marginBottom: '16px', textAlign: 'left' }} className={className}>
+    <div style={{ marginBottom: '16px', textAlign: 'left', ...containerStyle }} className={className}>
       {label && (
         <label
           style={{

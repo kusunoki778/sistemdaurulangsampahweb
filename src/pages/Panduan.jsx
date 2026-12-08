@@ -314,7 +314,7 @@ export default function Panduan({ onNavigate }) {
                 { ikon: <BookOpen size={24} color="#2E7D32" />, judul: 'Buka Aplikasi & Pilih Daftar', detail: 'Di layar awal, tekan "Daftar Akun Baru".' },
                 { ikon: <Mail size={24} color="#2E7D32" />, judul: 'Isi Email & Kata Sandi', detail: 'Gunakan email aktif. Kata sandi minimal 8 karakter.' },
                 { ikon: <User size={24} color="#2E7D32" />, judul: 'Lengkapi Profil', detail: 'Nama lengkap, nomor HP (WA), alamat. Data dipakai untuk verifikasi setoran.' },
-                { ikon: <CheckCircle size={24} color="#2E7D32" />, judul: 'Verifikasi Email', detail: 'Cek inbox, tekan tautan verifikasi. Akun siap dipakai.' },
+                { ikon: <CheckCircle size={24} color="#2E7D32" />, judul: 'Akun Langsung Aktif', detail: 'Setelah daftar, akunmu langsung menjadi member. Masuk lagi kapan saja dengan email dan kata sandi yang sama.' },
               ].map((item, i) => (
                 <div key={i} style={{ backgroundColor: '#F3F5F2', borderRadius: '16px', padding: '24px', border: '1px solid #E4EAE3', display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
                   <div style={{ width: '56px', height: '56px', borderRadius: '14px', backgroundColor: '#E8F5E9', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{item.ikon}</div>

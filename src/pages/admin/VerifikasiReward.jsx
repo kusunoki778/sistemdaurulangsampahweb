@@ -19,6 +19,7 @@ import {
   updateRewardPengaturanApi,
 } from '../../api/admin';
 import { useConfirm } from '../../hooks/useConfirm';
+import { cetakStruk as cetakStrukKasir } from '../../utils/struk';
 import AdminPageHeader from './AdminPageHeader';
 import DataTable from '../../components/admin/DataTable';
 
@@ -163,6 +164,38 @@ export default function VerifikasiReward({ showToast, showSuccess }) {
 
     return () => clearInterval(timer);
   }, [qrToken]);
+
+  useEffect(() => {
+    if (!qrState?.permintaan?.id) return undefined;
+    const idPermintaan = qrState.permintaan.id;
+    let aktif = true;
+    let selesai = false;
+    const cekStatus = async () => {
+      if (selesai) return;
+      try {
+        // Ambil data tanpa menyentuh state tabel: tabel hanya diperbarui
+        // saat status permintaan ini berubah, supaya admin tidak terganggu.
+        const data = await getAdminRewardsApi({ status: filterStatus, search });
+        const terbaru = data.find((item) => item.id === idPermintaan);
+        if (!aktif || !terbaru) return;
+        if (['selesai', 'dibatalkan', 'gagal', 'kedaluwarsa'].includes(terbaru.status_mentah)) {
+          selesai = true;
+          setRewardList(data);
+          setQrState(null);
+          if (showSuccess && terbaru.status_mentah === 'selesai') {
+            showSuccess('Reward Selesai', 'Scan member berhasil. Status reward sudah diperbarui.');
+          }
+        }
+      } catch {
+        // Putaran berikutnya mencoba lagi tanpa mengganggu admin.
+      }
+    };
+    const timer = setInterval(cekStatus, 3000);
+    return () => {
+      aktif = false;
+      clearInterval(timer);
+    };
+  }, [qrState?.permintaan?.id, filterStatus, search, showSuccess]);
 
   const openQr = useCallback(async (permintaan, qr) => {
     let image = null;
@@ -357,6 +390,27 @@ export default function VerifikasiReward({ showToast, showSuccess }) {
     } finally {
       setStrukLoading(false);
     }
+  };
+
+  const cetakStruk = () => {
+    if (!strukState) return;
+    cetakStrukKasir({
+      judul: strukState.judul || 'Struk Reward',
+      nomor: strukState.nomor_struk,
+      baris: [
+        ['Tanggal', formatDateTime(strukState.tanggal)],
+        ['Member', strukState.member?.nama || '-'],
+        ['Reward', strukState.reward?.nama || '-'],
+        strukState.reward?.nilai_rupiah
+          ? ['Nilai', `Rp ${formatNumber(strukState.reward.nilai_rupiah)}`]
+          : null,
+        strukState.nomor_tujuan ? ['E-Wallet', strukState.nomor_tujuan] : null,
+        ['Metode', strukState.metode],
+        ['Kode', strukState.kode_klaim],
+      ],
+      total: ['Total koin', `${formatCoins(strukState.koin)} koin`],
+      catatan: strukState.catatan,
+    });
   };
 
   const handleBatalkan = async (permintaan) => {
@@ -825,6 +879,7 @@ export default function VerifikasiReward({ showToast, showSuccess }) {
               <Input
                 type="number"
                 label="Masa berlaku kupon (hari)"
+                containerStyle={{ marginBottom: 0 }}
                 min="1"
                 max="30"
                 step="1"
@@ -857,6 +912,7 @@ export default function VerifikasiReward({ showToast, showSuccess }) {
             <div style={{ flex: '1 1 260px', maxWidth: '380px' }}>
               <Input
                 label="Kode kupon"
+                containerStyle={{ marginBottom: 0 }}
                 value={kuponQuery}
                 onChange={(e) => setKuponQuery(e.target.value)}
                 onKeyDown={(e) => {
@@ -1063,10 +1119,11 @@ export default function VerifikasiReward({ showToast, showSuccess }) {
         title={strukState?.judul || 'Struk Reward'}
         subtitle="Pratinjau struk yang bisa diunduh member dari riwayat aplikasi."
         maxWidth="440px"
-        footer={
-          <Button variant="ghost" onClick={() => setStrukState(null)}>
-            Tutup
-          </Button>
+          footer={
+          <>
+            <Button variant="secondary" onClick={cetakStruk}>Cetak</Button>
+            <Button variant="ghost" onClick={() => setStrukState(null)}>Tutup</Button>
+          </>
         }
       >
         {strukLoading && (

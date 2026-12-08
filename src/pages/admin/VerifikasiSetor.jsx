@@ -10,6 +10,7 @@ import {
   XCircle,
   UserRound,
   Inbox,
+  Printer,
 } from 'lucide-react';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
@@ -27,6 +28,7 @@ import {
   getAdminJenisApi,
 } from '../../api/admin';
 import { useConfirm } from '../../hooks/useConfirm';
+import { cetakStruk as cetakStrukKasir } from '../../utils/struk';
 import AdminPageHeader from './AdminPageHeader';
 
 const CARD = {
@@ -183,6 +185,38 @@ export default function VerifikasiSetor({ showToast, showSuccess }) {
 
     return () => clearInterval(timer);
   }, [qrToken]);
+
+  useEffect(() => {
+    if (!qrState?.transaksi?.id) return undefined;
+    const idTransaksi = qrState.transaksi.id;
+    let aktif = true;
+    let selesai = false;
+    const cekStatus = async () => {
+      if (selesai) return;
+      try {
+        // Ambil data tanpa menyentuh state tabel: tabel hanya diperbarui
+        // saat status transaksi ini berubah, supaya admin tidak terganggu.
+        const data = await getAdminSetorSampahApi({ status: filterStatus, search });
+        const terbaru = data.find((item) => item.id === idTransaksi);
+        if (!aktif || !terbaru) return;
+        if (['approved', 'rejected'].includes(terbaru.status_mentah)) {
+          selesai = true;
+          setSetorList(data);
+          setQrState(null);
+          if (showSuccess && terbaru.status_mentah === 'approved') {
+            showSuccess('Setoran Dikonfirmasi', 'Scan member berhasil. Koin sudah masuk ke saldo member.');
+          }
+        }
+      } catch {
+        // Putaran berikutnya mencoba lagi tanpa mengganggu admin.
+      }
+    };
+    const timer = setInterval(cekStatus, 3000);
+    return () => {
+      aktif = false;
+      clearInterval(timer);
+    };
+  }, [qrState?.transaksi?.id, filterStatus, search, showSuccess]);
 
   const openQr = useCallback(async (transaksi, qr) => {
     let image = null;
@@ -353,6 +387,36 @@ export default function VerifikasiSetor({ showToast, showSuccess }) {
     return `${nama}, ${formatNumber(detail.jumlah)} ${satuan}`.trim();
   };
 
+  const cetakStrukSetor = (item) => {
+    const rincian = Array.isArray(item.details)
+      ? item.details.map((detail) => {
+          const jenis = detail.jenisSampah || detail.jenis_sampah || {};
+          return [
+            jenis.nama_jenis || 'Sampah',
+            `${formatNumber(detail.jumlah)} ${jenis.satuan || ''}`.trim(),
+            `${formatCoins(detail.koin_subtotal)} koin`,
+          ];
+        })
+      : [];
+
+    cetakStrukKasir({
+      judul: 'Struk Setor Sampah',
+      nomor: item.kode_transaksi,
+      baris: [
+        ['Tanggal', item.created_at ? new Date(item.created_at).toLocaleString('id-ID') : '-'],
+        ['Member', item.user?.name || '-'],
+        ...rincian.map(([nama, berat, koin]) => [`${nama} ${berat}`, koin]),
+        ['Petugas', item.admin?.name || '-'],
+        [
+          'Konfirmasi',
+          item.settlement_method === 'admin' ? 'Oleh petugas' : 'Scan member',
+        ],
+      ],
+      total: ['Total koin', `${formatCoins(item.total_koin)} koin`],
+      catatan: item.catatan,
+    });
+  };
+
   const renderAksi = (item) => {
     const status = item.status_mentah;
 
@@ -411,9 +475,21 @@ export default function VerifikasiSetor({ showToast, showSuccess }) {
     }
 
     return (
-      <span style={{ fontSize: '0.8rem', color: '#9AAB9D' }}>
-        {status === 'approved' ? 'Koin sudah masuk saldo' : 'Koin tidak masuk saldo'}
-      </span>
+      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+        {status === 'approved' && (
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => cetakStrukSetor(item)}
+            leftIcon={<Printer size={14} />}
+          >
+            Cetak
+          </Button>
+        )}
+        <span style={{ fontSize: '0.8rem', color: '#9AAB9D', alignSelf: 'center' }}>
+          {status === 'approved' ? 'Koin sudah masuk saldo' : 'Koin tidak masuk saldo'}
+        </span>
+      </div>
     );
   };
 
