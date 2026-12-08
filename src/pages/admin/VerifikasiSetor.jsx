@@ -28,7 +28,7 @@ import {
   getAdminJenisApi,
 } from '../../api/admin';
 import { useConfirm } from '../../hooks/useConfirm';
-import { cetakStruk as cetakStrukKasir } from '../../utils/struk';
+import { bukaPratinjauStruk } from '../../utils/struk';
 import AdminPageHeader from './AdminPageHeader';
 
 const CARD = {
@@ -399,7 +399,7 @@ export default function VerifikasiSetor({ showToast, showSuccess }) {
         })
       : [];
 
-    cetakStrukKasir({
+    const terbuka = bukaPratinjauStruk({
       judul: 'Struk Setor Sampah',
       nomor: item.kode_transaksi,
       baris: [
@@ -415,6 +415,10 @@ export default function VerifikasiSetor({ showToast, showSuccess }) {
       total: ['Total koin', `${formatCoins(item.total_koin)} koin`],
       catatan: item.catatan,
     });
+
+    if (!terbuka && showToast) {
+      showToast('Jendela pratinjau diblokir browser. Izinkan popup untuk situs ini.', 'error');
+    }
   };
 
   const renderAksi = (item) => {

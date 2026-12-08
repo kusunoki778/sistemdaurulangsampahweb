@@ -19,7 +19,7 @@ import {
   updateRewardPengaturanApi,
 } from '../../api/admin';
 import { useConfirm } from '../../hooks/useConfirm';
-import { cetakStruk as cetakStrukKasir } from '../../utils/struk';
+import { bukaPratinjauStruk } from '../../utils/struk';
 import AdminPageHeader from './AdminPageHeader';
 import DataTable from '../../components/admin/DataTable';
 
@@ -394,7 +394,7 @@ export default function VerifikasiReward({ showToast, showSuccess }) {
 
   const cetakStruk = () => {
     if (!strukState) return;
-    cetakStrukKasir({
+    const terbuka = bukaPratinjauStruk({
       judul: strukState.judul || 'Struk Reward',
       nomor: strukState.nomor_struk,
       baris: [
@@ -411,6 +411,10 @@ export default function VerifikasiReward({ showToast, showSuccess }) {
       total: ['Total koin', `${formatCoins(strukState.koin)} koin`],
       catatan: strukState.catatan,
     });
+
+    if (!terbuka && showToast) {
+      showToast('Jendela pratinjau diblokir browser. Izinkan popup untuk situs ini.', 'error');
+    }
   };
 
   const handleBatalkan = async (permintaan) => {
