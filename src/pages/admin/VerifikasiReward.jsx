@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import QRCode from 'qrcode';
-import { RefreshCw, QrCode, Search, CheckCircle2, XCircle, Ticket, ReceiptText, PlayCircle, XOctagon } from 'lucide-react';
+import { RefreshCw, QrCode, Search, CheckCircle2, XCircle, Ticket, ReceiptText, PlayCircle, XOctagon, Download } from 'lucide-react';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
@@ -19,7 +19,7 @@ import {
   updateRewardPengaturanApi,
 } from '../../api/admin';
 import { useConfirm } from '../../hooks/useConfirm';
-import { bukaPratinjauStruk } from '../../utils/struk';
+import { unduhStrukPdf } from '../../utils/struk';
 import AdminPageHeader from './AdminPageHeader';
 import DataTable from '../../components/admin/DataTable';
 
@@ -392,9 +392,9 @@ export default function VerifikasiReward({ showToast, showSuccess }) {
     }
   };
 
-  const cetakStruk = () => {
-    if (!strukState) return;
-    const terbuka = bukaPratinjauStruk({
+  const strukReward = () => {
+    if (!strukState) return null;
+    return {
       judul: strukState.judul || 'Struk Reward',
       nomor: strukState.nomor_struk,
       baris: [
@@ -407,13 +407,19 @@ export default function VerifikasiReward({ showToast, showSuccess }) {
         strukState.nomor_tujuan ? ['E-Wallet', strukState.nomor_tujuan] : null,
         ['Metode', strukState.metode],
         ['Kode', strukState.kode_klaim],
-      ],
+      ].filter(Boolean),
       total: ['Total koin', `${formatCoins(strukState.koin)} koin`],
       catatan: strukState.catatan,
-    });
+    };
+  };
 
-    if (!terbuka && showToast) {
-      showToast('Jendela pratinjau diblokir browser. Izinkan popup untuk situs ini.', 'error');
+  const cetakStruk = () => {
+    const data = strukReward();
+    if (!data) return;
+    try {
+      unduhStrukPdf(data);
+    } catch {
+      if (showToast) showToast('Gagal membuat PDF. Coba lagi.', 'error');
     }
   };
 
@@ -1124,10 +1130,14 @@ export default function VerifikasiReward({ showToast, showSuccess }) {
         subtitle="Pratinjau struk yang bisa diunduh member dari riwayat aplikasi."
         maxWidth="440px"
           footer={
-          <>
-            <Button variant="secondary" onClick={cetakStruk}>Cetak</Button>
-            <Button variant="ghost" onClick={() => setStrukState(null)}>Tutup</Button>
-          </>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+            <Button variant="secondary" onClick={() => setStrukState(null)}>
+              Tutup
+            </Button>
+            <Button variant="primary" onClick={cetakStruk} leftIcon={<Download size={16} />}>
+              Cetak PDF
+            </Button>
+          </div>
         }
       >
         {strukLoading && (

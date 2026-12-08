@@ -10,7 +10,8 @@ import {
   XCircle,
   UserRound,
   Inbox,
-  Printer,
+  ReceiptText,
+  Download,
 } from 'lucide-react';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
@@ -28,7 +29,7 @@ import {
   getAdminJenisApi,
 } from '../../api/admin';
 import { useConfirm } from '../../hooks/useConfirm';
-import { bukaPratinjauStruk } from '../../utils/struk';
+import { unduhStrukPdf } from '../../utils/struk';
 import AdminPageHeader from './AdminPageHeader';
 
 const CARD = {
@@ -92,6 +93,9 @@ export default function VerifikasiSetor({ showToast, showSuccess }) {
 
   // { transaksi, qr, image, secondsLeft }
   const [qrState, setQrState] = useState(null);
+
+  // Data struk setor yang sedang dipratinjau (null = modal tertutup).
+  const [strukState, setStrukState] = useState(null);
 
   const loadSetorData = useCallback(() => {
     return getAdminSetorSampahApi({ status: filterStatus, search })
@@ -387,25 +391,24 @@ export default function VerifikasiSetor({ showToast, showSuccess }) {
     return `${nama}, ${formatNumber(detail.jumlah)} ${satuan}`.trim();
   };
 
-  const cetakStrukSetor = (item) => {
+  const strukSetor = (item) => {
     const rincian = Array.isArray(item.details)
       ? item.details.map((detail) => {
           const jenis = detail.jenisSampah || detail.jenis_sampah || {};
           return [
-            jenis.nama_jenis || 'Sampah',
-            `${formatNumber(detail.jumlah)} ${jenis.satuan || ''}`.trim(),
+            `${jenis.nama_jenis || 'Sampah'} ${formatNumber(detail.jumlah)} ${jenis.satuan || ''}`.trim(),
             `${formatCoins(detail.koin_subtotal)} koin`,
           ];
         })
       : [];
 
-    const terbuka = bukaPratinjauStruk({
+    return {
       judul: 'Struk Setor Sampah',
       nomor: item.kode_transaksi,
       baris: [
         ['Tanggal', item.created_at ? new Date(item.created_at).toLocaleString('id-ID') : '-'],
         ['Member', item.user?.name || '-'],
-        ...rincian.map(([nama, berat, koin]) => [`${nama} ${berat}`, koin]),
+        ...rincian,
         ['Petugas', item.admin?.name || '-'],
         [
           'Konfirmasi',
@@ -414,10 +417,19 @@ export default function VerifikasiSetor({ showToast, showSuccess }) {
       ],
       total: ['Total koin', `${formatCoins(item.total_koin)} koin`],
       catatan: item.catatan,
-    });
+    };
+  };
 
-    if (!terbuka && showToast) {
-      showToast('Jendela pratinjau diblokir browser. Izinkan popup untuk situs ini.', 'error');
+  const handleCetakStruk = (item) => {
+    setStrukState(strukSetor(item));
+  };
+
+  const handleUnduhPdf = () => {
+    if (!strukState) return;
+    try {
+      unduhStrukPdf(strukState);
+    } catch {
+      if (showToast) showToast('Gagal membuat PDF. Coba lagi.', 'error');
     }
   };
 
@@ -484,10 +496,10 @@ export default function VerifikasiSetor({ showToast, showSuccess }) {
           <Button
             size="sm"
             variant="secondary"
-            onClick={() => cetakStrukSetor(item)}
-            leftIcon={<Printer size={14} />}
+            onClick={() => handleCetakStruk(item)}
+            leftIcon={<ReceiptText size={14} />}
           >
-            Cetak
+            Lihat Struk
           </Button>
         )}
         <span style={{ fontSize: '0.8rem', color: '#9AAB9D', alignSelf: 'center' }}>
@@ -1032,6 +1044,79 @@ export default function VerifikasiSetor({ showToast, showSuccess }) {
             <p style={{ fontSize: '0.8rem', color: '#76877A', marginTop: '12px', lineHeight: 1.5 }}>
               Koin baru cair setelah member menekan Konfirmasi. Jika QR kedaluwarsa, tekan
               Terbitkan QR Baru agar member dapat memindai ulang.
+            </p>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        isOpen={Boolean(strukState)}
+        onClose={() => setStrukState(null)}
+        title="Struk Setor Sampah"
+        subtitle="Periksa rincian, lalu unduh sebagai PDF."
+        footer={
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+            <Button variant="secondary" onClick={() => setStrukState(null)}>
+              Tutup
+            </Button>
+            <Button variant="primary" onClick={handleUnduhPdf} leftIcon={<Download size={16} />}>
+              Cetak PDF
+            </Button>
+          </div>
+        }
+      >
+        {strukState && (
+          <div
+            style={{
+              fontFamily: "'Courier New', monospace",
+              fontSize: '0.85rem',
+              color: '#17291A',
+              border: '1px solid #E4EAE3',
+              borderRadius: '12px',
+              padding: '18px',
+              backgroundColor: '#FBFCFA',
+            }}
+          >
+            <div style={{ textAlign: 'center', marginBottom: '12px' }}>
+              <div style={{ fontSize: '1.05rem', fontWeight: '700', letterSpacing: '1px' }}>
+                LIVORA
+              </div>
+              <div style={{ fontSize: '0.8rem', color: '#76877A' }}>{strukState.judul}</div>
+            </div>
+
+            <div style={{ borderTop: '1px dashed #9AAB9D', margin: '10px 0' }} />
+
+            {strukState.baris.filter(Boolean).map(([label, nilai], i) => (
+              <div
+                key={`${label}-${i}`}
+                style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', marginBottom: '6px' }}
+              >
+                <span style={{ color: '#76877A' }}>{label}</span>
+                <span style={{ textAlign: 'right' }}>{nilai}</span>
+              </div>
+            ))}
+
+            {strukState.total && (
+              <>
+                <div style={{ borderTop: '1px dashed #9AAB9D', margin: '10px 0' }} />
+                <div
+                  style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', fontWeight: '700' }}
+                >
+                  <span>{strukState.total[0]}</span>
+                  <span>{strukState.total[1]}</span>
+                </div>
+              </>
+            )}
+
+            {strukState.catatan && (
+              <p style={{ marginTop: '10px', fontSize: '0.78rem', color: '#76877A', lineHeight: 1.5 }}>
+                {strukState.catatan}
+              </p>
+            )}
+
+            <div style={{ borderTop: '1px dashed #9AAB9D', margin: '10px 0' }} />
+            <p style={{ textAlign: 'center', fontSize: '0.78rem', color: '#76877A' }}>
+              Terima kasih telah menggunakan Livora
             </p>
           </div>
         )}
