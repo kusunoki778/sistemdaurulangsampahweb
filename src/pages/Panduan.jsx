@@ -297,7 +297,7 @@ export default function Panduan({ onNavigate }) {
                 >
                   <Download size={36} />
                   <span>Unduh APK Livora</span>
-                  <span style={{ fontSize: '0.85rem', fontWeight: '500', opacity: 0.9 }}>~25 MB · arm64 · signed</span>
+                  <span style={{ fontSize: '0.85rem', fontWeight: '500', opacity: 0.9 }}>~25,6 MB, arm64, sudah ditandatangani</span>
                 </button>
                 <p style={{ marginTop: '16px', color: '#5C6B5F', fontSize: '0.9rem' }}>Atau buka <a href="https://github.com/kusunoki778/sistemdaurulangsampahmobile/releases/latest/download/Livora-arm64.apk" target="_blank" rel="noopener noreferrer" style={{ color: '#2E7D32', fontWeight: '600' }}>tautan unduhan ini</a> di browser ponsel.</p>
               </div>

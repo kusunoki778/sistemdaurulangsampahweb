@@ -906,6 +906,7 @@ export default function About({ onNavigate }) {
               fontWeight: '800',
               letterSpacing: '-1px',
               lineHeight: 1.25,
+              color: '#ffffff',
             }}
           >
             Langkah Kecil Pemilahan Anda Menyelamatkan Rantai Daur Ulang Indonesia
