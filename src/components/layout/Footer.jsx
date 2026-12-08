@@ -3,7 +3,7 @@ import { Recycle, Phone, Mail, MapPin, Clock } from 'lucide-react';
 /**
  * Footer public, tata letak mengikuti desain Figma (4 kolom):
  * identitas · Navigasi Cepat · Kategori Sampah Populer · Kontak & Informasi.
- * Tanpa emoji; link "Unduh Aplikasi" mengarah ke berkas APK (Google Drive).
+ * Tanpa emoji; link "Unduh Aplikasi" mengarah ke berkas APK (GitHub Releases).
  */
 export default function Footer({ onNavigate }) {
   const handleNav = (pageId) => {
@@ -14,7 +14,7 @@ export default function Footer({ onNavigate }) {
   const handleLink = (pageId) => {
     if (pageId === '__apk') {
       window.open(
-        'https://drive.google.com/drive/folders/1SOpN-Ck1jzN1rY5ZQchcQZo899VyOs6y?usp=drive_link',
+        'https://github.com/kusunoki778/sistemdaurulangsampahmobile/releases/latest/download/Livora-arm64.apk',
         '_blank',
         'noopener,noreferrer'
       );

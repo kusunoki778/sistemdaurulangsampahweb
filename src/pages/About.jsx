@@ -26,7 +26,7 @@ import { setHalamanMeta } from '../utils/pageMeta';
 import { getPublicStatsApi } from '../api/stats';
 import { getNilaiTukarApi } from '../api/waste';
 
-const APK_URL = 'https://drive.google.com/drive/folders/1SOpN-Ck1jzN1rY5ZQchcQZo899VyOs6y?usp=drive_link';
+const APK_URL = 'https://github.com/kusunoki778/sistemdaurulangsampahmobile/releases/latest/download/Livora-arm64.apk';
 
 const overlineStyle = {
   fontSize: '0.7rem',

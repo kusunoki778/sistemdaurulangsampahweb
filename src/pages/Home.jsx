@@ -1377,7 +1377,7 @@ export default function Home({ onNavigate }) {
                 variant="primary"
                 onClick={() =>
                   window.open(
-                    'https://drive.google.com/drive/folders/1SOpN-Ck1jzN1rY5ZQchcQZo899VyOs6y?usp=drive_link',
+                    'https://github.com/kusunoki778/sistemdaurulangsampahmobile/releases/latest/download/Livora-arm64.apk',
                     '_blank',
                     'noopener,noreferrer'
                   )

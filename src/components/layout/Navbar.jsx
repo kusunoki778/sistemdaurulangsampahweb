@@ -162,7 +162,7 @@ export default function Navbar({ activePage, onNavigate }) {
               onClick={(e) => {
                 e.preventDefault();
                 const a = document.createElement('a');
-                a.href = 'https://drive.google.com/drive/folders/1SOpN-Ck1jzN1rY5ZQchcQZo899VyOs6y?usp=drive_link';
+                a.href = 'https://github.com/kusunoki778/sistemdaurulangsampahmobile/releases/latest/download/Livora-arm64.apk';
                                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -226,7 +226,7 @@ export default function Navbar({ activePage, onNavigate }) {
             ))}
 
             <a
-              href="https://drive.google.com/drive/folders/1SOpN-Ck1jzN1rY5ZQchcQZo899VyOs6y?usp=drive_link"
+              href="https://github.com/kusunoki778/sistemdaurulangsampahmobile/releases/latest/download/Livora-arm64.apk"
               target="_blank"
               rel="noopener noreferrer"
               style={{

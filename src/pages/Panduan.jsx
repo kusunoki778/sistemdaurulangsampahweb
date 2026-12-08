@@ -159,7 +159,7 @@ export default function Panduan({ onNavigate }) {
                   onClick={(e) => {
                 e.preventDefault();
                 const a = document.createElement('a');
-                a.href = 'https://drive.google.com/drive/folders/1SOpN-Ck1jzN1rY5ZQchcQZo899VyOs6y?usp=drive_link';
+                a.href = 'https://github.com/kusunoki778/sistemdaurulangsampahmobile/releases/latest/download/Livora-arm64.apk';
                                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -254,7 +254,7 @@ export default function Panduan({ onNavigate }) {
                   <ol style={{ paddingLeft: '20px', color: '#3C4A3E', lineHeight: 2, fontSize: '1rem' }}>
                     <li>Buka website ini di ponsel Android.</li>
                     <li>Tekan tombol <strong>Unduh Aplikasi</strong> di navbar atau di atas.</li>
-                    <li>File APK akan terunduh (Google Drive).</li>
+                    <li>File APK akan langsung terunduh.</li>
                     <li>Buka file, izinkan "Instal dari sumber tidak dikenal" jika diminta.</li>
                     <li>Pasang, buka aplikasi Livora.</li>
                   </ol>
@@ -273,7 +273,7 @@ export default function Panduan({ onNavigate }) {
                   onClick={(e) => {
                 e.preventDefault();
                 const a = document.createElement('a');
-                a.href = 'https://drive.google.com/drive/folders/1SOpN-Ck1jzN1rY5ZQchcQZo899VyOs6y?usp=drive_link';
+                a.href = 'https://github.com/kusunoki778/sistemdaurulangsampahmobile/releases/latest/download/Livora-arm64.apk';
                                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -299,7 +299,7 @@ export default function Panduan({ onNavigate }) {
                   <span>Unduh APK Livora</span>
                   <span style={{ fontSize: '0.85rem', fontWeight: '500', opacity: 0.9 }}>~25 MB · arm64 · signed</span>
                 </button>
-                <p style={{ marginTop: '16px', color: '#5C6B5F', fontSize: '0.9rem' }}>Atau buka <a href="https://drive.google.com/drive/folders/1SOpN-Ck1jzN1rY5ZQchcQZo899VyOs6y?usp=drive_link" target="_blank" rel="noopener noreferrer" style={{ color: '#2E7D32', fontWeight: '600' }}>link Google Drive ini</a> di browser ponsel.</p>
+                <p style={{ marginTop: '16px', color: '#5C6B5F', fontSize: '0.9rem' }}>Atau buka <a href="https://github.com/kusunoki778/sistemdaurulangsampahmobile/releases/latest/download/Livora-arm64.apk" target="_blank" rel="noopener noreferrer" style={{ color: '#2E7D32', fontWeight: '600' }}>tautan unduhan ini</a> di browser ponsel.</p>
               </div>
             </div>
           </section>
