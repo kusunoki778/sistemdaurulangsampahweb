@@ -140,7 +140,7 @@ export default function Dashboard({ showToast }) {
   const maxJenis = Math.max(...kategoriList.map((k) => k.jenis_sampah_count ?? 0), 1);
 
   return (
-    <div style={{ backgroundColor: '#F3F5F2', minHeight: '85vh', paddingBottom: '80px' }}>
+    <div style={{ backgroundColor: '#F7FAF7', minHeight: '85vh', paddingBottom: '80px' }}>
       <AdminPageHeader
         title="Ringkasan CMS"
         subtitle="Statistik live dari database Livora, angka antrean di bawah membuka langsung halaman verifikasinya."
@@ -250,8 +250,9 @@ export default function Dashboard({ showToast }) {
                         style={{
                           fontSize: '0.78rem',
                           fontWeight: '800',
-                          color: '#ffffff',
-                          backgroundColor: item.color,
+                          color: item.color,
+                          backgroundColor: item.bg,
+                          border: `1px solid ${item.color}33`,
                           padding: '3px 10px',
                           borderRadius: '999px',
                         }}

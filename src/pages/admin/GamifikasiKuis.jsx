@@ -328,7 +328,7 @@ export default function GamifikasiKuis({ showToast, showSuccess }) {
   ];
 
   return (
-    <div style={{ backgroundColor: '#F3F5F2', minHeight: '85vh', paddingBottom: '80px' }}>
+    <div style={{ backgroundColor: '#F7FAF7', minHeight: '85vh', paddingBottom: '80px' }}>
       <AdminPageHeader
         badges={[{ text: 'Gamifikasi', variant: 'blue' }]}
         title="Kuis Harian"

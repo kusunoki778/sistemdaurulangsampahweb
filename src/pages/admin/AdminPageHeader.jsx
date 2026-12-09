@@ -8,20 +8,19 @@ export default function AdminPageHeader({ badges = [], title, subtitle, actions 
   return (
     <section
       style={{
-        backgroundColor: '#ffffff',
-        paddingTop: '32px',
-        paddingBottom: '22px',
-        borderBottom: '1px solid #E4EAE3',
+        backgroundColor: 'transparent',
+        paddingTop: '24px',
+        paddingBottom: '6px',
       }}
     >
       <div className="container">
         <div
           style={{
             display: 'flex',
-            alignItems: 'flex-start',
+            alignItems: 'flex-end',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: '16px',
+            gap: '14px',
           }}
         >
           <div>
@@ -44,10 +43,11 @@ export default function AdminPageHeader({ badges = [], title, subtitle, actions 
             )}
             <h1
               style={{
-                fontSize: '1.9rem',
+                fontSize: '1.55rem',
                 fontWeight: '800',
                 color: '#17291A',
-                letterSpacing: '-0.5px',
+                letterSpacing: '-0.4px',
+                lineHeight: 1.2,
               }}
             >
               {title}
@@ -55,11 +55,11 @@ export default function AdminPageHeader({ badges = [], title, subtitle, actions 
             {subtitle && (
               <p
                 style={{
-                  fontSize: '0.9rem',
-                  color: '#76877A',
-                  marginTop: '6px',
-                  maxWidth: '660px',
-                  lineHeight: 1.6,
+                  fontSize: '0.86rem',
+                  color: '#6B7D6E',
+                  marginTop: '4px',
+                  maxWidth: '640px',
+                  lineHeight: 1.55,
                 }}
               >
                 {subtitle}
@@ -76,7 +76,6 @@ export default function AdminPageHeader({ badges = [], title, subtitle, actions 
                 gap: '10px',
                 flexWrap: 'wrap',
                 marginLeft: 'auto',
-                paddingTop: '2px',
               }}
             >
               {actions}

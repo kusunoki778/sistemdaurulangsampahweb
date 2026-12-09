@@ -127,7 +127,7 @@ export default function AdminLayout() {
         display: 'flex',
         flexDirection: 'column',
         minHeight: '100vh',
-        backgroundColor: '#F3F5F2',
+        backgroundColor: '#F7FAF7',
       }}
     >
       {/* ---------------- Topbar admin ---------------- */}
@@ -136,7 +136,7 @@ export default function AdminLayout() {
         style={{
           backgroundColor: '#ffffff',
           borderBottom: '1px solid #E4EAE3',
-          boxShadow: '0 2px 10px rgba(23, 41, 26, 0.06)',
+          boxShadow: '0 1px 3px rgba(23, 41, 26, 0.04)',
         }}
       >
         <div
@@ -169,8 +169,8 @@ export default function AdminLayout() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 minWidth: 0,
-                color: '#1E4B21',
-                fontSize: '0.92rem',
+                color: '#1F6E38',
+                fontSize: '0.94rem',
                 fontWeight: 800,
                 letterSpacing: '-0.2px',
                 textDecoration: 'none',
@@ -264,8 +264,9 @@ export default function AdminLayout() {
                       width: '34px',
                       height: '34px',
                       borderRadius: '999px',
-                      backgroundColor: '#1E4B21',
-                      color: '#EBF3EB',
+                      backgroundColor: '#E6F4EA',
+                      border: '1px solid #CBE7D3',
+                      color: '#1F6E38',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -341,8 +342,9 @@ export default function AdminLayout() {
                     width: '36px',
                     height: '36px',
                     borderRadius: '10px',
-                    backgroundColor: '#EBF3EB',
-                    color: '#1E4B21',
+                    backgroundColor: '#E6F4EA',
+                    border: '1px solid #CBE7D3',
+                    color: '#2E7D32',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -354,7 +356,7 @@ export default function AdminLayout() {
                 <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
                   <strong
                     style={{
-                      color: '#ffffff',
+                      color: '#17291A',
                       fontSize: '1.02rem',
                       fontWeight: '800',
                       letterSpacing: '-0.3px',
@@ -366,7 +368,7 @@ export default function AdminLayout() {
                     style={{
                       fontSize: '0.64rem',
                       fontWeight: 800,
-                      color: '#A9CBA9',
+                      color: '#2E7D32',
                       textTransform: 'uppercase',
                       letterSpacing: '1px',
                     }}
@@ -416,18 +418,20 @@ export default function AdminLayout() {
 
               <div
                 style={{
-                  marginTop: '26px',
-                  paddingTop: '16px',
-                  borderTop: '1px solid #256E2B',
+                  marginTop: '24px',
+                  padding: '12px',
+                  borderRadius: '12px',
+                  backgroundColor: '#F7FAF7',
+                  border: '1px solid #E4EAE3',
                   fontSize: '0.72rem',
-                  color: '#A9CBA9',
-                  lineHeight: 1.7,
+                  color: '#6B7D6E',
+                  lineHeight: 1.65,
                 }}
               >
-                <div style={{ fontWeight: '700', color: '#EBF3EB' }}>Livora CMS</div>
-                Bank sampah offline, satu titik kumpul
-                <br />
-                yang dikelola admin.
+                <div style={{ fontWeight: '700', color: '#17291A', marginBottom: '2px' }}>
+                  Livora CMS
+                </div>
+                Bank sampah offline, satu titik kumpul yang dikelola admin.
               </div>
             </aside>
 

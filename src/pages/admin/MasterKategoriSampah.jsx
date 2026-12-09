@@ -165,7 +165,7 @@ export default function MasterKategoriSampah({ showToast, showSuccess }) {
   ];
 
   return (
-    <div style={{ backgroundColor: '#F3F5F2', minHeight: '85vh', paddingBottom: '80px' }}>
+    <div style={{ backgroundColor: '#F7FAF7', minHeight: '85vh', paddingBottom: '80px' }}>
       <AdminPageHeader
         badges={[{ text: 'Master Data', variant: 'blue' }]}
         title="Kategori Sampah"

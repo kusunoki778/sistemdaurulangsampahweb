@@ -24,7 +24,7 @@ const selKolom = (col) => ({
   width: col.width,
   minWidth: col.minWidth,
   textAlign: col.align || 'left',
-  padding: col.header ? '10px 14px' : '11px 14px',
+  padding: col.header ? '12px 16px' : '13px 16px',
 });
 
 function BarisSkeleton({ columns, index }) {
@@ -95,7 +95,7 @@ export default function DataTable({
           <thead>
             <tr
               style={{
-                backgroundColor: '#F3F5F2',
+                backgroundColor: '#F7FAF7',
               }}
             >
               {columns.map((col) => (
@@ -106,8 +106,9 @@ export default function DataTable({
                     position: maxHeight ? 'sticky' : undefined,
                     top: maxHeight ? 0 : undefined,
                     zIndex: 1,
-                    color: '#76877A',
-                    fontSize: '0.72rem',
+                    backgroundColor: '#F7FAF7',
+                    color: '#6B7D6E',
+                    fontSize: '0.71rem',
                     fontWeight: '800',
                     textTransform: 'uppercase',
                     letterSpacing: '0.7px',
@@ -155,11 +156,10 @@ export default function DataTable({
                 <tr
                   key={typeof row === 'object' && row !== null ? row[keyField] ?? idx : idx}
                   style={{
-                    borderBottom: '1px solid #EFF2EE',
                     transition: 'background-color 0.12s ease',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = '#FAFCFA';
+                    e.currentTarget.style.backgroundColor = '#F7FAF7';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.backgroundColor = 'transparent';
@@ -170,8 +170,10 @@ export default function DataTable({
                       key={col.key}
                       style={{
                         ...selKolom(col),
-                        color: '#33413A',
-                        verticalAlign: 'top',
+                        color: '#2B3A2E',
+                        verticalAlign: 'middle',
+                        borderBottom:
+                          idx === rows.length - 1 ? 'none' : '1px solid #EDF2EE',
                         fontVariantNumeric: col.numeric ? 'tabular-nums' : undefined,
                         whiteSpace: col.nowrap ? 'nowrap' : undefined,
                       }}

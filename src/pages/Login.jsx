@@ -47,7 +47,7 @@ export default function Login({ onNavigate, showToast, showSuccess }) {
   return (
     <div
       style={{
-        backgroundColor: '#F3F5F2',
+        backgroundColor: '#F7FAF7',
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
@@ -65,8 +65,9 @@ export default function Login({ onNavigate, showToast, showSuccess }) {
               width: '46px',
               height: '46px',
               borderRadius: '13px',
-              backgroundColor: '#1E4B21',
-              color: '#EBF3EB',
+              backgroundColor: '#E6F4EA',
+              border: '1px solid #CBE7D3',
+              color: '#1F6E38',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -86,9 +87,9 @@ export default function Login({ onNavigate, showToast, showSuccess }) {
             fontWeight: 800,
             textTransform: 'uppercase',
             letterSpacing: '1.2px',
-            color: '#256E2B',
-            backgroundColor: '#F3F5F2',
-            border: '1px solid #CFE3CF',
+            color: '#1F6E38',
+            backgroundColor: '#E6F4EA',
+            border: '1px solid #CBE7D3',
             padding: '5px 12px',
             borderRadius: '999px',
           }}
@@ -127,8 +128,8 @@ export default function Login({ onNavigate, showToast, showSuccess }) {
             gap: '9px',
             marginTop: '18px',
             padding: '11px 14px',
-            backgroundColor: '#F3F5F2',
-            border: '1px solid #EBF3EB',
+            backgroundColor: '#F7FAF7',
+            border: '1px solid #E4EAE3',
             borderRadius: '10px',
             textAlign: 'left',
           }}

@@ -84,7 +84,7 @@ export default function ProfilAdmin({ showSuccess }) {
     .toUpperCase();
 
   return (
-    <div style={{ backgroundColor: '#F3F5F2', minHeight: '85vh', paddingBottom: '80px' }}>
+    <div style={{ backgroundColor: '#F7FAF7', minHeight: '85vh', paddingBottom: '80px' }}>
       <AdminPageHeader
         badges={[{ text: 'Sistem', variant: 'green' }]}
         title="Profil Admin"
@@ -109,8 +109,9 @@ export default function ProfilAdmin({ showSuccess }) {
                 width: '52px',
                 height: '52px',
                 borderRadius: '14px',
-                backgroundColor: '#1E4B21',
-                color: '#EBF3EB',
+                backgroundColor: '#E6F4EA',
+                border: '1px solid #CBE7D3',
+                color: '#1F6E38',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
