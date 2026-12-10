@@ -15,6 +15,23 @@ import {
 import { useConfirm } from '../../hooks/useConfirm';
 import AdminPageHeader from './AdminPageHeader';
 
+// Cara sistem menghitung progres misi. Nilai ini dikirim ke backend dan
+// dipakai MissionController, jadi misi baru tidak lagi kosong.
+const SYARAT_OPTIONS = [
+  { value: 'login', label: 'Login harian (otomatis selesai)' },
+  { value: 'setor', label: 'Jumlah transaksi setor disetujui' },
+  { value: 'kuis', label: 'Jumlah kuis lulus' },
+  { value: 'tukar_reward', label: 'Jumlah penukaran reward selesai' },
+];
+
+const SYARAT_SHORT = {
+  login: 'Login harian',
+  setor: 'Transaksi setor',
+  kuis: 'Kuis lulus',
+  tukar_reward: 'Tukar reward',
+  manual: 'Manual',
+};
+
 /**
  * Gamifikasi: Misi Member (CRUD), /admin/gamifikasi/misi
  * Misi harian/mingguan yang menantang member menyetor atau menyelesaikan target.
@@ -29,6 +46,7 @@ export default function GamifikasiMisi({ showToast, showSuccess }) {
     judul: '',
     deskripsi: '',
     tipe: 'daily',
+    syarat: 'setor',
     target_jumlah: '',
     koin_reward: '',
     status_aktif: '1',
@@ -64,6 +82,7 @@ export default function GamifikasiMisi({ showToast, showSuccess }) {
       judul: '',
       deskripsi: '',
       tipe: 'daily',
+      syarat: 'setor',
       target_jumlah: '',
       koin_reward: '',
       status_aktif: '1',
@@ -77,6 +96,7 @@ export default function GamifikasiMisi({ showToast, showSuccess }) {
       judul: item.judul,
       deskripsi: item.deskripsi || '',
       tipe: item.tipe,
+      syarat: item.syarat || 'setor',
       target_jumlah: String(item.target_jumlah),
       koin_reward: String(item.koin_reward),
       status_aktif: item.status_aktif ? '1' : '0',
@@ -162,6 +182,16 @@ export default function GamifikasiMisi({ showToast, showSuccess }) {
         <Badge variant={item.tipe === 'daily' ? 'blue' : 'coin'} size="sm">
           {item.tipe === 'daily' ? 'Harian' : 'Mingguan'}
         </Badge>
+      ),
+    },
+    {
+      key: 'syarat',
+      label: 'Cara Hitung',
+      nowrap: true,
+      render: (item) => (
+        <span style={{ fontSize: '0.82rem', fontWeight: '600', color: '#3C4A3E' }}>
+          {SYARAT_SHORT[item.syarat] || 'Manual'}
+        </span>
       ),
     },
     {
@@ -252,7 +282,7 @@ export default function GamifikasiMisi({ showToast, showSuccess }) {
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editingId ? 'Edit Misi' : 'Tambah Misi Baru'}
-        subtitle="Progres dihitung otomatis dari aktivitas member"
+        subtitle="Progres dihitung otomatis sesuai cara hitung dan periode misi"
         maxWidth="520px"
       >
         <form onSubmit={handleSave}>
@@ -284,6 +314,24 @@ export default function GamifikasiMisi({ showToast, showSuccess }) {
               required
             />
             <Input
+              label="Cara Hitung Progress"
+              type="select"
+              value={form.syarat}
+              onChange={(e) => {
+                const syarat = e.target.value;
+                setForm({
+                  ...form,
+                  syarat,
+                  // Login hanya terjadi sekali sehari, jadi target bawaan 1.
+                  ...(syarat === 'login' ? { target_jumlah: '1' } : {}),
+                });
+              }}
+              options={SYARAT_OPTIONS}
+              required
+            />
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <Input
               label="Target Jumlah"
               type="number"
               min="1"
@@ -292,8 +340,6 @@ export default function GamifikasiMisi({ showToast, showSuccess }) {
               placeholder="Contoh: 3"
               required
             />
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <Input
               label="Koin Reward"
               type="number"
@@ -304,18 +350,18 @@ export default function GamifikasiMisi({ showToast, showSuccess }) {
               placeholder="Contoh: 100"
               required
             />
-            <Input
-              label="Status"
-              type="select"
-              value={form.status_aktif}
-              onChange={(e) => setForm({ ...form, status_aktif: e.target.value })}
-              options={[
-                { value: '1', label: 'Aktif' },
-                { value: '0', label: 'Nonaktif' },
-              ]}
-              required
-            />
           </div>
+          <Input
+            label="Status"
+            type="select"
+            value={form.status_aktif}
+            onChange={(e) => setForm({ ...form, status_aktif: e.target.value })}
+            options={[
+              { value: '1', label: 'Aktif' },
+              { value: '0', label: 'Nonaktif' },
+            ]}
+            required
+          />
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px' }}>
             <Button variant="ghost" onClick={() => setModalOpen(false)}>
               Batal
