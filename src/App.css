@@ -80,13 +80,80 @@ main {
 }
 
 .admin-menu-group {
+  margin-top: 14px;
+}
+
+.admin-menu-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background-color: transparent;
+  color: #8A9B8E;
+  font-family: inherit;
   font-size: 0.68rem;
   font-weight: 800;
+  text-align: left;
   text-transform: uppercase;
   letter-spacing: 1.1px;
-  color: #8A9B8E;
-  margin: 18px 0 6px;
-  padding: 0 12px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.admin-menu-group-toggle:hover {
+  background-color: #F3F8F4;
+  color: #1F6E38;
+}
+
+.admin-menu-group-toggle.has-active {
+  color: #1F6E38;
+}
+
+.admin-menu-group-toggle:focus-visible {
+  outline: 2px solid #2E7D32;
+  outline-offset: 2px;
+}
+
+.admin-menu-group-toggle svg {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.admin-menu-group-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.admin-menu-group-items {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.22s ease;
+}
+
+.admin-menu-group-items.is-open {
+  grid-template-rows: 1fr;
+}
+
+.admin-menu-group-inner {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-menu-group-toggle svg,
+  .admin-menu-group-items {
+    transition: none;
+  }
 }
 
 .admin-menu-item {

@@ -19,6 +19,7 @@ import {
   Bell,
   Scale,
   UserCog,
+  ChevronDown,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { getAdminStatsApi } from '../../api/admin';
@@ -38,41 +39,67 @@ import Modal from '../common/Modal';
 
 const MENU = [
   { type: 'link', to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { type: 'group', label: 'Verifikasi' },
   {
-    type: 'link',
-    to: '/admin/verifikasi/setor',
-    label: 'Verifikasi Setor Sampah',
-    icon: Recycle,
-    countKey: 'pending_setor',
+    type: 'group',
+    id: 'verifikasi',
+    label: 'Verifikasi',
+    items: [
+      {
+        to: '/admin/verifikasi/setor',
+        label: 'Verifikasi Setor Sampah',
+        icon: Recycle,
+        countKey: 'pending_setor',
+      },
+      {
+        to: '/admin/verifikasi/reward',
+        label: 'Verifikasi Tukar Reward',
+        icon: Gift,
+        countKey: 'pending_reward',
+      },
+    ],
   },
   {
-    type: 'link',
-    to: '/admin/verifikasi/reward',
-    label: 'Verifikasi Tukar Reward',
-    icon: Gift,
-    countKey: 'pending_reward',
+    type: 'group',
+    id: 'konten',
+    label: 'Konten & Edukasi',
+    items: [
+      { to: '/admin/artikel', label: 'Artikel', icon: BookOpen },
+      { to: '/admin/gamifikasi/kuis', label: 'Kuis Harian', icon: HelpCircle },
+      { to: '/admin/gamifikasi/misi', label: 'Misi Member', icon: Target },
+    ],
   },
-  { type: 'group', label: 'Konten & Edukasi' },
-  { type: 'link', to: '/admin/artikel', label: 'Artikel', icon: BookOpen },
-  { type: 'link', to: '/admin/gamifikasi/kuis', label: 'Kuis Harian', icon: HelpCircle },
-  { type: 'link', to: '/admin/gamifikasi/misi', label: 'Misi Member', icon: Target },
-  { type: 'group', label: 'Master Data' },
-  { type: 'link', to: '/admin/master/kategori', label: 'Kategori Sampah', icon: Folder },
-  { type: 'link', to: '/admin/master/jenis', label: 'Jenis Sampah', icon: Layers },
-  { type: 'link', to: '/admin/master/nilai-tukar', label: 'Nilai Tukar Koin', icon: Scale },
-  { type: 'link', to: '/admin/master/reward', label: 'Katalog Reward', icon: Package },
-  { type: 'group', label: 'Komunikasi & Sistem' },
   {
-    type: 'link',
-    to: '/admin/pesan',
-    label: 'Pesan Kontak',
-    icon: Mail,
-    countKey: 'pesan_belum_dibaca',
+    type: 'group',
+    id: 'master',
+    label: 'Master Data',
+    items: [
+      { to: '/admin/master/kategori', label: 'Kategori Sampah', icon: Folder },
+      { to: '/admin/master/jenis', label: 'Jenis Sampah', icon: Layers },
+      { to: '/admin/master/nilai-tukar', label: 'Nilai Tukar Koin', icon: Scale },
+      { to: '/admin/master/reward', label: 'Katalog Reward', icon: Package },
+    ],
   },
-  { type: 'link', to: '/admin/pengguna', label: 'Pengguna / Member', icon: Users },
-  { type: 'link', to: '/admin/profil', label: 'Profil Admin', icon: UserCog },
+  {
+    type: 'group',
+    id: 'sistem',
+    label: 'Komunikasi & Sistem',
+    items: [
+      {
+        to: '/admin/pesan',
+        label: 'Pesan Kontak',
+        icon: Mail,
+        countKey: 'pesan_belum_dibaca',
+      },
+      { to: '/admin/pengguna', label: 'Pengguna / Member', icon: Users },
+      { to: '/admin/profil', label: 'Profil Admin', icon: UserCog },
+    ],
+  },
 ];
+
+/** Cocokkan path aktif dengan menu, termasuk halaman turunan di bawahnya. */
+function menuAktif(pathname, to) {
+  return pathname === to || pathname.startsWith(`${to}/`);
+}
 
 /** Label singkat untuk identitas CMS di topbar. */
 const CMS_NAME = 'Livora CMS';
@@ -85,6 +112,34 @@ export default function AdminLayout() {
   const [counts, setCounts] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
+
+  // Grup menu bisa dibuka-tutup. Saat pindah halaman, grup yang memuat
+  // halaman aktif otomatis dibuka supaya navigasi langsung tetap terlihat.
+  const [openGroups, setOpenGroups] = useState(() => {
+    const awal = {};
+    MENU.forEach((item) => {
+      if (item.type === 'group') {
+        awal[item.id] = item.items.some((sub) => menuAktif(location.pathname, sub.to));
+      }
+    });
+    return awal;
+  });
+  const [pathMenu, setPathMenu] = useState(location.pathname);
+
+  if (pathMenu !== location.pathname) {
+    setPathMenu(location.pathname);
+    const grupAktif = MENU.find(
+      (item) =>
+        item.type === 'group' && item.items.some((sub) => menuAktif(location.pathname, sub.to)),
+    );
+    if (grupAktif && !openGroups[grupAktif.id]) {
+      setOpenGroups({ ...openGroups, [grupAktif.id]: true });
+    }
+  }
+
+  const toggleGroup = (id) => {
+    setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   const loadCounts = () =>
     getAdminStatsApi()
@@ -386,18 +441,58 @@ export default function AdminLayout() {
                   marginTop: '16px',
                 }}
               >
-                {MENU.map((item, index) => {
+                {MENU.map((item) => {
                   if (item.type === 'group') {
+                    const terbuka = !!openGroups[item.id];
+                    const adaAktif = item.items.some((sub) =>
+                      menuAktif(location.pathname, sub.to),
+                    );
                     return (
-                      <div key={`group-${index}`} className="admin-menu-group">
-                        {item.label}
+                      <div key={item.id} className="admin-menu-group">
+                        <button
+                          type="button"
+                          className={`admin-menu-group-toggle${adaAktif ? ' has-active' : ''}`}
+                          onClick={() => toggleGroup(item.id)}
+                          aria-expanded={terbuka}
+                          aria-controls={`admin-group-${item.id}`}
+                        >
+                          <span>{item.label}</span>
+                          <ChevronDown size={14} aria-hidden="true" />
+                        </button>
+                        <div
+                          id={`admin-group-${item.id}`}
+                          className={`admin-menu-group-items${terbuka ? ' is-open' : ''}`}
+                          aria-hidden={!terbuka}
+                          inert={!terbuka}
+                        >
+                          <div className="admin-menu-group-inner">
+                            {item.items.map((sub) => {
+                              const Icon = sub.icon;
+                              const active = menuAktif(location.pathname, sub.to);
+                              const count = sub.countKey ? counts?.[sub.countKey] ?? 0 : null;
+                              return (
+                                <Link
+                                  key={sub.to}
+                                  to={sub.to}
+                                  className={`admin-menu-item${active ? ' active' : ''}`}
+                                  onClick={() => setSidebarOpen(false)}
+                                >
+                                  <Icon size={17} />
+                                  <span>{sub.label}</span>
+                                  {count !== null && count > 0 && (
+                                    <span className="admin-menu-badge">{count}</span>
+                                  )}
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        </div>
                       </div>
                     );
                   }
 
                   const Icon = item.icon;
-                  const active = location.pathname === item.to;
-                  const count = item.countKey ? counts?.[item.countKey] ?? 0 : null;
+                  const active = menuAktif(location.pathname, item.to);
 
                   return (
                     <Link
@@ -408,9 +503,6 @@ export default function AdminLayout() {
                     >
                       <Icon size={17} />
                       <span>{item.label}</span>
-                      {count !== null && count > 0 && (
-                        <span className="admin-menu-badge">{count}</span>
-                      )}
                     </Link>
                   );
                 })}
